@@ -9,7 +9,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from .render import render
-from .source import Repository, plain
+from .source import Repository, inside, plain
 
 
 def unique(pairs):
@@ -185,6 +185,8 @@ def limitation(old, new, prior, current, change):
         return "Unresolved · selected scenario missing"
     if any(old[k] != new[k] for k in ("expected", "basis")):
         return "Expectation or basis changed · original question remains open"
+    if "test" not in old and "test" not in new and old["input"] == new["input"]:
+        return "Not comparable · no test identified for either revision"
     for key in ("input", "test", "setup"):
         if key not in old or old[key] != new.get(key):
             return f"Not comparable · {key} changed or missing"
@@ -335,6 +337,8 @@ def main():
             cmd.add_argument("output", type=Path, help="new directory outside the repository")
     args = parser.parse_args()
     if args.command == "skills":
+        # Agents capture this path through a pipe, often a legacy code page on Windows.
+        sys.stdout.reconfigure(encoding="utf-8")
         print(files("provan").joinpath("skills"))
         return
     try:
@@ -342,7 +346,7 @@ def main():
         if args.command == "pin":
             print(json.dumps(repo.comparison(args.base, args.head, recheck=args.recheck), indent=2))
             return
-        if any(args.output.resolve().is_relative_to(root) for root in (repo.root, repo.common)):
+        if any(inside(args.output, root) for root in (repo.root, repo.common)):
             raise ValueError("choose a new directory outside the reviewed repository")
         record, _ = load(args.draft)
         data = bind(record, repo, args.base, args.head, recheck=bool(args.recheck))

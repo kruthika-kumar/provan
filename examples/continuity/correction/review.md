@@ -12,7 +12,7 @@ The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correctio
 
 **Limits** Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
 
-Committed files only. Working edits excluded. Current HEAD freshness unchecked.
+Only committed files are shown. Check that the branch still points to this revision.
 
 ```text
 Report SHA-256 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94

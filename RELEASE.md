@@ -1,16 +1,24 @@
-# Provan 0.7.0rc1 · Local preview
+# Provan 0.7.0rc2 · Local preview
 
-Review committed Git changes, inspect earlier implementations and revisit a saved engineering expectation. This preview adds explicit descendant pinning for exact-tree returns, visible outcomes for every supplied check and scoped project decisions in ordinary team guidance.
+This preview fixes a Windows installation problem. Agents can now read the installed skill path even when the user’s directory contains characters outside the local code page. Reports put the evidence limits near the title. A recheck now says when neither revision names a test.
 
-| Environment | Support boundary |
+[Install or roll back](INSTALL.md) · [Earlier Windows preview](https://github.com/kruthika-kumar/provan/releases/tag/v0.7.0rc1)
+
+## Compatibility
+
+| Capability | What to check |
 |---|---|
-| Local Windows with Python 3.11, pip and Git | Reference CLI environment. Use a trusted machine and complete Git store. |
-| Codex | Local skill registration and explicit agent workflow. Automatic selection depends on client and login. |
-| Claude Code | Shared Markdown and manual CLI route. Live host review remains unqualified. |
-| Other desktop systems, remote agents and cloud | Unqualified. Installation stays local. |
+| Local CLI | [Installed-package checks](https://github.com/kruthika-kumar/provan/actions/workflows/qualify.yml) cover Windows, macOS and Linux with Python 3.11 and 3.15. Check the run for your revision. |
+| Browser | Open the self-contained HTML locally. JavaScript enables switching cases, copying and saving a handoff. The Markdown report works without a browser. |
+| Codex and Claude Code | Both have demonstrated Windows reviews with project skills and a supplied launcher. See the [release notes](https://github.com/kruthika-kumar/provan/releases/tag/v0.7.0rc2) for the exact user-level trials. Host permissions and discovery vary. |
+| Other agents | Use the same [Agent Skills](https://agentskills.io/specification) files manually. No other host is certified. |
 
-Use the release wheel and verify its published digest through a trusted channel. [Install and migrate](INSTALL.md) side by side. Keep 0.7.0a3 records, original handoffs and prior environments. Older tools cannot reproduce identical-tree returns. Legacy assurance and shiproom formats are unsupported. Do not register multiple copies of a skill.
+A passing package check does not test a signed-in agent. The reports contain agent judgments and reported results. Provan verifies Git locations and compares declared values literally. It cannot authenticate authors, runs or conclusions.
 
-For rollback restore verified previous registrations and their environment. Leave reports and project decisions intact. Never force a rewritten repository history to match a saved check.
+Keep the original review, handoff and earlier rechecks. Use a complete, trusted local Git store. Uncommitted edits stay outside the report. No automatic fetch. Legacy assurance and Shiproom formats are unsupported.
 
-Agent judgments, recorded results and reviewer authorship remain unverified. Literal comparison can reject equivalent wording. Uncommitted work is outside the report. No human productivity or adoption claim.
+## Reproduce the example
+
+With the verified launcher on a trusted PATH, run `python examples/continuity/replay.py NEW_DIRECTORY` from this checkout. It rebuilds the history with saved observations. It does not execute the example functions.
+
+To contribute, build in a clean environment with `python -m build` and run `python .github/installed.py dist`. Include the user-visible case, a negative control and any change in trust assumptions.

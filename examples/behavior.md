@@ -12,7 +12,7 @@ A ₹100 coupon leaves exactly ₹1,000 in the basket. Take one rupee more off a
 
 **Limits** Three implementations coexist at the same commit. Results come from the stored fixture run. The corrected example is separate from the proposal. All three author checks passed on the proposal.
 
-Committed files only. Working edits excluded. Current HEAD freshness unchecked.
+Only committed files are shown. Check that the branch still points to this revision.
 
 ```text
 Report SHA-256 8f62c4cd764cd3b44c6a06c9d041c4edbf58ce55dd12d86333074a2bc7a5d0e2

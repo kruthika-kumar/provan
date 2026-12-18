@@ -88,4 +88,5 @@ for label, name in (("original", "bug"), ("correction", "fixed"), ("latest", "bu
     subprocess.run(
         [provan, "render", repo, pins["base"], head, record, out / label, *extra], check=True
     )
+sys.stdout.reconfigure(encoding="utf-8")
 print(out / "latest/review.html")

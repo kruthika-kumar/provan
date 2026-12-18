@@ -101,12 +101,12 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 </style></head><body>
 <header><strong>❧ Provan</strong><nav><a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
 <main><div class="eyebrow">Open question · Committed snapshot · 20572a6d0669 → 00a9e2a81cd8</div>
-<p class="scope">Committed files only. Working edits excluded. Current HEAD freshness unchecked.</p><h1>One formatter switch reaches both float writers</h1><p class="lead">The new opt-in lets non-finite values reach a custom formatter. A formatter overriding only f64 can still inherit the f32 writer, whose contract assumes finite input.</p>
+<p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>One formatter switch reaches both float writers</h1><p class="lead">The new opt-in lets non-finite values reach a custom formatter. A formatter overriding only f64 can still inherit the f32 writer, whose contract assumes finite input.</p>
 <div class="overview"><div><small>Intended outcome</small><p>Let a formatter choose how to represent non-finite floats while preserving the default null output.</p>
 <span>serde-rs/json · inferred from the constructor and both serialization branches</span></div>
 <div class="question"><small>Check next</small><p>What happens when a formatter overrides just one width and receives NaN at the other?</p></div>
 </div><p class="limits"><b>Limits</b> · Source only. The exact output for a violated precondition is unknown. This concern applies to the opt-in path.</p>
-<details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Committed files only. Working edits excluded. Current HEAD freshness unchecked.</p>
+<details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Only committed files are shown. Check that the branch still points to this revision.</p>
 <pre>Report SHA-256 42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5
 base 20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8 · tree 712a3b356e65989441c3395d5978f38661b83b85
 merge 20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8 · tree 712a3b356e65989441c3395d5978f38661b83b85
@@ -214,7 +214,7 @@ head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · tree 8739e7c05465020c34f4432336
 <section id="followup">
 <small>Decide</small><h2>Return to your agent</h2>
 <p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
-Save the handoff with the selected scenario and keep record.json. Nothing is sent or approved.</p>
+Save the handoff. Give your agent handoff.json and the original record.json to recheck this request. Nothing is sent or approved.</p>
 <label for="request">Your draft</label>
 <textarea id="request" rows="4" spellcheck="false">Define the partial-override contract. Check NaN and infinity for both widths with each single-width override and confirm that the default still emits null. Document or enforce any requirement to override both.</textarea>
 <p class="print">Define the partial-override contract. Check NaN and infinity for both widths with each single-width override and confirm that the default still emits null. Document or enforce any requirement to override both.</p>

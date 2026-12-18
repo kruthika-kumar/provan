@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "provan-assurance"
-version = "0.7.0rc1"
+version = "0.7.0rc2"
 description = "Portable review skills and local evidence reports for committed changes"
 readme = "README.md"
 requires-python = ">=3.11"

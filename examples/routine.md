@@ -10,7 +10,7 @@ One documentation line changes. WebSocketRoute accepts middleware. WebSocket rep
 
 **Limits** Documentation and constructors only. No runtime or CI evidence.
 
-Committed files only. Working edits excluded. Current HEAD freshness unchecked.
+Only committed files are shown. Check that the branch still points to this revision.
 
 ```text
 Report SHA-256 e010a158e2daf0a53f33ae6b610c170272a045e57e13f3a4f7665f237f25252a

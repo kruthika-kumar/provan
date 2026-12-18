@@ -63,7 +63,11 @@ class Boundaries(unittest.TestCase):
         actual = Path(self.repo.git)
         local = self.root / actual.name
         shutil.copy(actual, local)
-        with patch.dict(os.environ, {"PATH": os.pathsep.join([".", str(self.root)])}):
+        aliases = [".", str(self.root)]
+        alternate = self.root.with_name("REPO")
+        if alternate.exists() and alternate.samefile(self.root):
+            aliases.append(str(alternate))
+        with patch.dict(os.environ, {"PATH": os.pathsep.join(aliases)}):
             with self.assertRaises(ValueError):
                 git_executable(self.root)
             os.environ["PATH"] += os.pathsep + str(actual.parent)

@@ -12,7 +12,7 @@ The new opt-in lets non-finite values reach a custom formatter. A formatter over
 
 **Limits** Source only. The exact output for a violated precondition is unknown. This concern applies to the opt-in path.
 
-Committed files only. Working edits excluded. Current HEAD freshness unchecked.
+Only committed files are shown. Check that the branch still points to this revision.
 
 ```text
 Report SHA-256 42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5

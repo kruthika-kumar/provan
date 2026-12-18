@@ -101,13 +101,13 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 </style></head><body>
 <header><strong>❧ Provan</strong><nav><a href="#recheck">Recheck</a> <a href="#explore">Explore</a> <a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
 <main><div class="eyebrow">Recheck · Committed snapshot · 7bae950bea82 → a67ca9e35bf5</div>
-<p class="asked outcome"><a href="#recheck">Reported discrepancy recurred · same value after a reported match, execution unverified</a></p><p class="scope">Committed files only. Working edits excluded. Current HEAD freshness unchecked.</p><h1>The ₹60 delivery fee disappeared again</h1><p class="lead">The earlier fix charged ₹60 on a ₹999 order. The latest revision restores the original calculation. The stored example reports free delivery again. Restore the discount check.</p>
+<p class="asked outcome"><a href="#recheck">Reported discrepancy recurred · same value after a reported match, execution unverified</a></p><p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>The ₹60 delivery fee disappeared again</h1><p class="lead">The earlier fix charged ₹60 on a ₹999 order. The latest revision restores the original calculation. The stored example reports free delivery again. Restore the discount check.</p>
 <div class="overview"><div><small>Intended outcome</small><p>Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.</p>
 <span>The delivery policy measures what the customer pays.</span></div>
 <div class="question"><small>Check next</small><p>Does the fee change when a coupon takes the total below ₹1,000?</p></div>
 <div class="focus"><small>Question evidence</small><a href="#src-charge">Which total sets the delivery fee?</a><a href="#src-rule">The threshold applies after the coupon.</a></div>
 </div><p class="limits"><b>Limits</b> · Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.</p>
-<details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Committed files only. Working edits excluded. Current HEAD freshness unchecked.</p>
+<details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Only committed files are shown. Check that the branch still points to this revision.</p>
 <pre>Report SHA-256 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87
 base 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
 merge 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
@@ -156,7 +156,7 @@ Provided handoff 15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed31
 <section id="followup">
 <small>Decide</small><h2>Return to your agent</h2>
 <p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
-Save the handoff with the selected scenario and keep record.json. Nothing is sent or approved.</p>
+Save the handoff. Give your agent handoff.json and the original record.json to recheck this request. Nothing is sent or approved.</p>
 <p>Selected for recheck · <a href="#explore" id="selection">below</a></p><label for="request">Your draft</label>
 <textarea id="request" rows="4" spellcheck="false">Use the discounted total. Keep free delivery at exactly ₹1,000 and check one rupee below it.</textarea>
 <p class="print">Use the discounted total. Keep free delivery at exactly ₹1,000 and check one rupee below it.</p>

@@ -16,6 +16,11 @@ def plain(text):
     return text
 
 
+def inside(path, root):
+    # Compare directory identities across short names, links and case aliases.
+    return any(parent.samefile(root) for parent in path.resolve().parents)
+
+
 def git_executable(root):
     # On Windows a bare which("git") may search the working directory first.
     for folder in os.get_exec_path():
@@ -24,9 +29,8 @@ def git_executable(root):
             continue
         candidate = directory / ("git.exe" if os.name == "nt" else "git")
         if shutil.which(str(candidate)):
-            resolved = candidate.resolve()
-            if not resolved.is_relative_to(root):
-                return str(resolved)
+            if not inside(candidate, root):
+                return str(candidate.resolve())
     raise ValueError("Git is required on a trusted absolute PATH outside the repository")
 
 

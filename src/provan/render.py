@@ -100,7 +100,7 @@ def handoff(r, pins, identifiers, identity):
 <section id="followup">
 <small>Decide</small><h2>Return to your agent</h2>
 <p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
-Save the handoff with the selected scenario and keep record.json. Nothing is sent or approved.</p>
+Save the handoff. Give your agent handoff.json and the original record.json to recheck this request. Nothing is sent or approved.</p>
 {selection}<label for="request">Your draft</label>
 <textarea id="request" rows="4" spellcheck="false">{e(r["request"])}</textarea>
 <p class="print">{e(r["request"])}</p>
@@ -137,7 +137,7 @@ def render(record, identity, recheck=None):
         state = "Recheck"
     elif "advice" in r and "question" not in r:
         state = "Nonblocking advice"
-    scope = "Committed files only. Working edits excluded. Current HEAD freshness unchecked."
+    scope = "Only committed files are shown. Check that the branch still points to this revision."
     trust = "Agent review · Pinned excerpts · Interpretation and reported results unverified"
     css, style_hash = asset("report.css")
     js, script_hash = asset("report.js")
@@ -160,7 +160,7 @@ def render(record, identity, recheck=None):
 <title>{e(r["title"])} · Provan</title><style>{css}</style></head><body>
 <header><strong>❧ Provan</strong><nav>{" ".join(nav)}</nav></header>
 <main><div class="eyebrow">{state} · Committed snapshot · {pins["base"][:12]} → {pins["head"][:12]}</div>
-{banner}<p class="scope">{scope}</p><h1>{e(r["title"])}</h1><p class="lead">{e(r["summary"])}</p>
+{banner}<p class="scope">Agent assessment · Results unverified. {scope}</p><h1>{e(r["title"])}</h1><p class="lead">{e(r["summary"])}</p>
 <div class="overview"><div><small>Intended outcome</small><p>{e(r["intent"])}</p>
 <span>{e(r["basis"])}</span></div>"""
     ]

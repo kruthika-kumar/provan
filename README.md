@@ -2,64 +2,46 @@
 
 **Your code changes. Your engineering expectations shouldn't change by accident.**
 
-Ask your coding agent to review a branch. Open a local report, challenge the reasoning and send back an edited request. Months later you can compare the next revision with the original expectation, even if the agent and the code have both changed.
+Provan turns your coding agent’s review into a report you can open, question and use again. See the exact code behind a concern. Edit the fix you want. Ask the same agent or a different one to check the next revision against the original rule.
 
-![A local delivery-fee recheck with the earlier correction and the returned discrepancy](examples/continuity/preview.png)
+[**Try the interactive review →**](https://kruthika-kumar.github.io/provan/) · [Read it as text](examples/continuity/latest/review.md) · [Install](INSTALL.md)
 
-**Try the example** · [Read the recheck](examples/continuity/latest/review.md) · [Download the interactive HTML](examples/continuity/latest/review.html) · [See the original question](examples/continuity/original/review.md)
+A shop offers free delivery from ₹1,000. A coupon drops the total to ₹999. The shop should charge ₹60, but delivery is still free. Someone fixes it. Then a later change brings the bug back.
 
-A ₹1 change to a coupon crosses the free delivery threshold. A correction handles it, then a later commit restores the old tree. The report shows what was checked on each revision. This is a controlled example with declared observations drawn from the [stored fixture](examples/shipping/observations.json). No live execution is implied. Download the HTML as a file and open it locally.
+In the example, expand the earlier check to see when the fee was right. Follow the evidence to the line that ignores the coupon. Try editing the request under **Decide**. The example uses [saved results](examples/shipping/observations.json). Nothing runs or gets sent when you edit.
 
-## Start with your coding agent
+[![The ₹60 fee disappears again after an earlier correction](examples/continuity/preview.png)](https://kruthika-kumar.github.io/provan/)
 
-Local preview **0.7.0rc1** · Python 3.11+, pip 22.3+ and Git. The public install prompt requires the matching GitHub release. Before publication use the nominated wheel and verified SHA-256 instead.
+## Try it in your project
 
-> Install Provan from https://github.com/kruthika-kumar/provan for use across my projects. Follow the repository's installation instructions, register the skills and verify the installation.
+You need Git, Python 3.11 or later with venv, pip 22.3 or later, and a coding agent that can read files and run local commands. Use a trusted project with its full Git history. [Check the preview limits](RELEASE.md).
 
-[Agent installation, update, rollback and removal](INSTALL.md) · [Release notes](RELEASE.md)
+> Install Provan from https://github.com/kruthika-kumar/provan and make it available for my coding projects. Follow INSTALL.md and verify the installation.
 
-In a fresh session in any trusted local project, ask one question.
+Start a fresh session in your project.
 
 > Review this branch against main using Provan.
 
-> Why was this condition introduced? Use Provan to check whether our change undoes the earlier fix.
+Provan covers committed changes. Tell your agent if you want a different base branch. If it needs a hint, invoke `$provan-review` in Codex or `/provan-review` in Claude Code. [Other agents can use the same instructions manually](INSTALL.md#other-agents).
 
-Codex users can explicitly select `$provan-review` or `$provan-recheck`. With hosts that support local Markdown skills, including Claude Code, try the installed skills by name or use the manual fallback. Native routing depends on your client. See the release notes for tested boundaries.
+## From a question to a recheck
 
-## Make the review yours
+1. **Understand the change.** Open `review.html`. Compare the agent’s explanation with the exact lines it cites. Ask why a safeguard was added. Your agent can trace earlier revisions and check whether that reasoning still applies. A [routine change](examples/routine.md) may need no action.
+2. **Challenge the result.** Pick a concrete case. What should happen, and why? Edit the proposed request and choose **Save handoff**. Keep `handoff.json` with the original `record.json`. Review the request before authorizing any edits.
+3. **Check the fix.** Once the fix is committed, give your agent both files and access to the same Git history. Include any earlier recheck records in order.
 
-Open review.html to inspect the agent's reasoning against pinned source. Switch scenarios, expand earlier checks and read the limits. Prefer text? Use review.md. Routine work can stay [quiet](examples/routine.md). A [compatibility question](examples/judgment.md) can stay open without a test result.
+> Recheck my saved Provan request against the latest commit. Show me what changed and what’s still uncertain.
 
-Select the important case, edit the request and **Save handoff**. Keep the original record.json with handoff.json. Give both to the agent, plus any earlier recheck records, and ask it to recheck the same concern against the latest commit. Authorize changes separately. Reuse a normal regression test whenever it can protect the rule.
+Your agent does the investigation. Provan preserves the question, the source and the evidence across sessions. It checks that the new commit follows the original and shows when a reported result, test or expectation changed. It can’t prove a test ran or decide whether your agent is right. Review the current branch before acting. Reports include source code. Check them before sharing.
 
-### Teach a project decision once
+## Keep a team decision
 
-> In this project we intentionally export plain dictionaries for JSON. Please record that in our contributor guide. Skip suggestions to use a row class just for consistency. Reopen the question if we lose required fields.
+> We use plain dictionaries for JSON. Please record that in our contributor guide. Skip style suggestions about row classes. Speak up if a required field disappears.
 
-The agent proposes or edits the relevant **project document** with your permission. Review it like any other team change. Update or remove that paragraph to supersede it. Fresh reviews consult the applicable guide, ADRs, tests and current requirements. No registration, index or global project memory. Private or temporary instructions stay in the conversation unless you authorize a durable edit. Guidance depends on the agent reading and applying it. No note can authorize execution or silence evidence of harm.
+Review the edit like any team change. The decision lives in your project. Change or remove it there. Future reviews depend on the agent reading and applying the guidance.
 
-## How it works
+## Under the hood
 
-Your agent investigates using its ordinary tools. Two [portable skills](src/provan/skills) describe the workflow. A small Python command reads committed Git objects, checks source ranges and identity, binds a JSON record and renders offline HTML and Markdown. No runtime dependencies beyond Python and Git. No Provan account, telemetry, model service or test runner. Your agent's own data handling and permissions still apply.
+Two [portable skills](src/provan/skills) and a Python command produce local HTML, Markdown and JSON. No Provan account, server, telemetry or third-party Python runtime packages. Your agent’s own permissions and data policies still apply.
 
-- Reviews cover the unique merge base to the committed head. Working, staged and untracked changes are excluded. Reports are snapshots. Recheck the refs before acting.
-- Earlier source needs a full commit strictly before the merge base and the path at that commit. Use a trusted complete Git store and trusted absolute PATH entries outside the checkout. No implicit fetch. A similar patch or rebased branch cannot stand in for ancestry.
-- The correction workflow compares one selected case against a distinct descendant. It checks the declared expectation, basis, input, test, setup, result class, producer and exact value. Up to eight earlier checks can be supplied in order. Gaps stay unknown. Matching trees alone prove no outcome.
-- Evidence can be incomplete or untrusted. Provan verifies source location. It cannot authenticate execution, authorship or judgment. Reports contain source. Inspect before sharing.
-
-## Manual use and development
-
-Use the [review draft format](src/provan/skills/provan-review/SKILL.md) and full local commit hashes. Use a new output directory outside the target under a trusted parent.
-
-```text
-provan pin REPO BASE HEAD
-provan render REPO BASE HEAD DRAFT.json NEW_DIRECTORY
-provan pin REPO ORIGINAL_HEAD LATER_HEAD --recheck
-provan render REPO ORIGINAL_HEAD LATER_HEAD LATER.json NEXT_DIRECTORY --recheck record.json handoff.json --via EARLIER_RECORD.json
-```
-
-Omit `--via` on a first recheck. See [the recheck skill](src/provan/skills/provan-recheck/SKILL.md) for changed requirements. Recreate the controlled history with `python examples/continuity/replay.py NEW_DIRECTORY` using an installed Provan on PATH.
-
-For contributions use a fresh environment, install this checkout with `python -m pip install .` and run `python -m unittest discover -s tests`. Include the user-visible case, a negative control and any change in trust assumptions. Keep generated evaluations and private source outside this repository.
-
-[MIT license](LICENSE) · [Example notices](examples/NOTICES.md)
+[Installation and manual commands](INSTALL.md) · [Compatibility and release notes](RELEASE.md) · [MIT license](LICENSE) · [Example notices](examples/NOTICES.md)

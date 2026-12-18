@@ -14,7 +14,7 @@ A ₹101 coupon brings the total to ₹999. The checkout still uses the ₹1,100
 
 **Limits** Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
 
-Committed files only. Working edits excluded. Current HEAD freshness unchecked.
+Only committed files are shown. Check that the branch still points to this revision.
 
 ```text
 Report SHA-256 ea2cc03204cabf781c6f0e9953f93eadd6b6b710791ea87f4fa668c24538a777

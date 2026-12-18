@@ -72,6 +72,13 @@ class Recheck(unittest.TestCase):
         self.assertIn("missing", assess(self.old, None, self.prior, self.current, None))
         self.assertIn("judgment", assess(None, None, self.prior, self.current, None))
 
+    def test_no_test_on_either_side_is_not_a_changed_test(self):
+        for case in (self.old, self.new):
+            del case["test"]
+        status = assess(self.old, self.new, self.prior, self.current, None)
+        self.assertIn("no test", status)
+        self.assertNotIn("matches", status)
+
     def test_bind_ticket_and_edited_text(self):
         class Store:
             def comparison(self, base, head, *, recheck=False):
