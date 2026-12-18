@@ -1,34 +1,53 @@
 # Provan
 
-See what your coding agent changed. Inspect the evidence, challenge an assumption and take a precise question back to the agent.
+See what your coding agent changed. Inspect the evidence, challenge an assumption and take a precise question back.
 
-This development preview contains hand-built reports and a reproducible policy demonstration. Portable review and recheck skills, an installed utility and automatic report generation are planned.
+**Local preview · Python 3.11+ and Git.** Your existing agent reviews the change. Provan reads committed source and makes an offline report. No Provan account, model calls, telemetry, server or target execution.
 
-## Try a review
+## Open an example
 
-Open the HTML files from a local checkout in your browser. Each file has its own styles and interactions. Keep the shipping folder alongside the report to inspect the original fixture. External source links open GitHub.
+Open a downloaded HTML file directly in a browser. All three use the installed renderer.
 
-- [Shipping after discounts](examples/behavior.html) — compare coupons one rupee apart, check the proposed charge and inspect the recorded fix.
-- [A formatter contract](examples/judgment.html) — follow an opt-in serializer through two default methods and edit a question for the author.
-- [A route name corrected](examples/routine.html) — see why one line of documentation agrees with the constructor.
+- [Delivery after discounts](examples/behavior.html) · [Markdown](examples/behavior.md) — switch between coupons one rupee apart. The deliberately seeded proposal passes its author examples. The [independent policy](examples/shipping/policy.json) and [stored run](examples/shipping/observations.json) show what it missed.
+- [A formatter contract](examples/judgment.html) · [Markdown](examples/judgment.md) — follow both writers and edit a question about a partial override in [serde-rs/json](https://github.com/serde-rs/json/pull/1352).
+- [One route name](examples/routine.html) · [Markdown](examples/routine.md) — inspect the quiet documentation change in [Starlette](https://github.com/Kludex/starlette/commit/12550f1f65e29212329107578e1af85ed902b5b9).
 
-Ask your coding agent to identify the intended change, pin the comparison, inspect relevant callers, state a consequential expectation independently and try to disprove it. Request a precise source location and the smallest next action. After a fix, keep the expectation and check it against the new revision. Save any edited question before closing the page.
+These are curated demonstrations. The proposed and corrected functions in the delivery example are separate files in one commit. The Git comparison adds the fixture. Provan never infers a live fix from the example.
 
-## Replay the controlled example
+## Use it with your agent
 
-From the checkout root, with Python 3.11 or later, run
+From this checkout, create a fresh virtual environment with `python -m venv .venv`. Activate it with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in a POSIX shell. Then run
 
-    python -B examples/shipping/run.py
-    python -B examples/shipping/test_fixture.py
+```sh
+python -m pip install .
+provan skills
+```
 
-The first command prints the recorded inputs, fresh results and SHA-256 identities. The second checks reproducibility, the three conventional author examples and the independent boundary cases. The defect was deliberately seeded. The other two reports use public source only. The reviewer owns the decision.
+Give the agent access to that environment or the absolute launcher. Ask it to read `provan-review/SKILL.md` in the printed directory. This same Markdown works without automatic skill discovery. In Codex you can also copy both skill directories into a trusted workspace’s `.agents/skills/` and start a new session. Avoid overwriting existing skills. Keep your review outputs outside the target.
 
-## Migration
+> Use provan-review on the committed change from main to HEAD in this repository. Explain where the behavior changes. Check a relevant unchanged caller and try to disprove the important assumption. Use source only. Put the report in a new directory beside the checkout.
 
-This prototype has no installer. Keep earlier environments and their matching saved records together. The previous public [source snapshot](https://github.com/kruthika-kumar/provan/tree/1b1b0af901ce61970e3d309150265a93922a1815) contains the earlier commands and their installation instructions. Use a separate checkout and virtual environment to read those formats. No conversion is provided.
+Open `review.html` or read `review.md`. Expand evidence to check exact source. If a request is warranted, edit it and copy it with context. Keep the approved wording yourself along with `record.json`. Edits are local and temporary. Ask the agent to use [provan-recheck](src/provan/skills/provan-recheck/SKILL.md) on later commits with those files. Checking continuity is a guided manual step.
 
-## Contributing
+## Mechanical checks
 
-Run the fixture commands, open all three reports with and without scripts, and check keyboard navigation and a narrow viewport. Explain the decision your change improves. Preserve provenance and distinguish claims, expectations and observations. Keep private evaluation material and credentials outside contributions.
+The [review skill](src/provan/skills/provan-review/SKILL.md) documents the small JSON draft. Supply the repository root, full base tip and proposed head hashes to both commands. Use a complete, trusted local Git store. The change runs from the unique merge base to the head. Working edits and live branch freshness are outside the report.
+
+```text
+provan pin REPO BASE HEAD
+provan render REPO BASE HEAD DRAFT.json NEW_OUTPUT_DIRECTORY
+```
+
+To reproduce the delivery report from a checkout containing this history, run
+
+```text
+provan render . 1b1b0af901ce61970e3d309150265a93922a1815 94bd06195d5c9fbbde8f553de5e869c29180223c examples/behavior.json ../delivery-review
+```
+
+The same command accepts a bound record and checks it again. A report ID is the SHA-256 of the generated record file. A valid location establishes what text is there. Interpretation, intent, producer claims and prior report links still require review. Reports can contain sensitive source or misleading instructions. Inspect before sharing or acting. The tool accepts regular UTF-8 text blobs up to 2 MB, excerpts up to 16 KiB and drafts and records up to 512 KiB. It excludes symlinks and hidden control characters. Use a trusted output parent.
+
+## Development and migration
+
+After installation run `python -m unittest discover -s tests`. To replay only the controlled demo use `python -B examples/shipping/test_fixture.py`. The current preview reuses the historical distribution name and primary command. Keep [legacy installations and records](https://github.com/kruthika-kumar/provan/tree/1b1b0af901ce61970e3d309150265a93922a1815) separate. The old shiproom alias, assurance workflows and data formats are unsupported here.
 
 [MIT license](LICENSE)

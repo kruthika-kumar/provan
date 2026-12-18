@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "comparison": {
+    "base": "0f08970e5cce0aec4fc1cea7447c262d741795eb",
+    "merge": "0f08970e5cce0aec4fc1cea7447c262d741795eb",
+    "head": "12550f1f65e29212329107578e1af85ed902b5b9",
+    "base_tree": "2e433f168ba27e22cc9119f540ff8917e2907ca8",
+    "merge_tree": "2e433f168ba27e22cc9119f540ff8917e2907ca8",
+    "head_tree": "8d47c68946b79340694759386ff99462c13af1b4"
+  },
+  "title": "The middleware guide now names the route",
+  "summary": "One documentation line changes. WebSocketRoute accepts middleware. WebSocket represents the connection.",
+  "intent": "Name the constructor that takes route middleware.",
+  "basis": "Starlette · middleware guide diff",
+  "limits": "Documentation and constructors only. No runtime or CI evidence.",
+  "sources": [
+    {
+      "id": "guide",
+      "label": "Corrected wording.",
+      "path": "docs/middleware.md",
+      "start": 923,
+      "end": 923,
+      "side": "head"
+    },
+    {
+      "id": "route",
+      "label": "The route accepts middleware.",
+      "path": "starlette/routing.py",
+      "start": 306,
+      "end": 314,
+      "side": "head"
+    },
+    {
+      "id": "old",
+      "label": "Previous wording.",
+      "path": "docs/middleware.md",
+      "start": 923,
+      "end": 923,
+      "side": "merge"
+    },
+    {
+      "id": "socket",
+      "label": "The socket takes connection arguments.",
+      "path": "starlette/websockets.py",
+      "start": 32,
+      "end": 34,
+      "side": "head"
+    }
+  ]
+}

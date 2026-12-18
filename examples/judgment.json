@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "comparison": {
+    "base": "20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8",
+    "merge": "20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8",
+    "head": "00a9e2a81cd8eb645bda89d14d4aff054e02003d",
+    "base_tree": "712a3b356e65989441c3395d5978f38661b83b85",
+    "merge_tree": "712a3b356e65989441c3395d5978f38661b83b85",
+    "head_tree": "8739e7c05465020c34f443233637058fb251d1ee"
+  },
+  "title": "One formatter switch reaches both float writers",
+  "summary": "The new opt-in lets non-finite values reach a custom formatter. A formatter overriding only f64 can still inherit the f32 writer, whose contract assumes finite input.",
+  "intent": "Let a formatter choose how to represent non-finite floats while preserving the default null output.",
+  "basis": "serde-rs/json · inferred from the constructor and both serialization branches",
+  "limits": "Source only. The exact output for a violated precondition is unknown. This concern applies to the opt-in path.",
+  "question": "What happens when a formatter overrides just one width and receives NaN at the other?",
+  "request": "Define the partial-override contract. Check NaN and infinity for both widths with each single-width override and confirm that the default still emits null. Document or enforce any requirement to override both.",
+  "sources": [
+    {
+      "id": "dispatch",
+      "label": "The opt-in bypasses the null fallback for both widths.",
+      "path": "src/ser.rs",
+      "start": 160,
+      "end": 190,
+      "side": "head"
+    },
+    {
+      "id": "defaults",
+      "label": "The inherited writers call format_finite and require a finite input.",
+      "path": "src/ser.rs",
+      "start": 1686,
+      "end": 1731,
+      "side": "head"
+    },
+    {
+      "id": "option",
+      "label": "The constructor controls the flag.",
+      "path": "src/ser.rs",
+      "start": 48,
+      "end": 61,
+      "side": "head"
+    }
+  ]
+}

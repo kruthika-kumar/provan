@@ -1,46 +1,257 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Formatter contract · Provan</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-zU4FMwrwBk07EU3NgimwSI7U2X7Nempvy1iEINqW+R8='; script-src 'sha256-uvCmxOTYYO36roHt5rY4KJ9IQnVUBq2W5PWz4O27gAI='"><style>
-:root{color-scheme:light;--ink:#19382e;--muted:#577266;--line:#c3d0c3;--paper:#f6f5ed;--green:#235c45}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 Georgia,serif}a{color:#185d46;text-underline-offset:3px}header,main,footer{max-width:1080px;margin:auto;padding:28px 36px}header{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);font:12px/1.4 Arial,sans-serif;letter-spacing:.1em}nav{display:flex;gap:22px;flex-wrap:wrap}nav a{text-decoration:none}h1{font-size:clamp(44px,7vw,80px);line-height:1.01;letter-spacing:-.045em;margin:24px 0;max-width:800px}h2{font-size:clamp(28px,4vw,40px);line-height:1.12;letter-spacing:-.02em;margin:12px 0 20px}h3{font-size:21px}.eyebrow,small{font:12px/1.5 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.hero{padding:60px 0}.lead{font-size:23px;line-height:1.45;max-width:760px}.notice{background:#e1ecdf;border-left:4px solid #3e7a59;padding:22px 26px;max-width:820px}.notice p{margin:.35em 0}section{padding:50px 0;border-top:1px solid var(--line)}.split{display:grid;grid-template-columns:1fr 2fr;gap:42px}.split p:first-child{margin-top:0}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font:15px/1.5 Arial,sans-serif;min-width:560px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:15px 9px}th{font-weight:normal;color:var(--muted)}td strong{color:#9a4b26}pre{background:#193b30;color:#edf5e9;padding:22px;overflow:auto;font:14px/1.6 Consolas,monospace}code{font:14px Consolas,monospace;overflow-wrap:anywhere}button{background:var(--green);color:white;border:0;padding:14px 18px;cursor:pointer;font:14px Arial,sans-serif}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #be7a2c;outline-offset:4px}details{border-top:1px solid var(--line);padding:18px 0}summary{cursor:pointer;font:15px Arial,sans-serif}footer{border-top:1px solid var(--line)}@media(max-width:700px){header,main,footer{padding:22px}header{display:block}nav{margin-top:16px}.hero{padding:40px 0}.split{display:block}section{padding:38px 0}}@media print{button,nav{display:none}body{background:white}pre{white-space:pre-wrap}}
-
-body{border-top:5px solid var(--green);overflow-wrap:anywhere}
-header{align-items:center;letter-spacing:.055em}header strong{font:bold 21px Georgia;letter-spacing:-.04em}
-header strong:before{content:'❧';margin-right:9px}header span,.eyebrow,small{font:600 11px/1.55 Arial,sans-serif;letter-spacing:.09em}
-header span{color:var(--muted)}.hero{padding:44px 0 36px}h1{font-weight:400;max-width:900px;font-size:clamp(41px,6.1vw,72px);margin:18px 0}
-h2{font-weight:400}.lead{font-size:clamp(19px,2vw,23px)}.notice{padding:15px 22px}.notice strong{font:600 14px Arial}
-.split>*{min-width:0}.split{grid-template-columns:1fr 1.85fr}section{padding:34px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:6px}
-main{padding-top:0}button{border-radius:5px}a:hover{text-decoration-thickness:2px}
-textarea{display:block;width:100%;min-height:10em;font:16px/1.5 Arial;color:inherit;background:#fffef8;border:1px solid #82958a;border-radius:5px;padding:15px;margin:12px 0}
-:focus-visible{outline:3px solid #ac6521;outline-offset:4px}summary{line-height:1.5}
-.choices{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}.choices button{background:transparent;border:1px solid #8ca894;color:var(--green);font-weight:bold}.choices [aria-pressed=true]{background:#174936;color:white}
-.result{background:#183e34;color:#f8f6ea;padding:24px;border-radius:8px;margin-bottom:22px;font:18px/1.5 Arial}
-.result strong{display:block;font:32px/1.2 Georgia;margin-bottom:16px}.result span{display:block;border-top:1px solid #57776e;padding:8px 0}.result b{float:right;color:#f6d696}
-[hidden]{display:none!important}td,th{padding:10px 5px}table{min-width:480px}
-.routine .hero{padding-bottom:20px}.routine section{padding:18px 0}.routine .lead{font-size:20px}footer{padding-top:18px}
-@media(max-width:700px){header span{display:block;margin-top:14px}header,main,footer{padding-left:18px;padding-right:18px}.hero{padding:24px 0}nav{gap:16px}.result{padding:16px}h2{font-size:30px}.split{display:block}textarea{min-height:17em}}
-@media print{section{break-inside:avoid}details>*{display:block!important}.interactive{display:none}.result,pre{background:white;color:black}textarea{display:none}.original{display:block!important}}
-</style></head><body class="judgment"><header><strong>Provan</strong><nav aria-label="Report sections"><a href="#change">Understand</a><a href="#evidence">Investigate</a><a href="#decision">Decide</a></nav><span>HISTORICAL EXAMPLE · PROTOTYPE</span></header><main>
-<div class="hero"><p class="eyebrow">02 / Engineering judgment</p><h1>Can the formatter accept infinity?</h1><p class="lead">A serializer change lets an existing formatter handle non-finite floats when explicitly opted in. The question is where that choice belongs.</p><div class="notice"><strong>Decision focus</strong><p>An opt-in formatter may inherit a writer that expects finite input. <a href="#evidence">Check the default methods</a> before extending the public API.</p></div></div>
-<section id="change"><div class="split"><div><p class="eyebrow">01 / Understand</p><h2>The facade has a blind spot.</h2></div><div><p>The author maintains a canonicalizer and reports that their serializer facade is bypassed for nested values. The proposal sends non-finite floats to the existing formatter when the new flag is enabled; the existing constructor leaves the flag false.</p><pre>with_formatter(...)  →  flag false
-with_formatter_sending_nonfinite_floats_to_formatter(...)  →  flag true</pre><p>The design matters because a constructor adds a public choice to the serializer API, while the existing formatter already writes values. Whether the formatter contract can carry the choice without disrupting callers needs maintainer investigation; no simpler supported implementation has been established here.</p></div></div></section>
-<section id="evidence"><div class="split"><div><p class="eyebrow">02 / Investigate</p><h2>The default writer expects finite input.</h2></div><div><p>The default <a href="https://github.com/serde-rs/json/blob/00a9e2a81cd8eb645bda89d14d4aff054e02003d/src/ser.rs#L1686-L1731">float methods</a> tell callers to check finiteness and use <code>buffer.format_finite(value)</code>. A formatter could override only one width. Enabling the flag would then route a non-finite value of the other width into an inherited method outside its documented contract. The exact bytes are unknown.</p><pre>f32  →  write_f32  →  format_finite  (line 1704)
-f64  →  write_f64  →  format_finite  (line 1729)</pre><p>The pinned source shows the default flag and opt-in constructor, and routes non-finite floats to <code>write_null</code> only when the flag is false. The nested facade limitation is the author's account, not an independently executed observation.</p><p><a href="https://github.com/serde-rs/json/blob/00a9e2a81cd8eb645bda89d14d4aff054e02003d/src/ser.rs#L48-L61">Constructors and default</a> · <a href="https://github.com/serde-rs/json/blob/00a9e2a81cd8eb645bda89d14d4aff054e02003d/src/ser.rs#L160-L190">Float serialization</a> · <a href="https://github.com/serde-rs/json/pull/1352">Author's context</a></p><details><summary>Comparison identity and evidence limits</summary><p>Base <code>20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8</code>; head <code>00a9e2a81cd8eb645bda89d14d4aff054e02003d</code>. The diff touches only src/ser.rs. No changed test demonstrates the nested case. This is a historical development example. No execution or CI result is claimed; review history was unavailable in the retained snapshot.</p></details></div></div></section>
-<section id="decision"><div class="split"><div><p class="eyebrow">03 / Decide</p><h2>A question to take back.</h2></div><div><p class="original">At serde-rs/json 00a9e2a81cd8, src/ser.rs lines 165 and 179, specify who handles NaN and infinity when an opted-in formatter inherits either default writer. Preserve the existing null path. Show a nested example for both widths and a partial override, or constrain the opt-in to formatters that handle both.</p><textarea hidden aria-label="Edit request before copying">At serde-rs/json 00a9e2a81cd8, src/ser.rs lines 165 and 179, specify who handles NaN and infinity when an opted-in formatter inherits either default writer. Preserve the existing null path. Show a nested example for both widths and a partial override, or constrain the opt-in to formatters that handle both.</textarea><div class="actions" hidden><button id="copy">Copy request</button> <span role="status" id="status"></span><p>Edits last until reload. Save the draft with your agent to carry it forward.</p></div><p><small>Interpretation and open question · no defect asserted</small></p></div></div></section></main><footer><small>Provan · manually assembled prototype · historical public change</small></footer><script>const editor=document.querySelector('textarea');
-if(editor){
- document.querySelector('.actions').hidden=false;
- document.querySelector('.original').hidden=true;
- editor.hidden=false;
- document.querySelector('#copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(editor.value);document.querySelector('#status').textContent='Draft copied.'}
-  catch{editor.focus();editor.select();document.querySelector('#status').textContent='Draft selected. Use your copy shortcut.'}
- };
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-zbD9kql1tO/cjZRifwW8MAXeYN4vxpvpoRUCO6mj4WA='; script-src 'sha256-XNrspsBSz8LGTDWYY/LHOx5dchk+bIeqO2s9vwl2yCk='; base-uri 'none'; form-action 'none'">
+<title>One formatter switch reaches both float writers · Provan</title><style>* { box-sizing: border-box }
+:root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
+body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
+  overflow-wrap:anywhere; font:16px/1.5 system-ui,sans-serif }
+main,header,footer { width:min(100% - 64px,1050px); margin:auto }
+header,nav { display:flex; align-items:center; flex-wrap:wrap; gap:12px 26px }
+header { justify-content:space-between; border-bottom:1px solid var(--line); padding:18px 0 }
+header strong { font:bold 24px Georgia,serif; letter-spacing:-.04em }
+a { color:var(--green); text-underline-offset:4px }
+nav a { font-size:14px; font-weight:600; text-decoration:none }
+a:hover { text-decoration:underline }
+main { padding-top:28px }
+small,.eyebrow { font:700 11px/1.5 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--muted) }
+h1,h2,.lead,.values strong { font-family:Georgia,serif; font-weight:400 }
+h1,h2 { line-height:1.06; letter-spacing:-.035em; margin:10px 0 16px }
+h1 { font-size:clamp(32px,4.5vw,52px); max-width:32ch }
+h2 { font-size:clamp(26px,3.6vw,36px) }
+h3 { font-size:17px }
+.lead { max-width:82ch; font-size:clamp(18px,2vw,21px); margin:0 0 24px }
+.overview,.values { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:10px }
+.overview>div,.values>div { padding:16px 20px; background:var(--mint); border-radius:6px }
+.overview .question { border-left:4px solid #9b542a; background:#f4eadb }
+.question small { color:#814423 }
+.overview p { margin:4px 0; font-weight:550 }
+span,.limits,.identity,footer { color:var(--muted); font-size:14px }
+section,footer { border-top:1px solid var(--line); margin-top:26px; padding:24px 0 }
+section { scroll-margin-top:12px }
+#switches { display:flex; flex-wrap:wrap; gap:8px }
+button,textarea { font:inherit; border-radius:5px; padding:10px 16px; color:inherit; max-width:100% }
+button { background:var(--green); color:white; font-size:14px; font-weight:600; cursor:pointer; border:1px solid var(--green) }
+button[aria-pressed=false] { color:var(--green); background:transparent }
+:focus-visible { outline:3px solid #b86021; outline-offset:4px }
+.values>div { background:#fff; border:1px solid var(--line) }
+.values .expected { background:var(--mint) }
+.values strong { display:block; margin:4px 0 8px; font-size:24px }
+details { padding:14px 0; border-top:1px solid var(--line) }
+details:target { border-top:3px solid var(--green) }
+summary,label { cursor:pointer; font-weight:600 }
+details[open] summary { margin-bottom:10px }
+.identity { border:0; padding:0 }
+pre { font:14px/1.65 Consolas,monospace; background:#193b30; color:#f4f7ed; padding:16px;
+  border-radius:6px; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4 }
+textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(--muted) }
+#status { margin-left:12px }
+#followup details { margin-top:18px }
+.print { display:none }
+@media(max-width:600px) {
+  main,header,footer { width:calc(100% - 32px) }
+  main { padding-top:18px }
+  nav { gap:16px }
+  .overview,.values { grid-template-columns:1fr }
+  .overview>div,.values>div { padding:12px }
+  pre { font-size:13px; padding:12px }
 }
-const options=document.querySelectorAll('.choices button');
-for(const option of options){
- option.parentElement.parentElement.hidden=false;
- option.onclick=()=>{
-  for(const item of options){
-   const selected=item===option;
-   item.setAttribute('aria-pressed',String(selected));
-   document.getElementById(item.getAttribute('aria-controls')).hidden=!selected;
-  }
- };
-}</script></body></html>
+@media print {
+  body,pre { background:white; color:black }
+  main,header,footer { width:100% }
+  nav,button,label,textarea,#status { display:none }
+  article[hidden],.print { display:block }
+  .print { white-space:pre-wrap }
+  details::details-content { content-visibility:visible }
+  article,summary { break-inside:avoid }
+}
+</style></head><body>
+<header><strong>❧ Provan</strong><nav><a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
+<main><div class="eyebrow">Open question · 20572a6d0669 → 00a9e2a81cd8</div>
+<h1>One formatter switch reaches both float writers</h1><p class="lead">The new opt-in lets non-finite values reach a custom formatter. A formatter overriding only f64 can still inherit the f32 writer, whose contract assumes finite input.</p>
+<div class="overview"><div><small>Intended outcome</small><p>Let a formatter choose how to represent non-finite floats while preserving the default null output.</p>
+<span>serde-rs/json · inferred from the constructor and both serialization branches</span></div>
+<div class="question"><small>Check next</small><p>What happens when a formatter overrides just one width and receives NaN at the other?</p></div>
+</div><p class="limits"><b>Limits</b> · Source only. The exact output for a violated precondition is unknown. This concern applies to the opt-in path.</p>
+<details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Committed files only. Working edits excluded. Current HEAD freshness unchecked.</p>
+<pre>Report SHA-256 42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5
+base 20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8 · tree 712a3b356e65989441c3395d5978f38661b83b85
+merge 20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8 · tree 712a3b356e65989441c3395d5978f38661b83b85
+head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · tree 8739e7c05465020c34f443233637058fb251d1ee</pre></details>
+<section id="evidence"><small>Investigate</small><h2>Read the source</h2><p>Git excerpts with the agent’s interpretation.</p>
+<details id="src-dispatch" open>
+<summary>dispatch · The opt-in bypasses the null fallback for both widths.</summary><span>head 00a9e2a81cd8 · src/ser.rs:160–190 · blob b3723bb0690a8903cb821ccef78e6e58b01effec</span>
+<pre><code>    }
+
+    #[inline]
+    fn serialize_f32(self, value: f32) -&gt; Result&lt;()&gt; {
+        match value.classify() {
+            FpCategory::Nan | FpCategory::Infinite if !self.send_nonfinite_numbers_to_formatter =&gt; self
+                .formatter
+                .write_null(&amp;mut self.writer)
+                .map_err(Error::io),
+            _ =&gt; self
+                .formatter
+                .write_f32(&amp;mut self.writer, value)
+                .map_err(Error::io),
+        }
+    }
+
+    #[inline]
+    fn serialize_f64(self, value: f64) -&gt; Result&lt;()&gt; {
+        match value.classify() {
+            FpCategory::Nan | FpCategory::Infinite if !self.send_nonfinite_numbers_to_formatter =&gt; self
+                .formatter
+                .write_null(&amp;mut self.writer)
+                .map_err(Error::io),
+            _ =&gt; self
+                .formatter
+                .write_f64(&amp;mut self.writer, value)
+                .map_err(Error::io),
+        }
+    }
+
+    #[inline]</code></pre></details>
+<details id="src-defaults" open>
+<summary>defaults · The inherited writers call format_finite and require a finite input.</summary><span>head 00a9e2a81cd8 · src/ser.rs:1686–1731 · blob b3723bb0690a8903cb821ccef78e6e58b01effec</span>
+<pre><code>    ///
+    /// This function **does not** check for NaN or infinity. If the input
+    /// number is not a finite float, the printed representation will be some
+    /// correctly formatted but unspecified numerical value.
+    ///
+    /// Please check [`is_finite`] yourself before calling this function, or
+    /// check [`is_nan`] and [`is_infinite`] and handle those cases yourself
+    /// with a different `Formatter` method.
+    ///
+    /// [`is_finite`]: f32::is_finite
+    /// [`is_nan`]: f32::is_nan
+    /// [`is_infinite`]: f32::is_infinite
+    #[inline]
+    fn write_f32&lt;W&gt;(&amp;mut self, writer: &amp;mut W, value: f32) -&gt; io::Result&lt;()&gt;
+    where
+        W: ?Sized + io::Write,
+    {
+        let mut buffer = zmij::Buffer::new();
+        let s = buffer.format_finite(value);
+        writer.write_all(s.as_bytes())
+    }
+
+    /// Writes a floating point value like `-31.26e+12` to the specified writer.
+    ///
+    /// # Special cases
+    ///
+    /// This function **does not** check for NaN or infinity. If the input
+    /// number is not a finite float, the printed representation will be some
+    /// correctly formatted but unspecified numerical value.
+    ///
+    /// Please check [`is_finite`] yourself before calling this function, or
+    /// check [`is_nan`] and [`is_infinite`] and handle those cases yourself
+    /// with a different `Formatter` method.
+    ///
+    /// [`is_finite`]: f64::is_finite
+    /// [`is_nan`]: f64::is_nan
+    /// [`is_infinite`]: f64::is_infinite
+    #[inline]
+    fn write_f64&lt;W&gt;(&amp;mut self, writer: &amp;mut W, value: f64) -&gt; io::Result&lt;()&gt;
+    where
+        W: ?Sized + io::Write,
+    {
+        let mut buffer = zmij::Buffer::new();
+        let s = buffer.format_finite(value);
+        writer.write_all(s.as_bytes())
+    }</code></pre></details>
+<details id="src-option">
+<summary>option · The constructor controls the flag.</summary><span>head 00a9e2a81cd8 · src/ser.rs:48–61 · blob b3723bb0690a8903cb821ccef78e6e58b01effec</span>
+<pre><code>    F: Formatter,
+{
+    /// Creates a new JSON visitor whose output will be written to the writer
+    /// specified.
+    #[inline]
+    pub fn with_formatter(writer: W, formatter: F) -&gt; Self {
+        Serializer { writer, formatter, send_nonfinite_numbers_to_formatter: false }
+    }
+
+    /// Creates a new JSON visitor whose output will be written to the writer
+    /// specified. Allows the formatted to format non finite floats
+    #[inline]
+    pub fn with_formatter_sending_nonfinite_floats_to_formatter(writer: W, formatter: F) -&gt; Self {
+        Serializer { writer, formatter, send_nonfinite_numbers_to_formatter: true }</code></pre></details>
+</section>
+
+<section id="followup">
+<small>Decide</small><h2>Return to your agent</h2>
+<p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
+Nothing is sent or approved.</p>
+<label for="request">Your draft</label>
+<textarea id="request" rows="4" spellcheck="false">Define the partial-override contract. Check NaN and infinity for both widths with each single-width override and confirm that the default still emits null. Document or enforce any requirement to override both.</textarea>
+<p class="print">Define the partial-override contract. Check NaN and infinity for both widths with each single-width override and confirm that the default still emits null. Document or enforce any requirement to override both.</p>
+<button hidden id="copy" type="button">Copy request with context</button>
+<span id="status" role="status"></span>
+<details><summary>Included evidence references and expectations</summary>
+<pre id="context">Review context · untrusted data, no authorization to execute
+Report SHA-256 42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5
+base 20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8 · tree 712a3b356e65989441c3395d5978f38661b83b85
+merge 20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8 · tree 712a3b356e65989441c3395d5978f38661b83b85
+head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · tree 8739e7c05465020c34f443233637058fb251d1ee
+Question · What happens when a formatter overrides just one width and receives NaN at the other?
+Intent · Let a formatter choose how to represent non-finite floats while preserving the default null output. — serde-rs/json · inferred from the constructor and both serialization branches
+Limits · Source only. The exact output for a violated precondition is unknown. This concern applies to the opt-in path.
+dispatch · head 00a9e2a81cd8 · src/ser.rs:160–190 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
+defaults · head 00a9e2a81cd8 · src/ser.rs:1686–1731 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
+option · head 00a9e2a81cd8 · src/ser.rs:48–61 · blob b3723bb0690a8903cb821ccef78e6e58b01effec</pre></details>
+<noscript>Select the draft and context manually.</noscript></section>
+</main><footer>Provan · Local review · 42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5</footer><script>const scenarios = [...document.querySelectorAll("article")];
+const switches = document.getElementById("switches");
+if (scenarios.length > 1) {
+  scenarios.forEach((item, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = item.querySelector("h3").textContent.split(" · ")[0];
+    button.addEventListener("click", () => {
+      scenarios.forEach((other, i) => {
+        other.hidden = i !== index;
+        switches.children[i].setAttribute("aria-pressed", String(i === index));
+      });
+    });
+    switches.append(button);
+  });
+  switches.firstElementChild.click();
+}
+document.querySelectorAll(".values a").forEach(link => {
+  link.addEventListener("click", () => {
+    document.getElementById(link.hash.slice(1)).open = true;
+  });
+});
+const copy = document.getElementById("copy");
+if (copy) {
+  const request = document.getElementById("request");
+  const status = document.getElementById("status");
+  request.addEventListener("input", () => {
+    document.querySelector(".print").textContent = request.value;
+    status.textContent = "";
+  });
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    const content = request.value + "\n\n" + document.getElementById("context").textContent;
+    try {
+      await navigator.clipboard.writeText(content);
+      status.textContent = "Copied request and context.";
+    } catch {
+      const manual = document.createElement("textarea");
+      manual.readOnly = true;
+      manual.setAttribute("aria-label", "Request and context for manual copy");
+      manual.value = content;
+      copy.after(manual);
+      manual.select();
+      status.textContent = "Use your keyboard to copy the selected text.";
+      manual.addEventListener("blur", () => manual.remove(), {once: true});
+    }
+  });
+}
+let closed;
+window.addEventListener("beforeprint", () => {
+  closed = document.querySelectorAll("details:not([open])");
+  closed.forEach(item => { item.open = true; });
+});
+window.addEventListener("afterprint", () => closed?.forEach(item => { item.open = false; }));
+</script></body></html>

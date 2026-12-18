@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "provan-assurance"
+version = "0.7.0a1"
+description = "Portable review skills and local evidence reports for committed changes"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+
+[project.scripts]
+provan = "provan.cli:main"
+
+[tool.setuptools.package-data]
+provan = ["report.css", "report.js", "skills/*/SKILL.md"]

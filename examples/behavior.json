@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "comparison": {
+    "base": "1b1b0af901ce61970e3d309150265a93922a1815",
+    "merge": "1b1b0af901ce61970e3d309150265a93922a1815",
+    "head": "94bd06195d5c9fbbde8f553de5e869c29180223c",
+    "base_tree": "f289c3cdd1c1ebb3b627967e19a09f4431bb079b",
+    "merge_tree": "f289c3cdd1c1ebb3b627967e19a09f4431bb079b",
+    "head_tree": "9b432fdbc2a1aca30963ca6d49f2570dc6b8cc36"
+  },
+  "title": "A ₹1 change should bring back the delivery fee",
+  "summary": "A ₹100 coupon leaves exactly ₹1,000 in the basket. Take one rupee more off and delivery should cost ₹60. The proposed rule still charges ₹0. The corrected example charges ₹60.",
+  "intent": "Lower the free delivery threshold from ₹1,500 to ₹1,000, measured after discounts.",
+  "basis": "Provan’s seeded demonstration · policy.json and the original function",
+  "question": "Which amount does the threshold use? Compare the ₹101 and ₹100 coupons, then inspect the condition.",
+  "request": "Apply the ₹1,000 inclusive threshold to subtotal minus coupon. Retain the ₹1,100 basket examples with ₹100 and ₹101 coupons, expecting ₹0 and ₹60 respectively. Check the actual proposed revision before closing.",
+  "limits": "Three implementations coexist at the same commit. Results come from the stored fixture run. The corrected example is separate from the proposal. All three author checks passed on the proposal.",
+  "scenarios": [
+    {
+      "id": "coupon-101",
+      "input": "₹1,100 basket − ₹101 coupon = ₹999 after discount",
+      "expected": "₹60",
+      "basis": "policy.json · whole rupees",
+      "results": [
+        {
+          "label": "Original",
+          "source": "before",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹60"
+        },
+        {
+          "label": "Proposal",
+          "source": "bug",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹0"
+        },
+        {
+          "label": "Corrected example",
+          "source": "fixed",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹60"
+        }
+      ]
+    },
+    {
+      "id": "coupon-100",
+      "input": "₹1,100 basket − ₹100 coupon = ₹1,000 after discount",
+      "expected": "₹0",
+      "basis": "policy.json · whole rupees",
+      "results": [
+        {
+          "label": "Original",
+          "source": "before",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹60"
+        },
+        {
+          "label": "Proposal",
+          "source": "bug",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹0"
+        },
+        {
+          "label": "Corrected example",
+          "source": "fixed",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹0"
+        }
+      ]
+    },
+    {
+      "id": "coupon-99",
+      "input": "₹1,100 basket − ₹99 coupon = ₹1,001 after discount",
+      "expected": "₹0",
+      "basis": "policy.json · whole rupees",
+      "results": [
+        {
+          "label": "Original",
+          "source": "before",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹60"
+        },
+        {
+          "label": "Proposal",
+          "source": "bug",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹0"
+        },
+        {
+          "label": "Corrected example",
+          "source": "fixed",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹0"
+        }
+      ]
+    },
+    {
+      "id": "coupon-1",
+      "input": "₹1,500 basket − ₹1 coupon = ₹1,499 after discount",
+      "expected": "₹0",
+      "basis": "policy.json · whole rupees",
+      "results": [
+        {
+          "label": "Original",
+          "source": "before",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹60"
+        },
+        {
+          "label": "Proposal",
+          "source": "bug",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹0"
+        },
+        {
+          "label": "Corrected example",
+          "source": "fixed",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹0"
+        }
+      ]
+    },
+    {
+      "id": "coupon-0",
+      "input": "₹900 basket − ₹0 coupon = ₹900 after discount",
+      "expected": "₹60",
+      "basis": "policy.json · whole rupees",
+      "results": [
+        {
+          "label": "Original",
+          "source": "before",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹60"
+        },
+        {
+          "label": "Proposal",
+          "source": "bug",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹60"
+        },
+        {
+          "label": "Corrected example",
+          "source": "fixed",
+          "producer": "run.py · observations.json",
+          "status": "imported",
+          "value": "₹60"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "bug",
+      "label": "The proposal compares the full basket.",
+      "path": "examples/shipping/bug.py",
+      "start": 1,
+      "end": 3,
+      "side": "head"
+    },
+    {
+      "id": "fixed",
+      "label": "Subtract the coupon before the inclusive comparison.",
+      "path": "examples/shipping/fixed.py",
+      "start": 1,
+      "end": 3,
+      "side": "head"
+    },
+    {
+      "id": "before",
+      "label": "The original rule used the discounted amount.",
+      "path": "examples/shipping/before.py",
+      "start": 1,
+      "end": 3,
+      "side": "head"
+    },
+    {
+      "id": "policy",
+      "label": "Independent examples specify the fee.",
+      "path": "examples/shipping/policy.json",
+      "start": 1,
+      "end": 5,
+      "side": "head"
+    },
+    {
+      "id": "receipt",
+      "label": "Three author checks and five recorded comparisons.",
+      "path": "examples/shipping/observations.json",
+      "start": 10,
+      "end": 81,
+      "side": "head"
+    }
+  ]
+}
