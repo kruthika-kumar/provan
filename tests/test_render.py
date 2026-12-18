@@ -17,6 +17,15 @@ class Tags(HTMLParser):
 
 
 class Views(unittest.TestCase):
+    def test_historical_source_location(self):
+        from provan.render import location
+
+        source = dict(side="history", commit="d" * 40, path="old.py", start=1, end=2, blob="b" * 40)
+        result = location(source, {})
+        self.assertIn("Earlier implementation", result)
+        self.assertIn("d" * 40, result)
+        self.assertIn("b" * 40, result)
+
     def test_offline_and_hostile(self):
         attack = "</textarea><script>bad()</script> ![x](https://example.org) & <img onerror=x>"
         pins = {

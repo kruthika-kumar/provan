@@ -73,3 +73,17 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 #recheck h2 { font-size:clamp(23px,3vw,31px) }
 #advice p { max-width:90ch }
 #explore .values strong { font-size:clamp(18px,2vw,23px) }
+
+.trail { padding:16px 20px; margin:20px 0; border:1px solid var(--line); border-radius:8px }
+.trail code { display:inline-block; color:var(--green); margin-right:8px }
+.trail p { margin:6px 0 12px }
+.trail details:last-child { padding-bottom:0 }
+#evidence>details { scroll-margin-top:16px }
+#evidence details.identity { margin-top:6px }
+#evidence details.identity summary { font-size:13px }
+#evidence pre { margin:8px 0 }
+
+.focus a { display:block; font-size:15px; margin-top:8px; text-underline-offset:3px }
+.outcome { background:#fff; border-color:var(--muted); font-weight:600 }
+.outcome a { text-underline-offset:4px }
+#evidence details:focus-visible { outline-offset:2px }

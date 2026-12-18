@@ -25,7 +25,7 @@ head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · tree 8739e7c05465020c34f4432336
 
 ### dispatch · The opt-in bypasses the null fallback for both widths.
 
-head 00a9e2a81cd8 · src/ser.rs&#58;160–190 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
+head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs&#58;160–190 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
 
 ```text
     }
@@ -63,7 +63,7 @@ head 00a9e2a81cd8 · src/ser.rs&#58;160–190 · blob b3723bb0690a8903cb821ccef7
 
 ### defaults · The inherited writers call format_finite and require a finite input.
 
-head 00a9e2a81cd8 · src/ser.rs&#58;1686–1731 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
+head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs&#58;1686–1731 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
 
 ```text
     ///
@@ -116,7 +116,7 @@ head 00a9e2a81cd8 · src/ser.rs&#58;1686–1731 · blob b3723bb0690a8903cb821cce
 
 ### option · The constructor controls the flag.
 
-head 00a9e2a81cd8 · src/ser.rs&#58;48–61 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
+head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs&#58;48–61 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
 
 ```text
     F: Formatter,
@@ -148,7 +148,7 @@ head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · tree 8739e7c05465020c34f4432336
 Question · What happens when a formatter overrides just one width and receives NaN at the other?
 Intent · Let a formatter choose how to represent non-finite floats while preserving the default null output. — serde-rs/json · inferred from the constructor and both serialization branches
 Limits · Source only. The exact output for a violated precondition is unknown. This concern applies to the opt-in path.
-dispatch · head 00a9e2a81cd8 · src/ser.rs:160–190 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
-defaults · head 00a9e2a81cd8 · src/ser.rs:1686–1731 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
-option · head 00a9e2a81cd8 · src/ser.rs:48–61 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
+dispatch · head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:160–190 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
+defaults · head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:1686–1731 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
+option · head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:48–61 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
 ```

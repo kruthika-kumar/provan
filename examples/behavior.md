@@ -77,7 +77,7 @@ head 94bd06195d5c9fbbde8f553de5e869c29180223c · tree 9b432fdbc2a1aca30963ca6d49
 
 ### bug · The proposal compares the full basket.
 
-head 94bd06195d5c · examples/shipping/bug.py&#58;1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2
+head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/bug.py&#58;1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2
 
 ```text
 def shipping(subtotal, coupon):
@@ -87,7 +87,7 @@ def shipping(subtotal, coupon):
 
 ### fixed · Subtract the coupon before the inclusive comparison.
 
-head 94bd06195d5c · examples/shipping/fixed.py&#58;1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1
+head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/fixed.py&#58;1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1
 
 ```text
 def shipping(subtotal, coupon):
@@ -97,7 +97,7 @@ def shipping(subtotal, coupon):
 
 ### before · The original rule used the discounted amount.
 
-head 94bd06195d5c · examples/shipping/before.py&#58;1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
+head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/before.py&#58;1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
 
 ```text
 def shipping(subtotal, coupon):
@@ -107,7 +107,7 @@ def shipping(subtotal, coupon):
 
 ### policy · Independent examples specify the fee.
 
-head 94bd06195d5c · examples/shipping/policy.json&#58;1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
+head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/policy.json&#58;1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
 
 ```text
 {
@@ -119,7 +119,7 @@ head 94bd06195d5c · examples/shipping/policy.json&#58;1–5 · blob 9f10ca1b55c
 
 ### receipt · Three author checks and five recorded comparisons.
 
-head 94bd06195d5c · examples/shipping/observations.json&#58;10–81 · blob d77cfc4722bc0f876cf4f554640c39e2d922eb32
+head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/observations.json&#58;10–81 · blob d77cfc4722bc0f876cf4f554640c39e2d922eb32
 
 ```text
     {
@@ -209,11 +209,11 @@ head 94bd06195d5c9fbbde8f553de5e869c29180223c · tree 9b432fdbc2a1aca30963ca6d49
 Question · Which amount does the threshold use? Compare the ₹101 and ₹100 coupons, then inspect the condition.
 Intent · Lower the free delivery threshold from ₹1,500 to ₹1,000, measured after discounts. — Provan’s seeded demonstration · policy.json and the original function
 Limits · Three implementations coexist at the same commit. Results come from the stored fixture run. The corrected example is separate from the proposal. All three author checks passed on the proposal.
-bug · head 94bd06195d5c · examples/shipping/bug.py:1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2
-fixed · head 94bd06195d5c · examples/shipping/fixed.py:1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1
-before · head 94bd06195d5c · examples/shipping/before.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
-policy · head 94bd06195d5c · examples/shipping/policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
-receipt · head 94bd06195d5c · examples/shipping/observations.json:10–81 · blob d77cfc4722bc0f876cf4f554640c39e2d922eb32
+bug · head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/bug.py:1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2
+fixed · head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/fixed.py:1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1
+before · head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/before.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
+policy · head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
+receipt · head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/observations.json:10–81 · blob d77cfc4722bc0f876cf4f554640c39e2d922eb32
 coupon-101 · ₹1,100 basket − ₹101 coupon = ₹999 after discount → expected ₹60 (policy.json · whole rupees)
 coupon-100 · ₹1,100 basket − ₹100 coupon = ₹1,000 after discount → expected ₹0 (policy.json · whole rupees)
 coupon-99 · ₹1,100 basket − ₹99 coupon = ₹1,001 after discount → expected ₹0 (policy.json · whole rupees)

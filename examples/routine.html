@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-WFvVBhjdUTmVfHMDKU8IcKDi7XCnwG6Xr41EW4+0n6U='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-mrYMEYMyHzw8Po78F5S7WgX4tS29OLUgSNr0EZ1fkm4='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
 <title>The middleware guide now names the route · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -77,9 +77,23 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 #recheck h2 { font-size:clamp(23px,3vw,31px) }
 #advice p { max-width:90ch }
 #explore .values strong { font-size:clamp(18px,2vw,23px) }
+
+.trail { padding:16px 20px; margin:20px 0; border:1px solid var(--line); border-radius:8px }
+.trail code { display:inline-block; color:var(--green); margin-right:8px }
+.trail p { margin:6px 0 12px }
+.trail details:last-child { padding-bottom:0 }
+#evidence>details { scroll-margin-top:16px }
+#evidence details.identity { margin-top:6px }
+#evidence details.identity summary { font-size:13px }
+#evidence pre { margin:8px 0 }
+
+.focus a { display:block; font-size:15px; margin-top:8px; text-underline-offset:3px }
+.outcome { background:#fff; border-color:var(--muted); font-weight:600 }
+.outcome a { text-underline-offset:4px }
+#evidence details:focus-visible { outline-offset:2px }
 </style></head><body>
 <header><strong>❧ Provan</strong><nav><a href="#evidence">Inspect source</a></nav></header>
-<main><div class="eyebrow">No request proposed · 0f08970e5cce → 12550f1f65e2</div>
+<main><div class="eyebrow">No request proposed · Committed snapshot · 0f08970e5cce → 12550f1f65e2</div>
 <h1>The middleware guide now names the route</h1><p class="lead">One documentation line changes. WebSocketRoute accepts middleware. WebSocket represents the connection.</p>
 <div class="overview"><div><small>Intended outcome</small><p>Name the constructor that takes route middleware.</p>
 <span>Starlette · middleware guide diff</span></div>
@@ -90,11 +104,11 @@ base 0f08970e5cce0aec4fc1cea7447c262d741795eb · tree 2e433f168ba27e22cc9119f540
 merge 0f08970e5cce0aec4fc1cea7447c262d741795eb · tree 2e433f168ba27e22cc9119f540ff8917e2907ca8
 head 12550f1f65e29212329107578e1af85ed902b5b9 · tree 8d47c68946b79340694759386ff99462c13af1b4</pre></details>
 <section id="evidence"><small>Investigate</small><h2>Read the source</h2><p>Git excerpts with the agent’s interpretation.</p>
-<details id="src-guide" open>
-<summary>guide · Corrected wording.</summary><span>head 12550f1f65e2 · docs/middleware.md:923–923 · blob 03c87aa3f2faaf198fd8ac200c1b34591b633f4a</span>
-<pre><code>The `Route` and `WebSocketRoute` classes also accept a `middleware` argument, which allows you to apply middleware to a single route:</code></pre></details>
-<details id="src-route" open>
-<summary>route · The route accepts middleware.</summary><span>head 12550f1f65e2 · starlette/routing.py:306–314 · blob cfcda04d121be9c20407bb7b6a4a39ff3b0c674d</span>
+<details tabindex="-1" id="src-guide" open>
+<summary>guide · Corrected wording.</summary><span>docs/middleware.md · lines 923–923 · head 12550f1f65e2</span>
+<pre><code>The `Route` and `WebSocketRoute` classes also accept a `middleware` argument, which allows you to apply middleware to a single route:</code></pre><details class="identity"><summary>Exact Git identity</summary>head 12550f1f65e29212329107578e1af85ed902b5b9 · docs/middleware.md:923–923 · blob 03c87aa3f2faaf198fd8ac200c1b34591b633f4a</details></details>
+<details tabindex="-1" id="src-route" open>
+<summary>route · The route accepts middleware.</summary><span>starlette/routing.py · lines 306–314 · head 12550f1f65e2</span>
 <pre><code>class WebSocketRoute(BaseRoute):
     def __init__(
         self,
@@ -103,15 +117,15 @@ head 12550f1f65e29212329107578e1af85ed902b5b9 · tree 8d47c68946b79340694759386f
         *,
         name: str | None = None,
         middleware: Sequence[Middleware] | None = None,
-    ) -&gt; None:</code></pre></details>
-<details id="src-old">
-<summary>old · Previous wording.</summary><span>merge 0f08970e5cce · docs/middleware.md:923–923 · blob 428df2dcedc99682e554112266f6f72298faa458</span>
-<pre><code>The `Route`/`WebSocket` class also accepts a `middleware` argument, which allows you to apply middleware to a single route:</code></pre></details>
-<details id="src-socket">
-<summary>socket · The socket takes connection arguments.</summary><span>head 12550f1f65e2 · starlette/websockets.py:32–34 · blob cf48e87ea07d35b63a9e79ab54bc6b575c1a0d83</span>
+    ) -&gt; None:</code></pre><details class="identity"><summary>Exact Git identity</summary>head 12550f1f65e29212329107578e1af85ed902b5b9 · starlette/routing.py:306–314 · blob cfcda04d121be9c20407bb7b6a4a39ff3b0c674d</details></details>
+<details tabindex="-1" id="src-old">
+<summary>old · Previous wording.</summary><span>docs/middleware.md · lines 923–923 · merge 0f08970e5cce</span>
+<pre><code>The `Route`/`WebSocket` class also accepts a `middleware` argument, which allows you to apply middleware to a single route:</code></pre><details class="identity"><summary>Exact Git identity</summary>merge 0f08970e5cce0aec4fc1cea7447c262d741795eb · docs/middleware.md:923–923 · blob 428df2dcedc99682e554112266f6f72298faa458</details></details>
+<details tabindex="-1" id="src-socket">
+<summary>socket · The socket takes connection arguments.</summary><span>starlette/websockets.py · lines 32–34 · head 12550f1f65e2</span>
 <pre><code>class WebSocket(HTTPConnection[StateT]):
     def __init__(self, scope: Scope, receive: Receive, send: Send) -&gt; None:
-        super().__init__(scope)</code></pre></details>
+        super().__init__(scope)</code></pre><details class="identity"><summary>Exact Git identity</summary>head 12550f1f65e29212329107578e1af85ed902b5b9 · starlette/websockets.py:32–34 · blob cf48e87ea07d35b63a9e79ab54bc6b575c1a0d83</details></details>
 </section>
 </main><footer>Provan · Local review · e010a158e2daf0a53f33ae6b610c170272a045e57e13f3a4f7665f237f25252a</footer><script>const scenarios = [...document.querySelectorAll("#explore article")];
 const switches = document.getElementById("switches");

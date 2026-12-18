@@ -26,10 +26,11 @@ def fence(text):
 
 
 def location(s, pins):
-    return (
-        f"{s['side']} {pins[s['side']][:12]} · {s['path']}:{s['start']}–{s['end']}"
-        f" · blob {s['blob']}"
+    side = s["side"]
+    revision = (
+        "Earlier implementation " + s["commit"] if side == "history" else side + " " + pins[side]
     )
+    return f"{revision} · {s['path']}:{s['start']}–{s['end']} · blob {s['blob']}"
 
 
 def result_note(x):
@@ -124,6 +125,7 @@ def render(record, identity, recheck=None):
     for side in ("base", "merge", "head"):
         identifiers.append(f"{side} {pins[side]} · tree {pins[side + '_tree']}")
     if recheck:
+        identifiers.extend("Earlier check " + step["report"] for step in recheck["steps"])
         identifiers.append("Original report " + r["previous"])
         identifiers.append("Provided handoff " + r["handoff"])
     elif "previous" in r:
@@ -148,9 +150,8 @@ def render(record, identity, recheck=None):
         nav.append('<a href="#followup">Decide</a>')
     banner = ""
     if recheck:
-        banner = (
-            f'<p class="asked"><a href="#recheck">Selected recheck · {e(recheck["status"])}</a></p>'
-        )
+        nav.insert(0, '<a href="#recheck">Recheck</a>')
+        banner = f'<p class="asked outcome"><a href="#recheck">{e(recheck["status"])}</a></p>'
     html = [
         f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -158,7 +159,7 @@ def render(record, identity, recheck=None):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {style_hash}; script-src {script_hash}; base-uri 'none'; form-action 'none'">
 <title>{e(r["title"])} · Provan</title><style>{css}</style></head><body>
 <header><strong>❧ Provan</strong><nav>{" ".join(nav)}</nav></header>
-<main><div class="eyebrow">{state} · {pins["base"][:12]} → {pins["head"][:12]}</div>
+<main><div class="eyebrow">{state} · Committed snapshot · {pins["base"][:12]} → {pins["head"][:12]}</div>
 {banner}<h1>{e(r["title"])}</h1><p class="lead">{e(r["summary"])}</p>
 <div class="overview"><div><small>Intended outcome</small><p>{e(r["intent"])}</p>
 <span>{e(r["basis"])}</span></div>"""
@@ -178,8 +179,9 @@ def render(record, identity, recheck=None):
         )
         lines.append("**Check next** " + md(r["question"]))
     if r.get("focus"):
-        links = " ".join(f'<a href="#src-{e(ref, quote=True)}">{e(ref)}</a>' for ref in r["focus"])
-        html.append(f"<div><small>Question evidence</small><p>{links}</p></div>")
+        labels = {s["id"]: s["label"] for s in r["sources"]}
+        links = "".join(f'<a href="#src-{ref}">{e(labels[ref])}</a>' for ref in r["focus"])
+        html.append(f'<div class="focus"><small>Question evidence</small>{links}</div>')
         lines.append("**Question evidence** " + ", ".join(md(ref) for ref in r["focus"]))
     html.append(f"""</div><p class="limits"><b>Limits</b> · {e(r["limits"])}</p>
 <details class="identity"><summary>{trust}</summary><p>{scope}</p>
@@ -187,7 +189,7 @@ def render(record, identity, recheck=None):
     lines.extend(["**Limits** " + md(r["limits"]), scope, fence("\n".join(identifiers))])
     if recheck:
         html.append(f"""<section id="recheck"><small>Selected recheck · {e(recheck["scenario"] or "question")}</small>
-<h2>{e(recheck["status"])}</h2><p>{e(recheck["question"])}</p>
+<h2>{e(recheck["question"])}</h2><p>{e(recheck["status"])}</p>
 <p class="asked"><b>Requested</b> · {e(recheck["request"])}</p>""")
         lines.extend(
             [
@@ -200,6 +202,18 @@ def render(record, identity, recheck=None):
         if recheck["change"]:
             html.append(f"<p>Declared intent · {e(recheck['change'])}</p>")
             lines.append("Declared intent · " + md(recheck["change"]))
+        if recheck.get("steps"):
+            note = "Only supplied checks are shown. Runs are reported, gaps remain unknown."
+            html.append(f'<div class="trail"><small>Earlier checks</small><p>{note}</p>')
+            lines.append("### Earlier checks\n\n" + note)
+            for step in recheck["steps"]:
+                html.append(f"""<details><summary><code>{step["head"][:9]}</code> {e(step["title"])}</summary>
+<p>{e(step["status"])}</p><strong>{e(step["value"])}</strong>
+<p class="identity">Commit {step["head"]}<br>Record {step["report"]}</p></details>""")
+                lines.append(
+                    f"**{md(step['title'])}** · {md(step['status'])} · {md(step['value'])}\n\nRevision {step['head']} · Report {step['report']}"
+                )
+            html.append("</div>")
         if recheck["old"]:
             html.append('<div class="pair">')
             for label, side, oid in (
@@ -247,10 +261,10 @@ def render(record, identity, recheck=None):
     lines.append("## Git excerpts with the agent’s interpretation")
     for index, s in enumerate(r["sources"]):
         loc = location(s, pins)
-        label = s["id"] + " · " + s["label"]
-        html.append(f"""<details id="src-{s["id"]}"{" open" if index < 2 else ""}>
-<summary>{e(label)}</summary><span>{e(loc)}</span>
-<pre><code>{e(s["text"])}</code></pre></details>""")
+        label = ("Historical · " if s["side"] == "history" else "") + s["id"] + " · " + s["label"]
+        html.append(f"""<details tabindex="-1" id="src-{s["id"]}"{" open" if index < 2 else ""}>
+<summary>{e(label)}</summary><span>{e(s["path"])} · lines {s["start"]}–{s["end"]} · {s["side"]} {(s.get("commit") or pins[s["side"]])[:12]}</span>
+<pre><code>{e(s["text"])}</code></pre><details class="identity"><summary>Exact Git identity</summary>{e(loc)}</details></details>""")
         lines.extend(["### " + md(label), md(loc), fence(s["text"])])
     html.append("</section>")
     if "request" in r:

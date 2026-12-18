@@ -69,16 +69,22 @@ class Repository:
     def line(self, *args):
         return self.read(*args).decode().rstrip("\n")
 
+    def commit(self, oid):
+        if not isinstance(oid, str) or len(oid) != self.width or not re.fullmatch("[0-9a-f]+", oid):
+            raise ValueError("supply full lowercase commit hashes")
+        if self.line("cat-file", "-t", oid) != "commit":
+            raise ValueError("expected a commit")
+        return oid
+
+    def earlier(self, oid, later):
+        self.commit(oid)
+        if oid == later:
+            raise ValueError("expected a strictly earlier commit")
+        self.read("merge-base", "--is-ancestor", oid, later)
+
     def comparison(self, base, head):
-        for oid in (base, head):
-            if (
-                not isinstance(oid, str)
-                or len(oid) != self.width
-                or not re.fullmatch("[0-9a-f]+", oid)
-            ):
-                raise ValueError("supply full lowercase commit hashes")
-            if self.line("cat-file", "-t", oid) != "commit":
-                raise ValueError("expected a commit")
+        self.commit(base)
+        self.commit(head)
         merges = self.line("merge-base", "--all", base, head).splitlines()
         if len(merges) != 1:
             raise ValueError("expected one merge base")

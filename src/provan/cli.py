@@ -49,7 +49,7 @@ def bind(record, repo, base, head):
     fields(
         record,
         "version comparison title summary intent basis limits sources",
-        "question request scenarios previous advice focus handoff changed_intent",
+        "question request scenarios previous advice focus handoff changed_intent via",
     )
     if type(record["version"]) is not int or record["version"] != 1:
         raise ValueError("expected version 1")
@@ -67,12 +67,18 @@ def bind(record, repo, base, head):
     ids = set()
     ranges = set()
     for item in entries(record["sources"], 16):
-        fields(item, "id label side path start end", "blob text")
+        fields(item, "id label side path start end", "blob text commit")
         identify(item, ids)
         prose(item, "label side path")
-        if item["side"] not in ("base", "merge", "head"):
-            raise ValueError("source side must be base, merge or head")
-        location = pins[item["side"]], item["path"], item["start"], item["end"]
+        side = item["side"]
+        if side == "history":
+            commit = item.get("commit")
+            repo.earlier(commit, pins["merge"])
+        elif side in ("base", "merge", "head") and "commit" not in item:
+            commit = pins[side]
+        else:
+            raise ValueError("expected history, base, merge or head")
+        location = commit, item["path"], item["start"], item["end"]
         excerpt = repo.excerpt(*location)
         if location in ranges:
             raise ValueError("duplicate source range")
@@ -100,6 +106,11 @@ def bind(record, repo, base, head):
     if "handoff" in record:
         if "previous" not in record or not re.fullmatch("[0-9a-f]{64}", plain(record["handoff"])):
             raise ValueError("expected prior and handoff digests")
+    if "via" in record:
+        if "handoff" not in record or any(
+            not re.fullmatch("[a-f0-9]{64}", plain(h)) for h in entries(record["via"], 8)
+        ):
+            raise ValueError("expected earlier recheck digests")
     if "changed_intent" in record:
         if "handoff" not in record:
             raise ValueError("changed intent needs a recheck")
@@ -165,7 +176,7 @@ def observation(record, scenario):
         return results[0]
 
 
-def assess(old, new, prior, current, change):
+def limitation(old, new, prior, current, change):
     if change is not None:
         return "Intent changed by declaration · review separately against the new requirement"
     if old is None:
@@ -182,14 +193,23 @@ def assess(old, new, prior, current, change):
         return "Unresolved · need one available head result per report"
     if (before["producer"], before["status"]) != (after["producer"], after["status"]):
         return "Not comparable · reported producer or evidence class changed"
+
+
+def assess(old, new, prior, current, change, matched=False):
+    problem = limitation(old, new, prior, current, change)
+    if problem:
+        return problem
+    after = observation(current, new)
     if after["value"] != old["expected"]:
+        if matched and after["value"] == observation(prior, old)["value"]:
+            return "Reported discrepancy recurred · same value after a reported match, execution unverified"
         return "Unresolved · new reported value differs from the original expectation"
     return (
         "Reported value matches the original expectation · selected case only, execution unverified"
     )
 
 
-def compare(repo, current, paths, change):
+def compare(repo, current, paths, change, via=()):
     prior, raw = load(paths[0])
     ticket, ticket_bytes = load(paths[1])
     fields(ticket, "version report scenario request")
@@ -225,6 +245,47 @@ def compare(repo, current, paths, change):
             raise ValueError("intent declaration mismatch")
     elif "changed_intent" in current:
         raise ValueError("confirm the changed requirement with --changed-intent")
+    if len(via) > 8:
+        raise ValueError("supply at most eight intermediate checks")
+    steps, hashes = [], []
+    matched = False
+    for path in via:
+        step, data = load(path)
+        prev = step.get("comparison")
+        if not isinstance(prev, dict) or bind(step, repo, pins["head"], prev.get("head")) != data:
+            raise ValueError("use a bound intermediate record from the same origin")
+        if (
+            prev["merge"] != pins["head"]
+            or step.get("previous") != digest
+            or step.get("handoff") != current["handoff"]
+            or ("via" in step and step["via"] != hashes)
+        ):
+            raise ValueError("different origin, request or intermediate records")
+        if steps:
+            repo.earlier(steps[-1]["head"], prev["head"])
+        scenario = selected(step, key)
+        if "changed_intent" in step:
+            raise ValueError("requirement changed, keep that review separate")
+        problem = limitation(old, scenario, prior, step, None)
+        status = assess(old, scenario, prior, step, None, matched)
+        result = observation(step, scenario) if scenario else None
+        value = result["value"] if result else "Unavailable"
+        matched = not problem and value == old["expected"]
+        hashes.append(hashlib.sha256(data).hexdigest())
+        steps.append(
+            dict(
+                head=prev["head"],
+                report=hashes[-1],
+                title=step["title"],
+                status=status,
+                value=value,
+            )
+        )
+    if steps:
+        repo.earlier(steps[-1]["head"], current["comparison"]["head"])
+        current.setdefault("via", hashes)
+    if current.get("via", []) != hashes:
+        raise ValueError("supply the same --via records in order")
     return dict(
         report=digest,
         head=pins["head"],
@@ -235,7 +296,8 @@ def compare(repo, current, paths, change):
         new=new,
         change=change,
         sides={s["id"]: s["side"] for s in prior["sources"]},
-        status=assess(old, new, prior, current, change),
+        steps=steps,
+        status=assess(old, new, prior, current, change, matched),
     )
 
 
@@ -249,6 +311,13 @@ def main():
         cmd.add_argument("base")
         cmd.add_argument("head")
         if name == "render":
+            cmd.add_argument(
+                "--via",
+                action="append",
+                type=Path,
+                default=[],
+                help="earlier bound recheck, repeat in order (up to eight)",
+            )
             cmd.add_argument("--recheck", type=Path, nargs=2, metavar=("ORIGINAL", "HANDOFF"))
             cmd.add_argument(
                 "--changed-intent", help="explicit reviewer declaration of a changed requirement"
@@ -270,9 +339,9 @@ def main():
         data = bind(record, repo, args.base, args.head)
         check = None
         if args.recheck:
-            check = compare(repo, record, args.recheck, args.changed_intent)
+            check = compare(repo, record, args.recheck, args.changed_intent, args.via)
             data = encode(record)
-        elif "handoff" in record or args.changed_intent is not None:
+        elif args.via or "handoff" in record or args.changed_intent is not None:
             raise ValueError("use --recheck with both original files")
         digest = hashlib.sha256(data).hexdigest()
         html, markdown = render(record, digest, check)

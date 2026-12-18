@@ -23,7 +23,7 @@ head 12550f1f65e29212329107578e1af85ed902b5b9 · tree 8d47c68946b79340694759386f
 
 ### guide · Corrected wording.
 
-head 12550f1f65e2 · docs/middleware.md&#58;923–923 · blob 03c87aa3f2faaf198fd8ac200c1b34591b633f4a
+head 12550f1f65e29212329107578e1af85ed902b5b9 · docs/middleware.md&#58;923–923 · blob 03c87aa3f2faaf198fd8ac200c1b34591b633f4a
 
 ```text
 The `Route` and `WebSocketRoute` classes also accept a `middleware` argument, which allows you to apply middleware to a single route:
@@ -31,7 +31,7 @@ The `Route` and `WebSocketRoute` classes also accept a `middleware` argument, wh
 
 ### route · The route accepts middleware.
 
-head 12550f1f65e2 · starlette/routing.py&#58;306–314 · blob cfcda04d121be9c20407bb7b6a4a39ff3b0c674d
+head 12550f1f65e29212329107578e1af85ed902b5b9 · starlette/routing.py&#58;306–314 · blob cfcda04d121be9c20407bb7b6a4a39ff3b0c674d
 
 ```text
 class WebSocketRoute(BaseRoute):
@@ -47,7 +47,7 @@ class WebSocketRoute(BaseRoute):
 
 ### old · Previous wording.
 
-merge 0f08970e5cce · docs/middleware.md&#58;923–923 · blob 428df2dcedc99682e554112266f6f72298faa458
+merge 0f08970e5cce0aec4fc1cea7447c262d741795eb · docs/middleware.md&#58;923–923 · blob 428df2dcedc99682e554112266f6f72298faa458
 
 ```text
 The `Route`/`WebSocket` class also accepts a `middleware` argument, which allows you to apply middleware to a single route:
@@ -55,7 +55,7 @@ The `Route`/`WebSocket` class also accepts a `middleware` argument, which allows
 
 ### socket · The socket takes connection arguments.
 
-head 12550f1f65e2 · starlette/websockets.py&#58;32–34 · blob cf48e87ea07d35b63a9e79ab54bc6b575c1a0d83
+head 12550f1f65e29212329107578e1af85ed902b5b9 · starlette/websockets.py&#58;32–34 · blob cf48e87ea07d35b63a9e79ab54bc6b575c1a0d83
 
 ```text
 class WebSocket(HTTPConnection[StateT]):

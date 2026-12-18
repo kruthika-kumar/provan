@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-WFvVBhjdUTmVfHMDKU8IcKDi7XCnwG6Xr41EW4+0n6U='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-mrYMEYMyHzw8Po78F5S7WgX4tS29OLUgSNr0EZ1fkm4='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
 <title>A ₹1 change should bring back the delivery fee · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -77,9 +77,23 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 #recheck h2 { font-size:clamp(23px,3vw,31px) }
 #advice p { max-width:90ch }
 #explore .values strong { font-size:clamp(18px,2vw,23px) }
+
+.trail { padding:16px 20px; margin:20px 0; border:1px solid var(--line); border-radius:8px }
+.trail code { display:inline-block; color:var(--green); margin-right:8px }
+.trail p { margin:6px 0 12px }
+.trail details:last-child { padding-bottom:0 }
+#evidence>details { scroll-margin-top:16px }
+#evidence details.identity { margin-top:6px }
+#evidence details.identity summary { font-size:13px }
+#evidence pre { margin:8px 0 }
+
+.focus a { display:block; font-size:15px; margin-top:8px; text-underline-offset:3px }
+.outcome { background:#fff; border-color:var(--muted); font-weight:600 }
+.outcome a { text-underline-offset:4px }
+#evidence details:focus-visible { outline-offset:2px }
 </style></head><body>
 <header><strong>❧ Provan</strong><nav><a href="#explore">Explore</a> <a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
-<main><div class="eyebrow">Open question · 1b1b0af901ce → 94bd06195d5c</div>
+<main><div class="eyebrow">Open question · Committed snapshot · 1b1b0af901ce → 94bd06195d5c</div>
 <h1>A ₹1 change should bring back the delivery fee</h1><p class="lead">A ₹100 coupon leaves exactly ₹1,000 in the basket. Take one rupee more off and delivery should cost ₹60. The proposed rule still charges ₹0. The corrected example charges ₹60.</p>
 <div class="overview"><div><small>Intended outcome</small><p>Lower the free delivery threshold from ₹1,500 to ₹1,000, measured after discounts.</p>
 <span>Provan’s seeded demonstration · policy.json and the original function</span></div>
@@ -98,30 +112,30 @@ head 94bd06195d5c9fbbde8f553de5e869c29180223c · tree 9b432fdbc2a1aca30963ca6d49
 <article><h3>coupon-0 · ₹900 basket − ₹0 coupon = ₹900 after discount</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>policy.json · whole rupees</span></div><div class='head-result'><small>Original</small><strong>₹60</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-before">before</a></span></div><div class='head-result'><small>Proposal</small><strong>₹60</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-bug">bug</a></span></div><div class='head-result'><small>Corrected example</small><strong>₹60</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-fixed">fixed</a></span></div></div></article>
 </section>
 <section id="evidence"><small>Investigate</small><h2>Read the source</h2><p>Git excerpts with the agent’s interpretation.</p>
-<details id="src-bug" open>
-<summary>bug · The proposal compares the full basket.</summary><span>head 94bd06195d5c · examples/shipping/bug.py:1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2</span>
+<details tabindex="-1" id="src-bug" open>
+<summary>bug · The proposal compares the full basket.</summary><span>examples/shipping/bug.py · lines 1–3 · head 94bd06195d5c</span>
 <pre><code>def shipping(subtotal, coupon):
     &quot;&quot;&quot;Return the shipping charge in whole rupees.&quot;&quot;&quot;
-    return 0 if subtotal &gt;= 1000 else 60</code></pre></details>
-<details id="src-fixed" open>
-<summary>fixed · Subtract the coupon before the inclusive comparison.</summary><span>head 94bd06195d5c · examples/shipping/fixed.py:1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1</span>
+    return 0 if subtotal &gt;= 1000 else 60</code></pre><details class="identity"><summary>Exact Git identity</summary>head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/bug.py:1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2</details></details>
+<details tabindex="-1" id="src-fixed" open>
+<summary>fixed · Subtract the coupon before the inclusive comparison.</summary><span>examples/shipping/fixed.py · lines 1–3 · head 94bd06195d5c</span>
 <pre><code>def shipping(subtotal, coupon):
     &quot;&quot;&quot;Return the shipping charge in whole rupees.&quot;&quot;&quot;
-    return 0 if subtotal - coupon &gt;= 1000 else 60</code></pre></details>
-<details id="src-before">
-<summary>before · The original rule used the discounted amount.</summary><span>head 94bd06195d5c · examples/shipping/before.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57</span>
+    return 0 if subtotal - coupon &gt;= 1000 else 60</code></pre><details class="identity"><summary>Exact Git identity</summary>head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/fixed.py:1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1</details></details>
+<details tabindex="-1" id="src-before">
+<summary>before · The original rule used the discounted amount.</summary><span>examples/shipping/before.py · lines 1–3 · head 94bd06195d5c</span>
 <pre><code>def shipping(subtotal, coupon):
     &quot;&quot;&quot;Return the shipping charge in whole rupees.&quot;&quot;&quot;
-    return 0 if subtotal - coupon &gt;= 1500 else 60</code></pre></details>
-<details id="src-policy">
-<summary>policy · Independent examples specify the fee.</summary><span>head 94bd06195d5c · examples/shipping/policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d</span>
+    return 0 if subtotal - coupon &gt;= 1500 else 60</code></pre><details class="identity"><summary>Exact Git identity</summary>head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/before.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57</details></details>
+<details tabindex="-1" id="src-policy">
+<summary>policy · Independent examples specify the fee.</summary><span>examples/shipping/policy.json · lines 1–5 · head 94bd06195d5c</span>
 <pre><code>{
   &quot;units&quot;: &quot;whole INR&quot;,
   &quot;policy&quot;: &quot;Free when subtotal less coupon is at least 1000. Otherwise charge 60.&quot;,
   &quot;examples&quot;: [[1100, 99, 0], [1100, 100, 0], [1100, 101, 60], [1500, 1, 0], [900, 0, 60]]
-}</code></pre></details>
-<details id="src-receipt">
-<summary>receipt · Three author checks and five recorded comparisons.</summary><span>head 94bd06195d5c · examples/shipping/observations.json:10–81 · blob d77cfc4722bc0f876cf4f554640c39e2d922eb32</span>
+}</code></pre><details class="identity"><summary>Exact Git identity</summary>head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d</details></details>
+<details tabindex="-1" id="src-receipt">
+<summary>receipt · Three author checks and five recorded comparisons.</summary><span>examples/shipping/observations.json · lines 10–81 · head 94bd06195d5c</span>
 <pre><code>    {
       &quot;basket&quot;: 1600,
       &quot;coupon&quot;: 100,
@@ -193,7 +207,7 @@ head 94bd06195d5c9fbbde8f553de5e869c29180223c · tree 9b432fdbc2a1aca30963ca6d49
       }
     }
   ]
-}</code></pre></details>
+}</code></pre><details class="identity"><summary>Exact Git identity</summary>head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/observations.json:10–81 · blob d77cfc4722bc0f876cf4f554640c39e2d922eb32</details></details>
 </section>
 
 <section id="followup">
@@ -215,11 +229,11 @@ head 94bd06195d5c9fbbde8f553de5e869c29180223c · tree 9b432fdbc2a1aca30963ca6d49
 Question · Which amount does the threshold use? Compare the ₹101 and ₹100 coupons, then inspect the condition.
 Intent · Lower the free delivery threshold from ₹1,500 to ₹1,000, measured after discounts. — Provan’s seeded demonstration · policy.json and the original function
 Limits · Three implementations coexist at the same commit. Results come from the stored fixture run. The corrected example is separate from the proposal. All three author checks passed on the proposal.
-bug · head 94bd06195d5c · examples/shipping/bug.py:1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2
-fixed · head 94bd06195d5c · examples/shipping/fixed.py:1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1
-before · head 94bd06195d5c · examples/shipping/before.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
-policy · head 94bd06195d5c · examples/shipping/policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
-receipt · head 94bd06195d5c · examples/shipping/observations.json:10–81 · blob d77cfc4722bc0f876cf4f554640c39e2d922eb32
+bug · head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/bug.py:1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2
+fixed · head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/fixed.py:1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1
+before · head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/before.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
+policy · head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
+receipt · head 94bd06195d5c9fbbde8f553de5e869c29180223c · examples/shipping/observations.json:10–81 · blob d77cfc4722bc0f876cf4f554640c39e2d922eb32
 coupon-101 · ₹1,100 basket − ₹101 coupon = ₹999 after discount → expected ₹60 (policy.json · whole rupees)
 coupon-100 · ₹1,100 basket − ₹100 coupon = ₹1,000 after discount → expected ₹0 (policy.json · whole rupees)
 coupon-99 · ₹1,100 basket − ₹99 coupon = ₹1,001 after discount → expected ₹0 (policy.json · whole rupees)
