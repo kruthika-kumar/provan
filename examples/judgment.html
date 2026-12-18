@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-mrYMEYMyHzw8Po78F5S7WgX4tS29OLUgSNr0EZ1fkm4='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
 <title>One formatter switch reaches both float writers · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -91,10 +91,17 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 .outcome { background:#fff; border-color:var(--muted); font-weight:600 }
 .outcome a { text-underline-offset:4px }
 #evidence details:focus-visible { outline-offset:2px }
+
+.scope { margin:12px 0; color:var(--muted); font-size:14px; font-weight:600 }
+.trail summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px }
+.trail summary::before { content:"▸"; color:var(--green) }
+.trail details[open] summary::before { content:"▾" }
+.trail .step-status { color:var(--ink); font-weight:700; font-size:14px }
+.trail .step-title { color:var(--muted); font-weight:400 }
 </style></head><body>
 <header><strong>❧ Provan</strong><nav><a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
 <main><div class="eyebrow">Open question · Committed snapshot · 20572a6d0669 → 00a9e2a81cd8</div>
-<h1>One formatter switch reaches both float writers</h1><p class="lead">The new opt-in lets non-finite values reach a custom formatter. A formatter overriding only f64 can still inherit the f32 writer, whose contract assumes finite input.</p>
+<p class="scope">Committed files only. Working edits excluded. Current HEAD freshness unchecked.</p><h1>One formatter switch reaches both float writers</h1><p class="lead">The new opt-in lets non-finite values reach a custom formatter. A formatter overriding only f64 can still inherit the f32 writer, whose contract assumes finite input.</p>
 <div class="overview"><div><small>Intended outcome</small><p>Let a formatter choose how to represent non-finite floats while preserving the default null output.</p>
 <span>serde-rs/json · inferred from the constructor and both serialization branches</span></div>
 <div class="question"><small>Check next</small><p>What happens when a formatter overrides just one width and receives NaN at the other?</p></div>

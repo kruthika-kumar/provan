@@ -45,7 +45,7 @@ def identify(item, seen):
     seen.add(key)
 
 
-def bind(record, repo, base, head):
+def bind(record, repo, base, head, *, recheck=False):
     fields(
         record,
         "version comparison title summary intent basis limits sources",
@@ -61,7 +61,7 @@ def bind(record, repo, base, head):
     if "previous" in record and not re.fullmatch("[0-9a-f]{64}", plain(record["previous"])):
         raise ValueError("invalid prior report digest")
 
-    pins = repo.comparison(base, head)
+    pins = repo.comparison(base, head, recheck=recheck)
     if record["comparison"] != pins:
         raise ValueError("stale comparison, check base, merge, head and trees")
     ids = set()
@@ -252,7 +252,10 @@ def compare(repo, current, paths, change, via=()):
     for path in via:
         step, data = load(path)
         prev = step.get("comparison")
-        if not isinstance(prev, dict) or bind(step, repo, pins["head"], prev.get("head")) != data:
+        if (
+            not isinstance(prev, dict)
+            or bind(step, repo, pins["head"], prev.get("head"), recheck=True) != data
+        ):
             raise ValueError("use a bound intermediate record from the same origin")
         if (
             prev["merge"] != pins["head"]
@@ -310,7 +313,13 @@ def main():
         cmd.add_argument("repo", type=Path)
         cmd.add_argument("base")
         cmd.add_argument("head")
-        if name == "render":
+        if name == "pin":
+            cmd.add_argument(
+                "--recheck",
+                action="store_true",
+                help="pin a distinct descendant even if the original tree returned",
+            )
+        else:
             cmd.add_argument(
                 "--via",
                 action="append",
@@ -331,12 +340,12 @@ def main():
     try:
         repo = Repository(args.repo)
         if args.command == "pin":
-            print(json.dumps(repo.comparison(args.base, args.head), indent=2))
+            print(json.dumps(repo.comparison(args.base, args.head, recheck=args.recheck), indent=2))
             return
         if any(args.output.resolve().is_relative_to(root) for root in (repo.root, repo.common)):
             raise ValueError("choose a new directory outside the reviewed repository")
         record, _ = load(args.draft)
-        data = bind(record, repo, args.base, args.head)
+        data = bind(record, repo, args.base, args.head, recheck=bool(args.recheck))
         check = None
         if args.recheck:
             check = compare(repo, record, args.recheck, args.changed_intent, args.via)

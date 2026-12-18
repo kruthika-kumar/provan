@@ -94,7 +94,7 @@ class Repository:
             raise ValueError("expected a strictly earlier commit")
         self.read("merge-base", "--is-ancestor", oid, later)
 
-    def comparison(self, base, head):
+    def comparison(self, base, head, *, recheck=False):
         self.commit(base)
         self.commit(head)
         merges = self.line("merge-base", "--all", base, head).splitlines()
@@ -102,7 +102,10 @@ class Repository:
             raise ValueError("expected one merge base")
         pins = dict(base=base, merge=merges[0], head=head)
         trees = {k + "_tree": self.line("rev-parse", v + "^{tree}") for k, v in pins.items()}
-        if trees["head_tree"] == trees["merge_tree"]:
+        if recheck:
+            if head == base or pins["merge"] != base:
+                raise ValueError("a recheck needs a distinct committed descendant")
+        elif trees["head_tree"] == trees["merge_tree"]:
             raise ValueError("no proposed tree change")
         return pins | trees
 

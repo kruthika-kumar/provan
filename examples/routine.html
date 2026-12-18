@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-mrYMEYMyHzw8Po78F5S7WgX4tS29OLUgSNr0EZ1fkm4='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
 <title>The middleware guide now names the route · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -91,10 +91,17 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 .outcome { background:#fff; border-color:var(--muted); font-weight:600 }
 .outcome a { text-underline-offset:4px }
 #evidence details:focus-visible { outline-offset:2px }
+
+.scope { margin:12px 0; color:var(--muted); font-size:14px; font-weight:600 }
+.trail summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px }
+.trail summary::before { content:"▸"; color:var(--green) }
+.trail details[open] summary::before { content:"▾" }
+.trail .step-status { color:var(--ink); font-weight:700; font-size:14px }
+.trail .step-title { color:var(--muted); font-weight:400 }
 </style></head><body>
 <header><strong>❧ Provan</strong><nav><a href="#evidence">Inspect source</a></nav></header>
 <main><div class="eyebrow">No request proposed · Committed snapshot · 0f08970e5cce → 12550f1f65e2</div>
-<h1>The middleware guide now names the route</h1><p class="lead">One documentation line changes. WebSocketRoute accepts middleware. WebSocket represents the connection.</p>
+<p class="scope">Committed files only. Working edits excluded. Current HEAD freshness unchecked.</p><h1>The middleware guide now names the route</h1><p class="lead">One documentation line changes. WebSocketRoute accepts middleware. WebSocket represents the connection.</p>
 <div class="overview"><div><small>Intended outcome</small><p>Name the constructor that takes route middleware.</p>
 <span>Starlette · middleware guide diff</span></div>
 </div><p class="limits"><b>Limits</b> · Documentation and constructors only. No runtime or CI evidence.</p>

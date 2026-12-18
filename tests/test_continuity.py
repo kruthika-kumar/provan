@@ -74,7 +74,7 @@ class Recheck(unittest.TestCase):
 
     def test_bind_ticket_and_edited_text(self):
         class Store:
-            def comparison(self, base, head):
+            def comparison(self, base, head, *, recheck=False):
                 return dict(base=base, head=head, merge=base)
 
             def excerpt(self, *location):

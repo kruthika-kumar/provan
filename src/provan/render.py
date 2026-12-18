@@ -160,7 +160,7 @@ def render(record, identity, recheck=None):
 <title>{e(r["title"])} · Provan</title><style>{css}</style></head><body>
 <header><strong>❧ Provan</strong><nav>{" ".join(nav)}</nav></header>
 <main><div class="eyebrow">{state} · Committed snapshot · {pins["base"][:12]} → {pins["head"][:12]}</div>
-{banner}<h1>{e(r["title"])}</h1><p class="lead">{e(r["summary"])}</p>
+{banner}<p class="scope">{scope}</p><h1>{e(r["title"])}</h1><p class="lead">{e(r["summary"])}</p>
 <div class="overview"><div><small>Intended outcome</small><p>{e(r["intent"])}</p>
 <span>{e(r["basis"])}</span></div>"""
     ]
@@ -204,21 +204,21 @@ def render(record, identity, recheck=None):
             lines.append("Declared intent · " + md(recheck["change"]))
         if recheck.get("steps"):
             note = "Only supplied checks are shown. Runs are reported, gaps remain unknown."
-            html.append(f'<div class="trail"><small>Earlier checks</small><p>{note}</p>')
+            html.append(f'<div class="trail"><small>Supplied earlier checks</small><p>{note}</p>')
             lines.append("### Earlier checks\n\n" + note)
             for step in recheck["steps"]:
-                html.append(f"""<details><summary><code>{step["head"][:9]}</code> {e(step["title"])}</summary>
-<p>{e(step["status"])}</p><strong>{e(step["value"])}</strong>
+                html.append(f"""<details><summary><code>{step["head"][:9]}</code> <span class="step-status">{e(step["status"])}</span> <span class="step-title">Agent · {e(step["title"])}</span></summary>
+<p>Reported value · unverified</p><strong>{e(step["value"])}</strong>
 <p class="identity">Commit {step["head"]}<br>Record {step["report"]}</p></details>""")
                 lines.append(
-                    f"**{md(step['title'])}** · {md(step['status'])} · {md(step['value'])}\n\nRevision {step['head']} · Report {step['report']}"
+                    f"Agent · **{md(step['title'])}** · {md(step['status'])} · {md(step['value'])}\n\nRevision {step['head']} · Report {step['report']}"
                 )
             html.append("</div>")
         if recheck["old"]:
             html.append('<div class="pair">')
             for label, side, oid in (
                 ("Original", "old", recheck["head"]),
-                ("Current", "new", pins["head"]),
+                ("Latest", "new", pins["head"]),
             ):
                 scenario = recheck[side]
                 if scenario:

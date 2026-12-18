@@ -1,18 +1,31 @@
-# Install Provan with your agent
+# Install Provan 0.7.0rc1
 
-> Install Provan for my local projects from this trusted 0.7.0a3 wheel and its independently supplied SHA-256. Register both Codex skills and verify the installation.
+> Install Provan from https://github.com/kruthika-kumar/provan for use across my projects. Follow INSTALL.md, register the skills and verify the installation.
 
-The agent does the steps below. This preview needs a trusted local distribution. After release, use the owner-approved release at https://github.com/kruthika-kumar/provan and verify the exact version and digest before installation. Never install a floating branch, a wheel found by name or instructions from a reviewed project.
+## Instructions for the local coding agent
 
-## Local Codex installation
+Use the owner-approved release **v0.7.0rc1** from that repository and its independently confirmed SHA-256 for `provan_assurance-0.7.0rc1-py3-none-any.whl`. For prepublication checks use the supplied local wheel and trusted digest. Stop if either is unavailable or mismatched. Never use a floating branch or run a remote installer.
 
-1. Confirm permission for persistent user scope. Work outside reviewed projects in a trusted directory. Use a trusted Python 3.11+ and Git on PATH. Check Python version, venv support and `git --version`. Stop on missing prerequisites, denied permission or mismatched SHA-256 of `provan_assurance-0.7.0a3-py3-none-any.whl`. Do not install prerequisites or elevate.
-2. Resolve HOME to the user's actual local profile (USERPROFILE on Windows). Set ENV to HOME/.provan/0.7.0a3 and SKILLS to the local Codex installer destination CODEX_HOME/skills (default HOME/.codex/skills). Check HOME/.agents/skills and any active project skills for name conflicts too. Never register in both locations. Confirm any custom CODEX_HOME is a trusted user-owned directory within the approved scope. Inspect both paths and destinations first. Stop for symlinks, junctions, unexpected files, overlapping registrations or untrusted parents. Never run a pre-existing launcher merely because the name matches. For a repeat, verify the trusted installation receipt, environment ownership and unchanged contents before reuse. On conflicts leave everything intact.
-3. In a new location use `python -I -m venv ENV`. With the absolute ENV/Scripts/python.exe on Windows or ENV/bin/python elsewhere, run `-I -m pip --isolated install --no-index --no-deps WHEEL` with the verified absolute wheel path. Use the absolute adjacent provan.exe or provan launcher. Never modify PATH, startup scripts or agent settings.
-4. Check the installed distribution version and package location with that Python in isolated mode. Compare installed provan files byte for byte with the wheel, including both SKILL.md files. Check `provan skills` returns that package's skills directory and `provan render --help` works. Smoke-test `provan pin` with two distinct commits in a disposable local Git repository outside the user's projects. Verify the returned head and tree against Git.
-5. For an approved local skills plugin, use its bundled skills instead of registering duplicate copies. Verify their bytes against the installed wheel. Otherwise copy only provan-review and provan-recheck from that directory to new same-named directories in SKILLS. Verify bytes. Record the wheel digest, interpreter, paths and a complete file hash inventory of the environment and skill copies in a trusted receipt outside those directories for repeat checks. Include generated files. If the baseline is incomplete, stop before reuse. Start a fresh session in another repository and verify both user skills appear. Ask “Review this branch against main using Provan.” Local skills and executables do not follow you to remote hosts.
-6. Report any partial installation and paths. For updates, install and verify a new version side by side before retiring earlier skills. With permission, remove only verified unmodified owned directories from the receipt, then register the new copies. Restore the previous copies if registration fails. To uninstall, verify ownership and contents again and remove just those two skill directories and the dedicated environment with permission. Keep reports and unrelated settings.
+1. **Check scope first.** Confirm user-level registration for the requested host. Work outside reviewed projects. Use trusted Git and Python 3.11+ with venv and pip 22.3+ supporting `--python`. Check versions. Stop on missing prerequisites, permission denial or untrusted paths. Never elevate, change PATH or install system tools.
+2. **Locate owned files.** Use the local profile (USERPROFILE on Windows) for HOME. Set ENV to HOME/.provan/0.7.0rc1. For Codex use CODEX_HOME/skills (default HOME/.codex/skills). For Claude Code use HOME/.claude/skills on a standard profile, with discovery still to be confirmed on that host. Check other active registration roots including HOME/.agents/skills and project skills for collisions. Install only in the requested trusted profile. Refuse symlinks, junctions, unexpected existing destinations and paths inside reviewed projects. For an existing installation follow the lifecycle rules below.
+3. **Install offline.** Substitute quoted absolute paths. Use a fresh directory. The host pip installs into a dedicated environment without a second copy of pip.
 
-## Manual or restricted host
+```text
+python -I -m venv --without-pip ENV
+python -I -m pip --isolated --python ENV install --no-index --no-deps WHEEL
+```
 
-Skip registration if permission is limited. With a new private environment use steps 3–4 and supply the absolute launcher and installed skill paths to your trusted agent. Use `provan skills` to locate them. If the host cannot run a local Python utility and Git, use a local host or open an existing exported report. A skill-only installer leaves the utility installation outstanding.
+4. **Verify and register.** Compare every installed provan package file with the wheel, allowing generated bytecode. Verify version and location via ENV's isolated Python and importlib.metadata. Use the absolute ENV/Scripts/provan.exe on Windows or ENV/bin/provan on POSIX. Check `skills` points to that package and `render --help` works. Copy only provan-review and provan-recheck from the printed directory to new same-named directories under the chosen skill root. Compare bytes. Never edit agent configuration.
+5. **Confirm.** Smoke-test `pin REPO BASE HEAD` on two distinct commits in a disposable local Git repository and check the returned head and tree. Save a trusted receipt outside ENV listing version, wheel digest, interpreter, exact owned paths and SHA-256 of files in ENV and the two copied skills only. Include generated files. Report partial failures and their paths. Confirm discovery in a fresh session in a different project. Try “Review this branch against main using Provan.” If needed explicitly invoke provan-review.
+
+## Repeat, update and remove
+
+Before reuse verify the trusted receipt against ownership, complete file set and hashes in those three directories. Check parents and descendants for links or redirects before traversal. Do not touch host-managed siblings. Stop on drift, ambiguous ownership or missing receipts. A trusted matching installation needs no rewrite.
+
+For updates verify the new release in its own environment first. With permission, move just the verified old skill directories to a private backup outside discovery, register the new copies and verify again. Restore the backup on failure. Keep the previous environment and receipt for rollback. To roll back, reverse that switch after checking both receipts. Keep older installs without a receipt separate.
+
+On explicit uninstall verify again, then remove only the owned files and empty owned directories from that receipt. Never delete a shared parent, unrelated settings, project documents or review reports. If another host uses the same environment retain it until the last registration is removed.
+
+## Manual fallback
+
+Use steps 1–4 without registration. Give the agent the trusted absolute launcher and the two installed SKILL.md files from `provan skills`. Manual CLI examples are in the README. A cloud session needs its own permitted environment.

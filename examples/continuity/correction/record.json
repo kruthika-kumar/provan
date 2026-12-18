@@ -1,0 +1,104 @@
+{
+  "basis": "The delivery policy measures what the customer pays.",
+  "comparison": {
+    "base": "7bae950bea8297d40dd34d27c97935f5d2895fd1",
+    "base_tree": "ac34dedb74ed2b1f20752ce4248e471d31534625",
+    "head": "45351caf9709e0ad9439e7841281337e17113a76",
+    "head_tree": "79c2cc6fe68b2fee1b34878c1c29a27471a9cec6",
+    "merge": "7bae950bea8297d40dd34d27c97935f5d2895fd1",
+    "merge_tree": "ac34dedb74ed2b1f20752ce4248e471d31534625"
+  },
+  "handoff": "15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed314",
+  "intent": "Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.",
+  "limits": "Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.",
+  "previous": "ea2cc03204cabf781c6f0e9953f93eadd6b6b710791ea87f4fa668c24538a777",
+  "scenarios": [
+    {
+      "basis": "Delivery policy, whole rupees",
+      "expected": "₹60",
+      "id": "below",
+      "input": "₹1,100 less ₹101",
+      "results": [
+        {
+          "label": "correction",
+          "producer": "Shipping fixture",
+          "source": "charge",
+          "status": "imported",
+          "value": "₹60"
+        }
+      ],
+      "setup": "Stored example · whole INR",
+      "test": "shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d"
+    },
+    {
+      "basis": "Delivery policy, whole rupees",
+      "expected": "₹0",
+      "id": "threshold",
+      "input": "₹1,100 less ₹100",
+      "results": [
+        {
+          "label": "correction",
+          "producer": "Shipping fixture",
+          "source": "charge",
+          "status": "imported",
+          "value": "₹0"
+        }
+      ],
+      "setup": "Stored example · whole INR",
+      "test": "shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d"
+    },
+    {
+      "basis": "Delivery policy, whole rupees",
+      "expected": "₹0",
+      "id": "above",
+      "input": "₹1,100 less ₹99",
+      "results": [
+        {
+          "label": "correction",
+          "producer": "Shipping fixture",
+          "source": "charge",
+          "status": "imported",
+          "value": "₹0"
+        }
+      ],
+      "setup": "Stored example · whole INR",
+      "test": "shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d"
+    }
+  ],
+  "sources": [
+    {
+      "blob": "1eed733dca76945fc530fccc328b72b538777fe1",
+      "end": 3,
+      "id": "charge",
+      "label": "Which total sets the delivery fee?",
+      "path": "delivery.py",
+      "side": "head",
+      "start": 1,
+      "text": "def shipping(subtotal, coupon):\n    \"\"\"Return the shipping charge in whole rupees.\"\"\"\n    return 0 if subtotal - coupon >= 1000 else 60"
+    },
+    {
+      "blob": "9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d",
+      "end": 5,
+      "id": "rule",
+      "label": "The threshold applies after the coupon.",
+      "path": "policy.json",
+      "side": "head",
+      "start": 1,
+      "text": "{\n  \"units\": \"whole INR\",\n  \"policy\": \"Free when subtotal less coupon is at least 1000. Otherwise charge 60.\",\n  \"examples\": [[1100, 99, 0], [1100, 100, 0], [1100, 101, 60], [1500, 1, 0], [900, 0, 60]]\n}"
+    },
+    {
+      "blob": "962257f429daf9aff887e328e5fb6a6f45299e57",
+      "commit": "2d2749a209a98aaee65659fc09123e6151907550",
+      "end": 3,
+      "id": "history",
+      "label": "The earlier threshold was higher, but already accounted for the coupon.",
+      "path": "delivery.py",
+      "side": "history",
+      "start": 1,
+      "text": "def shipping(subtotal, coupon):\n    \"\"\"Return the shipping charge in whole rupees.\"\"\"\n    return 0 if subtotal - coupon >= 1500 else 60"
+    }
+  ],
+  "summary": "The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.",
+  "title": "The fee now follows the discounted total",
+  "version": 1
+}

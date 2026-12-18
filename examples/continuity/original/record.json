@@ -1,0 +1,108 @@
+{
+  "basis": "The delivery policy measures what the customer pays.",
+  "comparison": {
+    "base": "1cce0bbf4bbdb364595fac5b0091ed2c93dad594",
+    "base_tree": "07c8257de1061847e72959d62b3a2aa4d292ff27",
+    "head": "7bae950bea8297d40dd34d27c97935f5d2895fd1",
+    "head_tree": "ac34dedb74ed2b1f20752ce4248e471d31534625",
+    "merge": "1cce0bbf4bbdb364595fac5b0091ed2c93dad594",
+    "merge_tree": "07c8257de1061847e72959d62b3a2aa4d292ff27"
+  },
+  "focus": [
+    "charge",
+    "rule"
+  ],
+  "intent": "Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.",
+  "limits": "Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.",
+  "question": "Does the fee change when a coupon takes the total below ₹1,000?",
+  "request": "Use the discounted total. Keep free delivery at exactly ₹1,000 and check one rupee below it.",
+  "scenarios": [
+    {
+      "basis": "Delivery policy, whole rupees",
+      "expected": "₹60",
+      "id": "below",
+      "input": "₹1,100 less ₹101",
+      "results": [
+        {
+          "label": "original",
+          "producer": "Shipping fixture",
+          "source": "charge",
+          "status": "imported",
+          "value": "₹0"
+        }
+      ],
+      "setup": "Stored example · whole INR",
+      "test": "shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d"
+    },
+    {
+      "basis": "Delivery policy, whole rupees",
+      "expected": "₹0",
+      "id": "threshold",
+      "input": "₹1,100 less ₹100",
+      "results": [
+        {
+          "label": "original",
+          "producer": "Shipping fixture",
+          "source": "charge",
+          "status": "imported",
+          "value": "₹0"
+        }
+      ],
+      "setup": "Stored example · whole INR",
+      "test": "shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d"
+    },
+    {
+      "basis": "Delivery policy, whole rupees",
+      "expected": "₹0",
+      "id": "above",
+      "input": "₹1,100 less ₹99",
+      "results": [
+        {
+          "label": "original",
+          "producer": "Shipping fixture",
+          "source": "charge",
+          "status": "imported",
+          "value": "₹0"
+        }
+      ],
+      "setup": "Stored example · whole INR",
+      "test": "shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d"
+    }
+  ],
+  "sources": [
+    {
+      "blob": "12bb5200fc957663771cdf13907bdd16128f58b2",
+      "end": 3,
+      "id": "charge",
+      "label": "Which total sets the delivery fee?",
+      "path": "delivery.py",
+      "side": "head",
+      "start": 1,
+      "text": "def shipping(subtotal, coupon):\n    \"\"\"Return the shipping charge in whole rupees.\"\"\"\n    return 0 if subtotal >= 1000 else 60"
+    },
+    {
+      "blob": "9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d",
+      "end": 5,
+      "id": "rule",
+      "label": "The threshold applies after the coupon.",
+      "path": "policy.json",
+      "side": "head",
+      "start": 1,
+      "text": "{\n  \"units\": \"whole INR\",\n  \"policy\": \"Free when subtotal less coupon is at least 1000. Otherwise charge 60.\",\n  \"examples\": [[1100, 99, 0], [1100, 100, 0], [1100, 101, 60], [1500, 1, 0], [900, 0, 60]]\n}"
+    },
+    {
+      "blob": "962257f429daf9aff887e328e5fb6a6f45299e57",
+      "commit": "2d2749a209a98aaee65659fc09123e6151907550",
+      "end": 3,
+      "id": "history",
+      "label": "The earlier threshold was higher, but already accounted for the coupon.",
+      "path": "delivery.py",
+      "side": "history",
+      "start": 1,
+      "text": "def shipping(subtotal, coupon):\n    \"\"\"Return the shipping charge in whole rupees.\"\"\"\n    return 0 if subtotal - coupon >= 1500 else 60"
+    }
+  ],
+  "summary": "A ₹101 coupon brings the total to ₹999. The checkout still uses the ₹1,100 basket and waives the fee. Ask for a check on both sides of the threshold.",
+  "title": "A coupon makes delivery free by mistake",
+  "version": 1
+}

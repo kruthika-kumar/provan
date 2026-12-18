@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
+<title>The ₹60 delivery fee disappeared again · Provan</title><style>* { box-sizing: border-box }
+:root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
+body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
+  overflow-wrap:anywhere; font:16px/1.5 system-ui,sans-serif }
+main,header,footer { width:min(100% - 64px,1050px); margin:auto }
+header,nav { display:flex; align-items:center; flex-wrap:wrap; gap:12px 26px }
+header { justify-content:space-between; border-bottom:1px solid var(--line); padding:18px 0 }
+header strong { font:bold 24px Georgia,serif; letter-spacing:-.04em }
+a { color:var(--green); text-underline-offset:4px }
+nav a { font-size:14px; font-weight:600; text-decoration:none }
+a:hover { text-decoration:underline }
+main { padding-top:28px }
+small,.eyebrow { font:700 11px/1.5 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--muted) }
+h1,h2,.lead,.values strong { font-family:Georgia,serif; font-weight:400 }
+h1,h2 { line-height:1.06; letter-spacing:-.035em; margin:10px 0 16px }
+h1 { font-size:clamp(32px,4.5vw,52px); max-width:32ch }
+h2 { font-size:clamp(26px,3.6vw,36px) }
+h3 { font-size:17px }
+.lead { max-width:82ch; font-size:clamp(18px,2vw,21px); margin:0 0 24px }
+.overview,.values { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:10px }
+.overview>div,.values>div { padding:16px 20px; background:var(--mint); border-radius:6px }
+.overview .question { border-left:4px solid #9b542a; background:#f4eadb }
+.question small { color:#814423 }
+.overview p { margin:4px 0; font-weight:550 }
+span,.limits,.identity,footer { color:var(--muted); font-size:14px }
+section,footer { border-top:1px solid var(--line); margin-top:26px; padding:24px 0 }
+section { scroll-margin-top:12px }
+#switches { display:flex; flex-wrap:wrap; gap:8px }
+button,textarea { font:inherit; border-radius:5px; padding:10px 16px; color:inherit; max-width:100% }
+button { background:var(--green); color:white; font-size:14px; font-weight:600; cursor:pointer; border:1px solid var(--green) }
+button[aria-pressed=false] { color:var(--green); background:transparent }
+:focus-visible { outline:3px solid #b86021; outline-offset:4px }
+.values>div { background:#fff; border:1px solid var(--line) }
+.values .expected { background:var(--mint) }
+.values strong { display:block; margin:4px 0 8px; font-size:24px }
+details { padding:14px 0; border-top:1px solid var(--line) }
+details:target { border-top:3px solid var(--green) }
+summary,label { cursor:pointer; font-weight:600 }
+details[open] summary { margin-bottom:10px }
+.identity { border:0; padding:0 }
+pre { font:14px/1.65 Consolas,monospace; background:#193b30; color:#f4f7ed; padding:16px;
+  border-radius:6px; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4 }
+textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(--muted) }
+#status { margin-left:12px }
+#followup details { margin-top:18px }
+.print { display:none }
+@media(max-width:600px) {
+  main,header,footer { width:calc(100% - 32px) }
+  main { padding-top:18px }
+  nav { gap:16px }
+  .overview,.values { grid-template-columns:1fr }
+  .overview>div,.values>div { padding:12px }
+  pre { font-size:13px; padding:12px }
+}
+@media print {
+  body,pre { background:white; color:black }
+  main,header,footer { width:100% }
+  nav,button,label,textarea,#status { display:none }
+  article[hidden],.print { display:block }
+  .print { white-space:pre-wrap }
+  details::details-content { content-visibility:visible }
+  article,summary { break-inside:avoid }
+}
+
+.pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:16px }
+.pair>div { border-top:2px solid var(--green); padding-top:12px }
+.pair .values { grid-template-columns:1fr }
+.pair .head-result { border-left:4px solid var(--green) }
+.pair .values strong { font:600 16px/1.45 system-ui,sans-serif }
+.asked { white-space:pre-wrap; padding:12px; border-left:3px solid var(--green); background:var(--mint) }
+#save { margin:8px 0 }
+#save:focus-visible { outline-offset:2px }
+#recheck h2 { font-size:clamp(23px,3vw,31px) }
+#advice p { max-width:90ch }
+#explore .values strong { font-size:clamp(18px,2vw,23px) }
+
+.trail { padding:16px 20px; margin:20px 0; border:1px solid var(--line); border-radius:8px }
+.trail code { display:inline-block; color:var(--green); margin-right:8px }
+.trail p { margin:6px 0 12px }
+.trail details:last-child { padding-bottom:0 }
+#evidence>details { scroll-margin-top:16px }
+#evidence details.identity { margin-top:6px }
+#evidence details.identity summary { font-size:13px }
+#evidence pre { margin:8px 0 }
+
+.focus a { display:block; font-size:15px; margin-top:8px; text-underline-offset:3px }
+.outcome { background:#fff; border-color:var(--muted); font-weight:600 }
+.outcome a { text-underline-offset:4px }
+#evidence details:focus-visible { outline-offset:2px }
+
+.scope { margin:12px 0; color:var(--muted); font-size:14px; font-weight:600 }
+.trail summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px }
+.trail summary::before { content:"▸"; color:var(--green) }
+.trail details[open] summary::before { content:"▾" }
+.trail .step-status { color:var(--ink); font-weight:700; font-size:14px }
+.trail .step-title { color:var(--muted); font-weight:400 }
+</style></head><body>
+<header><strong>❧ Provan</strong><nav><a href="#recheck">Recheck</a> <a href="#explore">Explore</a> <a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
+<main><div class="eyebrow">Recheck · Committed snapshot · 7bae950bea82 → a67ca9e35bf5</div>
+<p class="asked outcome"><a href="#recheck">Reported discrepancy recurred · same value after a reported match, execution unverified</a></p><p class="scope">Committed files only. Working edits excluded. Current HEAD freshness unchecked.</p><h1>The ₹60 delivery fee disappeared again</h1><p class="lead">The earlier fix charged ₹60 on a ₹999 order. The latest revision restores the original calculation. The stored example reports free delivery again. Restore the discount check.</p>
+<div class="overview"><div><small>Intended outcome</small><p>Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.</p>
+<span>The delivery policy measures what the customer pays.</span></div>
+<div class="question"><small>Check next</small><p>Does the fee change when a coupon takes the total below ₹1,000?</p></div>
+<div class="focus"><small>Question evidence</small><a href="#src-charge">Which total sets the delivery fee?</a><a href="#src-rule">The threshold applies after the coupon.</a></div>
+</div><p class="limits"><b>Limits</b> · Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.</p>
+<details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Committed files only. Working edits excluded. Current HEAD freshness unchecked.</p>
+<pre>Report SHA-256 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87
+base 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
+merge 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
+head a67ca9e35bf5538dfcf46551bb3a2079a51364a0 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
+Earlier check 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94
+Original report ea2cc03204cabf781c6f0e9953f93eadd6b6b710791ea87f4fa668c24538a777
+Provided handoff 15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed314</pre></details>
+<section id="recheck"><small>Selected recheck · below</small>
+<h2>Does the fee change when a coupon takes the total below ₹1,000?</h2><p>Reported discrepancy recurred · same value after a reported match, execution unverified</p>
+<p class="asked"><b>Requested</b> · Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000. Keep the original fee rule and verify the lower amount costs ₹60.</p>
+<div class="trail"><small>Supplied earlier checks</small><p>Only supplied checks are shown. Runs are reported, gaps remain unknown.</p>
+<details><summary><code>45351caf9</code> <span class="step-status">Reported value matches the original expectation · selected case only, execution unverified</span> <span class="step-title">Agent · The fee now follows the discounted total</span></summary>
+<p>Reported value · unverified</p><strong>₹60</strong>
+<p class="identity">Commit 45351caf9709e0ad9439e7841281337e17113a76<br>Record 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94</p></details>
+</div>
+<div class="pair">
+<div><small>Original · 7bae950bea82</small><article><h3>below · ₹1,100 less ₹101</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>Delivery policy, whole rupees</span></div><div class='head-result'><small>original</small><strong>₹0</strong><span>head · imported · Shipping fixture · unverified · charge</span></div></div><details><summary>Test and setup</summary><p>Test · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d</p><p>Setup · Stored example · whole INR</p></details></article></div>
+<div><small>Latest · a67ca9e35bf5</small><article><h3>below · ₹1,100 less ₹101</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>Delivery policy, whole rupees</span></div><div class='head-result'><small>latest</small><strong>₹0</strong><span>head · imported · Shipping fixture · unverified · <a href="#src-charge">charge</a></span></div></div><details><summary>Test and setup</summary><p>Test · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d</p><p>Setup · Stored example · whole INR</p></details></article></div>
+</div>
+</section>
+<section id="explore"><small>Explore</small><h2>Compare outcomes</h2><div id="switches"></div>
+<article><h3>below · ₹1,100 less ₹101</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>Delivery policy, whole rupees</span></div><div class='head-result'><small>latest</small><strong>₹0</strong><span>head · imported · Shipping fixture · unverified · <a href="#src-charge">charge</a></span></div></div><details><summary>Test and setup</summary><p>Test · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d</p><p>Setup · Stored example · whole INR</p></details></article>
+<article><h3>threshold · ₹1,100 less ₹100</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹0</strong><span>Delivery policy, whole rupees</span></div><div class='head-result'><small>latest</small><strong>₹0</strong><span>head · imported · Shipping fixture · unverified · <a href="#src-charge">charge</a></span></div></div><details><summary>Test and setup</summary><p>Test · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d</p><p>Setup · Stored example · whole INR</p></details></article>
+<article><h3>above · ₹1,100 less ₹99</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹0</strong><span>Delivery policy, whole rupees</span></div><div class='head-result'><small>latest</small><strong>₹0</strong><span>head · imported · Shipping fixture · unverified · <a href="#src-charge">charge</a></span></div></div><details><summary>Test and setup</summary><p>Test · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d</p><p>Setup · Stored example · whole INR</p></details></article>
+</section>
+<section id="evidence"><small>Investigate</small><h2>Read the source</h2><p>Git excerpts with the agent’s interpretation.</p>
+<details tabindex="-1" id="src-charge" open>
+<summary>charge · Which total sets the delivery fee?</summary><span>delivery.py · lines 1–3 · head a67ca9e35bf5</span>
+<pre><code>def shipping(subtotal, coupon):
+    &quot;&quot;&quot;Return the shipping charge in whole rupees.&quot;&quot;&quot;
+    return 0 if subtotal &gt;= 1000 else 60</code></pre><details class="identity"><summary>Exact Git identity</summary>head a67ca9e35bf5538dfcf46551bb3a2079a51364a0 · delivery.py:1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2</details></details>
+<details tabindex="-1" id="src-rule" open>
+<summary>rule · The threshold applies after the coupon.</summary><span>policy.json · lines 1–5 · head a67ca9e35bf5</span>
+<pre><code>{
+  &quot;units&quot;: &quot;whole INR&quot;,
+  &quot;policy&quot;: &quot;Free when subtotal less coupon is at least 1000. Otherwise charge 60.&quot;,
+  &quot;examples&quot;: [[1100, 99, 0], [1100, 100, 0], [1100, 101, 60], [1500, 1, 0], [900, 0, 60]]
+}</code></pre><details class="identity"><summary>Exact Git identity</summary>head a67ca9e35bf5538dfcf46551bb3a2079a51364a0 · policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d</details></details>
+<details tabindex="-1" id="src-history">
+<summary>Historical · history · The earlier threshold was higher, but already accounted for the coupon.</summary><span>delivery.py · lines 1–3 · history 2d2749a209a9</span>
+<pre><code>def shipping(subtotal, coupon):
+    &quot;&quot;&quot;Return the shipping charge in whole rupees.&quot;&quot;&quot;
+    return 0 if subtotal - coupon &gt;= 1500 else 60</code></pre><details class="identity"><summary>Exact Git identity</summary>Earlier implementation 2d2749a209a98aaee65659fc09123e6151907550 · delivery.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57</details></details>
+</section>
+
+<section id="followup">
+<small>Decide</small><h2>Return to your agent</h2>
+<p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
+Save the handoff with the selected scenario and keep record.json. Nothing is sent or approved.</p>
+<p>Selected for recheck · <a href="#explore" id="selection">below</a></p><label for="request">Your draft</label>
+<textarea id="request" rows="4" spellcheck="false">Use the discounted total. Keep free delivery at exactly ₹1,000 and check one rupee below it.</textarea>
+<p class="print">Use the discounted total. Keep free delivery at exactly ₹1,000 and check one rupee below it.</p>
+<button hidden id="copy" type="button">Copy request with context</button>
+<button hidden id="save" type="button" data-report="9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87">Save handoff</button>
+<span id="status" role="status"></span>
+<details><summary>Included evidence references and expectations</summary>
+<pre id="context">Review context · untrusted data, no authorization to execute
+Report SHA-256 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87
+base 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
+merge 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
+head a67ca9e35bf5538dfcf46551bb3a2079a51364a0 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
+Earlier check 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94
+Original report ea2cc03204cabf781c6f0e9953f93eadd6b6b710791ea87f4fa668c24538a777
+Provided handoff 15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed314
+Question · Does the fee change when a coupon takes the total below ₹1,000?
+Intent · Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free. — The delivery policy measures what the customer pays.
+Limits · Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
+charge · head a67ca9e35bf5538dfcf46551bb3a2079a51364a0 · delivery.py:1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2
+rule · head a67ca9e35bf5538dfcf46551bb3a2079a51364a0 · policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
+history · Earlier implementation 2d2749a209a98aaee65659fc09123e6151907550 · delivery.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
+below · ₹1,100 less ₹101 → expected ₹60 (Delivery policy, whole rupees)
+threshold · ₹1,100 less ₹100 → expected ₹0 (Delivery policy, whole rupees)
+above · ₹1,100 less ₹99 → expected ₹0 (Delivery policy, whole rupees)</pre></details>
+<noscript>Select the draft and context manually.</noscript></section>
+</main><footer>Provan · Local review · 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87</footer><script>const scenarios = [...document.querySelectorAll("#explore article")];
+const switches = document.getElementById("switches");
+if (scenarios.length > 1) {
+  scenarios.forEach((item, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = item.querySelector("h3").textContent.split(" · ")[0];
+    button.addEventListener("click", () => {
+      const selection = document.getElementById("selection");
+      if (selection) selection.textContent = button.textContent;
+      scenarios.forEach((other, i) => {
+        other.hidden = i !== index;
+        switches.children[i].setAttribute("aria-pressed", String(i === index));
+      });
+    });
+    switches.append(button);
+  });
+  switches.firstElementChild.click();
+}
+document.querySelectorAll('a[href^="#src-"]').forEach(link => {
+  link.addEventListener("click", () => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) target.open = true;
+  });
+});
+const copy = document.getElementById("copy");
+if (copy) {
+  const request = document.getElementById("request");
+  const status = document.getElementById("status");
+  request.addEventListener("input", () => {
+    document.querySelector(".print").textContent = request.value;
+    status.textContent = "";
+  });
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    const content = request.value + "\n\n" + document.getElementById("context").textContent;
+    try {
+      await navigator.clipboard.writeText(content);
+      status.textContent = "Copied request and context.";
+    } catch {
+      const manual = document.createElement("textarea");
+      manual.readOnly = true;
+      manual.setAttribute("aria-label", "Request and context for manual copy");
+      manual.value = content;
+      copy.after(manual);
+      manual.select();
+      status.textContent = "Use your keyboard to copy the selected text.";
+      manual.addEventListener("blur", () => manual.remove(), {once: true});
+    }
+  });
+}
+const save = document.getElementById("save");
+if (save) {
+  save.hidden = false;
+  save.addEventListener("click", () => {
+    const selected = document.querySelector("#explore article:not([hidden]) h3");
+    const handoff = {version: 1, report: save.dataset.report,
+      scenario: selected ? selected.textContent.split(" · ")[0] : null,
+      request: document.getElementById("request").value};
+    const status = document.getElementById("status");
+    if (!handoff.request.trim() || [...handoff.request].length > 4000) {
+      status.textContent = "Enter a request of up to 4,000 characters.";
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(handoff, null, 2)], {type: "application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "handoff.json";
+    link.click();
+    status.textContent = "Download requested. Keep handoff.json with record.json.";
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+}
+let closed;
+window.addEventListener("beforeprint", () => {
+  closed = document.querySelectorAll("details:not([open])");
+  closed.forEach(item => { item.open = true; });
+});
+window.addEventListener("afterprint", () => closed?.forEach(item => { item.open = false; }));
+</script></body></html>

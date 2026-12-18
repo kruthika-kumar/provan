@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from provan.cli import bind, compare, encode
+from provan.cli import assess, bind, compare, encode
 from provan.source import Repository
 
 
@@ -43,6 +43,7 @@ class History(unittest.TestCase):
             git("add", "code")
             git("commit", "-qm", f"revision {i}")
             self.ids.append(git("rev-parse", "HEAD"))
+        self.git = git
         self.repo = Repository(self.root)
         self.record = dict(
             version=1,
@@ -82,6 +83,33 @@ class History(unittest.TestCase):
         record["scenarios"][0]["results"][0]["value"] = value
         bind(record, self.repo, base, head)
         return record
+
+    def test_same_tree_requires_a_distinct_descendant_and_reported_evidence(self):
+        a, b = self.ids[2:4]
+        git = self.git
+        c = git("commit-tree", git("rev-parse", a + "^{tree}"), "-p", b, "-m", "return")
+        with self.assertRaises(ValueError):
+            self.repo.comparison(a, c)
+        for invalid in (a, self.ids[5]):
+            with self.assertRaises(ValueError):
+                self.repo.comparison(a, invalid, recheck=True)
+        pins = self.repo.comparison(a, c, recheck=True)
+        self.assertEqual(pins["base_tree"], pins["head_tree"])
+        latest = copy.deepcopy(self.record)
+        latest["comparison"] = pins
+        bind(latest, self.repo, a, c, recheck=True)
+        scenario = latest["scenarios"][0]
+
+        original = self.bound(2, "two")
+
+        def status():
+            return assess(original["scenarios"][0], scenario, original, latest, None, matched=True)
+
+        self.assertIn("recurred", status())
+        scenario["results"][0]["status"] = "unavailable"
+        self.assertIn("Unresolved", status())
+        scenario["expected"] = "two"
+        self.assertIn("changed", status())
 
     def test_strict_history(self):
         record = self.bound(2, "two")

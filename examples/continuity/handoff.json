@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "report": "ea2cc03204cabf781c6f0e9953f93eadd6b6b710791ea87f4fa668c24538a777",
+  "scenario": "below",
+  "request": "Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000. Keep the original fee rule and verify the lower amount costs ₹60."
+}

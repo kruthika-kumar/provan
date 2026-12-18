@@ -87,3 +87,10 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 .outcome { background:#fff; border-color:var(--muted); font-weight:600 }
 .outcome a { text-underline-offset:4px }
 #evidence details:focus-visible { outline-offset:2px }
+
+.scope { margin:12px 0; color:var(--muted); font-size:14px; font-weight:600 }
+.trail summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px }
+.trail summary::before { content:"▸"; color:var(--green) }
+.trail details[open] summary::before { content:"▾" }
+.trail .step-status { color:var(--ink); font-weight:700; font-size:14px }
+.trail .step-title { color:var(--muted); font-weight:400 }
