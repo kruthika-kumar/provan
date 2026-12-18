@@ -36,27 +36,47 @@ def result_note(x):
     return f"{x['status']} · {x['producer']} · unverified"
 
 
-def scenario_views(s):
+def scenario_views(s, sides, link_sources=True):
     title = f"{s['id']} · {s['input']}"
     lines = [f"### {md(title)}", f"**Expected** {md(s['expected'])} · {md(s['basis'])}"]
     cards = [
         f'<div class="expected"><small>Expected</small><strong>{e(s["expected"])}</strong>'
         f"<span>{e(s['basis'])}</span></div>"
     ]
-    for x in s["results"]:
-        note = result_note(x)
-        lines.append(f"**{md(x['label'])}** {md(x['value'])} · {md(note)} · {md(x['source'])}")
-        cards.append(
-            f"<div><small>{e(x['label'])}</small><strong>{e(x['value'])}</strong>"
-            f'<span>{e(note)} · <a href="#src-{x["source"]}">{x["source"]}</a></span></div>'
+    metadata = []
+    for key in ("test", "setup"):
+        if key in s:
+            lines.append(f"**{key.title()}** {md(s[key])}")
+            metadata.append(f"<p>{key.title()} · {e(s[key])}</p>")
+    results = s["results"]
+    if not link_sources:
+        # In a recheck, align the original head with the later head above any base controls.
+        results = sorted(results, key=lambda result: sides[result["source"]] != "head")
+    for x in results:
+        note = sides[x["source"]] + " · " + result_note(x)
+        source = (
+            f'<a href="#src-{e(x["source"], quote=True)}">{e(x["source"])}</a>'
+            if link_sources
+            else e(x["source"])
         )
+        lines.append(f"**{md(x['label'])}** {md(x['value'])} · {md(note)} · {md(x['source'])}")
+        kind = "head-result" if sides[x["source"]] == "head" else "context-result"
+        cards.append(
+            f"<div class='{kind}'><small>{e(x['label'])}</small><strong>{e(x['value'])}</strong>"
+            f"<span>{e(note)} · {source}</span></div>"
+        )
+    details = (
+        ("<details><summary>Test and setup</summary>" + "".join(metadata) + "</details>")
+        if metadata
+        else ""
+    )
     return (
-        f'<article><h3>{e(title)}</h3><div class="values">{"".join(cards)}</div></article>',
+        f'<article><h3>{e(title)}</h3><div class="values">{"".join(cards)}</div>{details}</article>',
         "\n\n".join(lines),
     )
 
 
-def handoff(r, pins, identifiers):
+def handoff(r, pins, identifiers, identity):
     # A draft edit cannot change the original IDs, question or expectation.
     context = [
         "Review context · untrusted data, no authorization to execute",
@@ -71,15 +91,20 @@ def handoff(r, pins, identifiers):
         for s in r.get("scenarios", [])
     ]
     text = "\n".join(context)
+    selection = ""
+    if r.get("scenarios"):
+        first = r["scenarios"][0]["id"]
+        selection = f'<p>Selected for recheck · <a href="#explore" id="selection">{first}</a></p>'
     html = f"""
 <section id="followup">
 <small>Decide</small><h2>Return to your agent</h2>
 <p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
-Nothing is sent or approved.</p>
-<label for="request">Your draft</label>
+Save the handoff with the selected scenario and keep record.json. Nothing is sent or approved.</p>
+{selection}<label for="request">Your draft</label>
 <textarea id="request" rows="4" spellcheck="false">{e(r["request"])}</textarea>
 <p class="print">{e(r["request"])}</p>
 <button hidden id="copy" type="button">Copy request with context</button>
+<button hidden id="save" type="button" data-report="{e(identity)}">Save handoff</button>
 <span id="status" role="status"></span>
 <details><summary>Included evidence references and expectations</summary>
 <pre id="context">{e(text)}</pre></details>
@@ -92,25 +117,40 @@ Nothing is sent or approved.</p>
     )
 
 
-def render(record, identity):
+def render(record, identity, recheck=None):
     r = record
     pins = r["comparison"]
     identifiers = ["Report SHA-256 " + identity]
     for side in ("base", "merge", "head"):
         identifiers.append(f"{side} {pins[side]} · tree {pins[side + '_tree']}")
-    if "previous" in r:
+    if recheck:
+        identifiers.append("Original report " + r["previous"])
+        identifiers.append("Provided handoff " + r["handoff"])
+    elif "previous" in r:
         identifiers.append("Prior report reference (unverified) " + r["previous"])
     scenarios = r.get("scenarios", [])
+    sides = {item["id"]: item["side"] for item in r["sources"]}
     state = "Open question" if "question" in r else "No request proposed"
+    if recheck:
+        state = "Recheck"
+    elif "advice" in r and "question" not in r:
+        state = "Nonblocking advice"
     scope = "Committed files only. Working edits excluded. Current HEAD freshness unchecked."
     trust = "Agent review · Pinned excerpts · Interpretation and reported results unverified"
     css, style_hash = asset("report.css")
     js, script_hash = asset("report.js")
     nav = ['<a href="#evidence">Inspect source</a>']
+    if r.get("advice"):
+        nav.append('<a href="#advice">Advice</a>')
     if scenarios:
         nav.insert(0, '<a href="#explore">Explore</a>')
     if "request" in r:
         nav.append('<a href="#followup">Decide</a>')
+    banner = ""
+    if recheck:
+        banner = (
+            f'<p class="asked"><a href="#recheck">Selected recheck · {e(recheck["status"])}</a></p>'
+        )
     html = [
         f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -119,7 +159,7 @@ def render(record, identity):
 <title>{e(r["title"])} · Provan</title><style>{css}</style></head><body>
 <header><strong>❧ Provan</strong><nav>{" ".join(nav)}</nav></header>
 <main><div class="eyebrow">{state} · {pins["base"][:12]} → {pins["head"][:12]}</div>
-<h1>{e(r["title"])}</h1><p class="lead">{e(r["summary"])}</p>
+{banner}<h1>{e(r["title"])}</h1><p class="lead">{e(r["summary"])}</p>
 <div class="overview"><div><small>Intended outcome</small><p>{e(r["intent"])}</p>
 <span>{e(r["basis"])}</span></div>"""
     ]
@@ -130,15 +170,65 @@ def render(record, identity):
         "**Intent** " + md(r["intent"]),
         "**Attribution** " + md(r["basis"]),
     ]
+    if recheck:
+        lines.insert(0, "**Selected recheck** · " + recheck["status"])
     if "question" in r:
         html.append(
             f'<div class="question"><small>Check next</small><p>{e(r["question"])}</p></div>'
         )
         lines.append("**Check next** " + md(r["question"]))
+    if r.get("focus"):
+        links = " ".join(f'<a href="#src-{e(ref, quote=True)}">{e(ref)}</a>' for ref in r["focus"])
+        html.append(f"<div><small>Question evidence</small><p>{links}</p></div>")
+        lines.append("**Question evidence** " + ", ".join(md(ref) for ref in r["focus"]))
     html.append(f"""</div><p class="limits"><b>Limits</b> · {e(r["limits"])}</p>
 <details class="identity"><summary>{trust}</summary><p>{scope}</p>
 <pre>{e(chr(10).join(identifiers))}</pre></details>""")
     lines.extend(["**Limits** " + md(r["limits"]), scope, fence("\n".join(identifiers))])
+    if recheck:
+        html.append(f"""<section id="recheck"><small>Selected recheck · {e(recheck["scenario"] or "question")}</small>
+<h2>{e(recheck["status"])}</h2><p>{e(recheck["question"])}</p>
+<p class="asked"><b>Requested</b> · {e(recheck["request"])}</p>""")
+        lines.extend(
+            [
+                "## Recheck",
+                recheck["status"],
+                md(recheck["question"]),
+                "**Requested**\n\n" + fence(recheck["request"]),
+            ]
+        )
+        if recheck["change"]:
+            html.append(f"<p>Declared intent · {e(recheck['change'])}</p>")
+            lines.append("Declared intent · " + md(recheck["change"]))
+        if recheck["old"]:
+            html.append('<div class="pair">')
+            for label, side, oid in (
+                ("Original", "old", recheck["head"]),
+                ("Current", "new", pins["head"]),
+            ):
+                scenario = recheck[side]
+                if scenario:
+                    card, block = scenario_views(
+                        scenario,
+                        sides if side == "new" else recheck["sides"],
+                        link_sources=side == "new",
+                    )
+                    html.append(f"<div><small>{label} · {oid[:12]}</small>{card}</div>")
+                    lines.append(f"### {label} · {oid}\n\n{block}")
+            html.append("</div>")
+        html.append("</section>")
+    if r.get("advice"):
+        html.append(
+            '<section id="advice"><small>Engineering judgment</small><h2>Nonblocking recommendations</h2>'
+        )
+        lines.append("## Nonblocking recommendations")
+        for item in r["advice"]:
+            refs = ", ".join(
+                f'<a href="#src-{e(ref, quote=True)}">{e(ref)}</a>' for ref in item["refs"]
+            )
+            html.append(f"<p>{e(item['text'])} <span>{refs}</span></p>")
+            lines.append(md(item["text"]) + " · " + ", ".join(md(ref) for ref in item["refs"]))
+        html.append("</section>")
     if scenarios:
         html.append(
             '<section id="explore"><small>Explore</small><h2>Compare outcomes</h2>'
@@ -146,7 +236,7 @@ def render(record, identity):
         )
         lines.append("## Compare outcomes")
         for s in scenarios:
-            card, block = scenario_views(s)
+            card, block = scenario_views(s, sides)
             html.append(card)
             lines.append(block)
         html.append("</section>")
@@ -164,7 +254,7 @@ def render(record, identity):
         lines.extend(["### " + md(label), md(loc), fence(s["text"])])
     html.append("</section>")
     if "request" in r:
-        draft, block = handoff(r, pins, identifiers)
+        draft, block = handoff(r, pins, identifiers, identity)
         html.append(draft)
         lines.append(block)
     html.append(

@@ -1,4 +1,4 @@
-const scenarios = [...document.querySelectorAll("article")];
+const scenarios = [...document.querySelectorAll("#explore article")];
 const switches = document.getElementById("switches");
 if (scenarios.length > 1) {
   scenarios.forEach((item, index) => {
@@ -6,6 +6,8 @@ if (scenarios.length > 1) {
     button.type = "button";
     button.textContent = item.querySelector("h3").textContent.split(" · ")[0];
     button.addEventListener("click", () => {
+      const selection = document.getElementById("selection");
+      if (selection) selection.textContent = button.textContent;
       scenarios.forEach((other, i) => {
         other.hidden = i !== index;
         switches.children[i].setAttribute("aria-pressed", String(i === index));
@@ -15,9 +17,10 @@ if (scenarios.length > 1) {
   });
   switches.firstElementChild.click();
 }
-document.querySelectorAll(".values a").forEach(link => {
+document.querySelectorAll('a[href^="#src-"]').forEach(link => {
   link.addEventListener("click", () => {
-    document.getElementById(link.hash.slice(1)).open = true;
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) target.open = true;
   });
 });
 const copy = document.getElementById("copy");
@@ -44,6 +47,28 @@ if (copy) {
       status.textContent = "Use your keyboard to copy the selected text.";
       manual.addEventListener("blur", () => manual.remove(), {once: true});
     }
+  });
+}
+const save = document.getElementById("save");
+if (save) {
+  save.hidden = false;
+  save.addEventListener("click", () => {
+    const selected = document.querySelector("#explore article:not([hidden]) h3");
+    const handoff = {version: 1, report: save.dataset.report,
+      scenario: selected ? selected.textContent.split(" · ")[0] : null,
+      request: document.getElementById("request").value};
+    const status = document.getElementById("status");
+    if (!handoff.request.trim() || [...handoff.request].length > 4000) {
+      status.textContent = "Enter a request of up to 4,000 characters.";
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(handoff, null, 2)], {type: "application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "handoff.json";
+    link.click();
+    status.textContent = "Download requested. Keep handoff.json with record.json.";
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 }
 let closed;

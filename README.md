@@ -27,7 +27,17 @@ Give the agent access to that environment or the absolute launcher. Ask it to re
 
 > Use provan-review on the committed change from main to HEAD in this repository. Explain where the behavior changes. Check a relevant unchanged caller and try to disprove the important assumption. Use source only. Put the report in a new directory beside the checkout.
 
-Open `review.html` or read `review.md`. Expand evidence to check exact source. If a request is warranted, edit it and copy it with context. Keep the approved wording yourself along with `record.json`. Edits are local and temporary. Ask the agent to use [provan-recheck](src/provan/skills/provan-recheck/SKILL.md) on later commits with those files. Checking continuity is a guided manual step.
+Open `review.html` or read `review.md`. Expand evidence to check exact source. If a request is warranted, edit it and copy it with context. Select the scenario, edit the draft and choose **Save handoff** before leaving. Give your agent the saved `handoff.json` and original `record.json`. Neither grants permission to make changes. The same skill can adapt an existing review or investigate one concern. Nonblocking advice links directly to its sources.
+
+### Recheck a correction
+
+Ask the agent to use [provan-recheck](src/provan/skills/provan-recheck/SKILL.md) from the original head to a later committed descendant. Keep the original files. Use a new directory for each report.
+
+```text
+provan render REPO ORIGINAL_HEAD NEW_HEAD NEW_DRAFT.json NEW_DIRECTORY --recheck record.json handoff.json
+```
+
+The utility checks the original record against Git and the handoff digest reference. A question without a scenario stays open for judgment. For a selected scenario it compares the expectation, basis, input, declared test and setup, then the producer and evidence class of the single reported head result on each side. A match means exact text equality with the original expectation. Check the real test and its inputs yourself. Reported identities, user authorship and execution remain unauthenticated. A change of requirement needs an explicit reviewer decision. Add `--changed-intent "new requirement"` to record that decision separately. Keep both input files to regenerate a recheck. Older digest-only references remain unverified.
 
 ## Mechanical checks
 

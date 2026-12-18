@@ -61,3 +61,15 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
   details::details-content { content-visibility:visible }
   article,summary { break-inside:avoid }
 }
+
+.pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:16px }
+.pair>div { border-top:2px solid var(--green); padding-top:12px }
+.pair .values { grid-template-columns:1fr }
+.pair .head-result { border-left:4px solid var(--green) }
+.pair .values strong { font:600 16px/1.45 system-ui,sans-serif }
+.asked { white-space:pre-wrap; padding:12px; border-left:3px solid var(--green); background:var(--mint) }
+#save { margin:8px 0 }
+#save:focus-visible { outline-offset:2px }
+#recheck h2 { font-size:clamp(23px,3vw,31px) }
+#advice p { max-width:90ch }
+#explore .values strong { font-size:clamp(18px,2vw,23px) }

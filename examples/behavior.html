@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-zbD9kql1tO/cjZRifwW8MAXeYN4vxpvpoRUCO6mj4WA='; script-src 'sha256-XNrspsBSz8LGTDWYY/LHOx5dchk+bIeqO2s9vwl2yCk='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-WFvVBhjdUTmVfHMDKU8IcKDi7XCnwG6Xr41EW4+0n6U='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
 <title>A ₹1 change should bring back the delivery fee · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -65,6 +65,18 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
   details::details-content { content-visibility:visible }
   article,summary { break-inside:avoid }
 }
+
+.pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:16px }
+.pair>div { border-top:2px solid var(--green); padding-top:12px }
+.pair .values { grid-template-columns:1fr }
+.pair .head-result { border-left:4px solid var(--green) }
+.pair .values strong { font:600 16px/1.45 system-ui,sans-serif }
+.asked { white-space:pre-wrap; padding:12px; border-left:3px solid var(--green); background:var(--mint) }
+#save { margin:8px 0 }
+#save:focus-visible { outline-offset:2px }
+#recheck h2 { font-size:clamp(23px,3vw,31px) }
+#advice p { max-width:90ch }
+#explore .values strong { font-size:clamp(18px,2vw,23px) }
 </style></head><body>
 <header><strong>❧ Provan</strong><nav><a href="#explore">Explore</a> <a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
 <main><div class="eyebrow">Open question · 1b1b0af901ce → 94bd06195d5c</div>
@@ -79,11 +91,11 @@ base 1b1b0af901ce61970e3d309150265a93922a1815 · tree f289c3cdd1c1ebb3b627967e19
 merge 1b1b0af901ce61970e3d309150265a93922a1815 · tree f289c3cdd1c1ebb3b627967e19a09f4431bb079b
 head 94bd06195d5c9fbbde8f553de5e869c29180223c · tree 9b432fdbc2a1aca30963ca6d49f2570dc6b8cc36</pre></details>
 <section id="explore"><small>Explore</small><h2>Compare outcomes</h2><div id="switches"></div>
-<article><h3>coupon-101 · ₹1,100 basket − ₹101 coupon = ₹999 after discount</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>policy.json · whole rupees</span></div><div><small>Original</small><strong>₹60</strong><span>imported · run.py · observations.json · unverified · <a href="#src-before">before</a></span></div><div><small>Proposal</small><strong>₹0</strong><span>imported · run.py · observations.json · unverified · <a href="#src-bug">bug</a></span></div><div><small>Corrected example</small><strong>₹60</strong><span>imported · run.py · observations.json · unverified · <a href="#src-fixed">fixed</a></span></div></div></article>
-<article><h3>coupon-100 · ₹1,100 basket − ₹100 coupon = ₹1,000 after discount</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹0</strong><span>policy.json · whole rupees</span></div><div><small>Original</small><strong>₹60</strong><span>imported · run.py · observations.json · unverified · <a href="#src-before">before</a></span></div><div><small>Proposal</small><strong>₹0</strong><span>imported · run.py · observations.json · unverified · <a href="#src-bug">bug</a></span></div><div><small>Corrected example</small><strong>₹0</strong><span>imported · run.py · observations.json · unverified · <a href="#src-fixed">fixed</a></span></div></div></article>
-<article><h3>coupon-99 · ₹1,100 basket − ₹99 coupon = ₹1,001 after discount</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹0</strong><span>policy.json · whole rupees</span></div><div><small>Original</small><strong>₹60</strong><span>imported · run.py · observations.json · unverified · <a href="#src-before">before</a></span></div><div><small>Proposal</small><strong>₹0</strong><span>imported · run.py · observations.json · unverified · <a href="#src-bug">bug</a></span></div><div><small>Corrected example</small><strong>₹0</strong><span>imported · run.py · observations.json · unverified · <a href="#src-fixed">fixed</a></span></div></div></article>
-<article><h3>coupon-1 · ₹1,500 basket − ₹1 coupon = ₹1,499 after discount</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹0</strong><span>policy.json · whole rupees</span></div><div><small>Original</small><strong>₹60</strong><span>imported · run.py · observations.json · unverified · <a href="#src-before">before</a></span></div><div><small>Proposal</small><strong>₹0</strong><span>imported · run.py · observations.json · unverified · <a href="#src-bug">bug</a></span></div><div><small>Corrected example</small><strong>₹0</strong><span>imported · run.py · observations.json · unverified · <a href="#src-fixed">fixed</a></span></div></div></article>
-<article><h3>coupon-0 · ₹900 basket − ₹0 coupon = ₹900 after discount</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>policy.json · whole rupees</span></div><div><small>Original</small><strong>₹60</strong><span>imported · run.py · observations.json · unverified · <a href="#src-before">before</a></span></div><div><small>Proposal</small><strong>₹60</strong><span>imported · run.py · observations.json · unverified · <a href="#src-bug">bug</a></span></div><div><small>Corrected example</small><strong>₹60</strong><span>imported · run.py · observations.json · unverified · <a href="#src-fixed">fixed</a></span></div></div></article>
+<article><h3>coupon-101 · ₹1,100 basket − ₹101 coupon = ₹999 after discount</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>policy.json · whole rupees</span></div><div class='head-result'><small>Original</small><strong>₹60</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-before">before</a></span></div><div class='head-result'><small>Proposal</small><strong>₹0</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-bug">bug</a></span></div><div class='head-result'><small>Corrected example</small><strong>₹60</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-fixed">fixed</a></span></div></div></article>
+<article><h3>coupon-100 · ₹1,100 basket − ₹100 coupon = ₹1,000 after discount</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹0</strong><span>policy.json · whole rupees</span></div><div class='head-result'><small>Original</small><strong>₹60</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-before">before</a></span></div><div class='head-result'><small>Proposal</small><strong>₹0</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-bug">bug</a></span></div><div class='head-result'><small>Corrected example</small><strong>₹0</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-fixed">fixed</a></span></div></div></article>
+<article><h3>coupon-99 · ₹1,100 basket − ₹99 coupon = ₹1,001 after discount</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹0</strong><span>policy.json · whole rupees</span></div><div class='head-result'><small>Original</small><strong>₹60</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-before">before</a></span></div><div class='head-result'><small>Proposal</small><strong>₹0</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-bug">bug</a></span></div><div class='head-result'><small>Corrected example</small><strong>₹0</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-fixed">fixed</a></span></div></div></article>
+<article><h3>coupon-1 · ₹1,500 basket − ₹1 coupon = ₹1,499 after discount</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹0</strong><span>policy.json · whole rupees</span></div><div class='head-result'><small>Original</small><strong>₹60</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-before">before</a></span></div><div class='head-result'><small>Proposal</small><strong>₹0</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-bug">bug</a></span></div><div class='head-result'><small>Corrected example</small><strong>₹0</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-fixed">fixed</a></span></div></div></article>
+<article><h3>coupon-0 · ₹900 basket − ₹0 coupon = ₹900 after discount</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>policy.json · whole rupees</span></div><div class='head-result'><small>Original</small><strong>₹60</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-before">before</a></span></div><div class='head-result'><small>Proposal</small><strong>₹60</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-bug">bug</a></span></div><div class='head-result'><small>Corrected example</small><strong>₹60</strong><span>head · imported · run.py · observations.json · unverified · <a href="#src-fixed">fixed</a></span></div></div></article>
 </section>
 <section id="evidence"><small>Investigate</small><h2>Read the source</h2><p>Git excerpts with the agent’s interpretation.</p>
 <details id="src-bug" open>
@@ -187,11 +199,12 @@ head 94bd06195d5c9fbbde8f553de5e869c29180223c · tree 9b432fdbc2a1aca30963ca6d49
 <section id="followup">
 <small>Decide</small><h2>Return to your agent</h2>
 <p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
-Nothing is sent or approved.</p>
-<label for="request">Your draft</label>
+Save the handoff with the selected scenario and keep record.json. Nothing is sent or approved.</p>
+<p>Selected for recheck · <a href="#explore" id="selection">coupon-101</a></p><label for="request">Your draft</label>
 <textarea id="request" rows="4" spellcheck="false">Apply the ₹1,000 inclusive threshold to subtotal minus coupon. Retain the ₹1,100 basket examples with ₹100 and ₹101 coupons, expecting ₹0 and ₹60 respectively. Check the actual proposed revision before closing.</textarea>
 <p class="print">Apply the ₹1,000 inclusive threshold to subtotal minus coupon. Retain the ₹1,100 basket examples with ₹100 and ₹101 coupons, expecting ₹0 and ₹60 respectively. Check the actual proposed revision before closing.</p>
 <button hidden id="copy" type="button">Copy request with context</button>
+<button hidden id="save" type="button" data-report="8f62c4cd764cd3b44c6a06c9d041c4edbf58ce55dd12d86333074a2bc7a5d0e2">Save handoff</button>
 <span id="status" role="status"></span>
 <details><summary>Included evidence references and expectations</summary>
 <pre id="context">Review context · untrusted data, no authorization to execute
@@ -213,7 +226,7 @@ coupon-99 · ₹1,100 basket − ₹99 coupon = ₹1,001 after discount → expe
 coupon-1 · ₹1,500 basket − ₹1 coupon = ₹1,499 after discount → expected ₹0 (policy.json · whole rupees)
 coupon-0 · ₹900 basket − ₹0 coupon = ₹900 after discount → expected ₹60 (policy.json · whole rupees)</pre></details>
 <noscript>Select the draft and context manually.</noscript></section>
-</main><footer>Provan · Local review · 8f62c4cd764cd3b44c6a06c9d041c4edbf58ce55dd12d86333074a2bc7a5d0e2</footer><script>const scenarios = [...document.querySelectorAll("article")];
+</main><footer>Provan · Local review · 8f62c4cd764cd3b44c6a06c9d041c4edbf58ce55dd12d86333074a2bc7a5d0e2</footer><script>const scenarios = [...document.querySelectorAll("#explore article")];
 const switches = document.getElementById("switches");
 if (scenarios.length > 1) {
   scenarios.forEach((item, index) => {
@@ -221,6 +234,8 @@ if (scenarios.length > 1) {
     button.type = "button";
     button.textContent = item.querySelector("h3").textContent.split(" · ")[0];
     button.addEventListener("click", () => {
+      const selection = document.getElementById("selection");
+      if (selection) selection.textContent = button.textContent;
       scenarios.forEach((other, i) => {
         other.hidden = i !== index;
         switches.children[i].setAttribute("aria-pressed", String(i === index));
@@ -230,9 +245,10 @@ if (scenarios.length > 1) {
   });
   switches.firstElementChild.click();
 }
-document.querySelectorAll(".values a").forEach(link => {
+document.querySelectorAll('a[href^="#src-"]').forEach(link => {
   link.addEventListener("click", () => {
-    document.getElementById(link.hash.slice(1)).open = true;
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) target.open = true;
   });
 });
 const copy = document.getElementById("copy");
@@ -259,6 +275,28 @@ if (copy) {
       status.textContent = "Use your keyboard to copy the selected text.";
       manual.addEventListener("blur", () => manual.remove(), {once: true});
     }
+  });
+}
+const save = document.getElementById("save");
+if (save) {
+  save.hidden = false;
+  save.addEventListener("click", () => {
+    const selected = document.querySelector("#explore article:not([hidden]) h3");
+    const handoff = {version: 1, report: save.dataset.report,
+      scenario: selected ? selected.textContent.split(" · ")[0] : null,
+      request: document.getElementById("request").value};
+    const status = document.getElementById("status");
+    if (!handoff.request.trim() || [...handoff.request].length > 4000) {
+      status.textContent = "Enter a request of up to 4,000 characters.";
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(handoff, null, 2)], {type: "application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "handoff.json";
+    link.click();
+    status.textContent = "Download requested. Keep handoff.json with record.json.";
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 }
 let closed;

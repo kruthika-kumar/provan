@@ -1,0 +1,119 @@
+import copy
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from provan.cli import assess, bind, compare
+from provan.render import render
+
+
+class Recheck(unittest.TestCase):
+    def setUp(self):
+        self.old = dict(
+            id="copy",
+            input="one",
+            expected="value",
+            basis="lookup",
+            test="probe-v1",
+            setup="seed 2",
+            results=[
+                dict(
+                    label="worker", source="fn", producer="host", status="imported", value="missing"
+                )
+            ],
+        )
+        self.new = copy.deepcopy(self.old)
+        self.new["results"][0]["value"] = "value"
+        self.prior = dict(
+            version=1,
+            title="Cache",
+            summary="Lookup",
+            intent="Speed",
+            basis="PR",
+            limits="one input",
+            comparison=dict(base="a", head="b", merge="a"),
+            question="Lost?",
+            request="Check",
+            sources=[dict(id="fn", side="head", path="x", start=1, end=1, label="function")],
+            scenarios=[self.old],
+        )
+        self.current = copy.deepcopy(self.prior)
+        self.current.update(comparison=dict(base="b", head="c", merge="b"), scenarios=[self.new])
+
+    def test_compare_one_reported_head_value(self):
+        def status():
+            return assess(self.old, self.new, self.prior, self.current, None)
+
+        self.assertIn("matches", status())
+        self.assertIn("unverified", status())
+        for field in ("input", "setup", "test", "expected", "basis"):
+            original = self.new[field]
+            self.new[field] = "different"
+            self.assertIn("changed", status())
+            self.new[field] = original
+        x = self.new["results"][0]
+        for key, value, word in [
+            ("status", "failed", "Unresolved"),
+            ("status", "unavailable", "Unresolved"),
+            ("producer", "other", "Not comparable"),
+            ("value", "missing", "Unresolved"),
+        ]:
+            original = x[key]
+            x[key] = value
+            self.assertIn(word, status())
+            x[key] = original
+        self.current["sources"][0]["side"] = "base"
+        self.assertIn("Unresolved", status())
+        self.assertIn(
+            "Intent changed", assess(self.old, self.new, self.prior, self.current, "new rule")
+        )
+        self.assertIn("missing", assess(self.old, None, self.prior, self.current, None))
+        self.assertIn("judgment", assess(None, None, self.prior, self.current, None))
+
+    def test_bind_ticket_and_edited_text(self):
+        class Store:
+            def comparison(self, base, head):
+                return dict(base=base, head=head, merge=base)
+
+            def excerpt(self, *location):
+                return dict(blob="abc", text="source")
+
+        repo = Store()
+        with tempfile.TemporaryDirectory() as tmp:
+            old, ticket = [Path(tmp) / n for n in ("record.json", "handoff.json")]
+            data = bind(self.prior, repo, "a", "b")
+            old.write_bytes(data)
+            body = dict(
+                version=1,
+                report=hashlib.sha256(data).hexdigest(),
+                scenario="copy",
+                request="Do this\n</textarea><script>unexpected()</script>",
+            )
+
+            def check():
+                ticket.write_text(json.dumps(body))
+                return compare(repo, self.current, (old, ticket), None)
+
+            view = check()
+            self.assertEqual(view["request"], body["request"])
+            for side in ("merge", "head", "base"):
+                self.current["comparison"][side + "_tree"] = "123"
+            bindable = copy.deepcopy(self.current)
+            bindable["sources"][0].update(text="x", blob="abc")
+            html, md = render(bindable, "a" * 64, view)
+            self.assertNotIn("<script>unexpected()", html)
+            self.assertIn("Do this", md)
+            for key, value in [("scenario", "other"), ("report", "0" * 64), ("request", "edited")]:
+                original = body[key]
+                body[key] = value
+                with self.assertRaises(ValueError):
+                    check()
+                body[key] = original
+            old.write_bytes(data + b" ")
+            with self.assertRaises(ValueError):
+                check()
+            old.unlink()
+            with self.assertRaises(ValueError):
+                check()

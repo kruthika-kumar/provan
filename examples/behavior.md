@@ -27,51 +27,51 @@ head 94bd06195d5c9fbbde8f553de5e869c29180223c · tree 9b432fdbc2a1aca30963ca6d49
 
 **Expected** ₹60 · policy.json · whole rupees
 
-**Original** ₹60 · imported · run.py · observations.json · unverified · before
+**Original** ₹60 · head · imported · run.py · observations.json · unverified · before
 
-**Proposal** ₹0 · imported · run.py · observations.json · unverified · bug
+**Proposal** ₹0 · head · imported · run.py · observations.json · unverified · bug
 
-**Corrected example** ₹60 · imported · run.py · observations.json · unverified · fixed
+**Corrected example** ₹60 · head · imported · run.py · observations.json · unverified · fixed
 
 ### coupon-100 · ₹1,100 basket − ₹100 coupon = ₹1,000 after discount
 
 **Expected** ₹0 · policy.json · whole rupees
 
-**Original** ₹60 · imported · run.py · observations.json · unverified · before
+**Original** ₹60 · head · imported · run.py · observations.json · unverified · before
 
-**Proposal** ₹0 · imported · run.py · observations.json · unverified · bug
+**Proposal** ₹0 · head · imported · run.py · observations.json · unverified · bug
 
-**Corrected example** ₹0 · imported · run.py · observations.json · unverified · fixed
+**Corrected example** ₹0 · head · imported · run.py · observations.json · unverified · fixed
 
 ### coupon-99 · ₹1,100 basket − ₹99 coupon = ₹1,001 after discount
 
 **Expected** ₹0 · policy.json · whole rupees
 
-**Original** ₹60 · imported · run.py · observations.json · unverified · before
+**Original** ₹60 · head · imported · run.py · observations.json · unverified · before
 
-**Proposal** ₹0 · imported · run.py · observations.json · unverified · bug
+**Proposal** ₹0 · head · imported · run.py · observations.json · unverified · bug
 
-**Corrected example** ₹0 · imported · run.py · observations.json · unverified · fixed
+**Corrected example** ₹0 · head · imported · run.py · observations.json · unverified · fixed
 
 ### coupon-1 · ₹1,500 basket − ₹1 coupon = ₹1,499 after discount
 
 **Expected** ₹0 · policy.json · whole rupees
 
-**Original** ₹60 · imported · run.py · observations.json · unverified · before
+**Original** ₹60 · head · imported · run.py · observations.json · unverified · before
 
-**Proposal** ₹0 · imported · run.py · observations.json · unverified · bug
+**Proposal** ₹0 · head · imported · run.py · observations.json · unverified · bug
 
-**Corrected example** ₹0 · imported · run.py · observations.json · unverified · fixed
+**Corrected example** ₹0 · head · imported · run.py · observations.json · unverified · fixed
 
 ### coupon-0 · ₹900 basket − ₹0 coupon = ₹900 after discount
 
 **Expected** ₹60 · policy.json · whole rupees
 
-**Original** ₹60 · imported · run.py · observations.json · unverified · before
+**Original** ₹60 · head · imported · run.py · observations.json · unverified · before
 
-**Proposal** ₹60 · imported · run.py · observations.json · unverified · bug
+**Proposal** ₹60 · head · imported · run.py · observations.json · unverified · bug
 
-**Corrected example** ₹60 · imported · run.py · observations.json · unverified · fixed
+**Corrected example** ₹60 · head · imported · run.py · observations.json · unverified · fixed
 
 ## Git excerpts with the agent’s interpretation
 
