@@ -94,3 +94,8 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 .trail details[open] summary::before { content:"▾" }
 .trail .step-status { color:var(--ink); font-weight:700; font-size:14px }
 .trail .step-title { color:var(--muted); font-weight:400 }
+
+.checks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:10px; padding:0; list-style:none }
+.checks li { padding:12px; border-top:2px solid var(--green); background:var(--mint) }
+.checks b { display:block; margin:6px 0 }
+.checks a { font-size:14px }

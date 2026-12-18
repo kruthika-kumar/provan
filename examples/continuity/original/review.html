@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-8L8owobghlFkuGfNjisXTRRkXiUhJbOUpmeCLwPyKlQ='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-Tv0eoMu2vLbG5mOFFG6e7OLuYe6lvb/rt8t+M4nV8Vg='; script-src 'sha256-8L8owobghlFkuGfNjisXTRRkXiUhJbOUpmeCLwPyKlQ='; base-uri 'none'; form-action 'none'">
 <title>A coupon makes delivery free by mistake · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -98,6 +98,11 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 .trail details[open] summary::before { content:"▾" }
 .trail .step-status { color:var(--ink); font-weight:700; font-size:14px }
 .trail .step-title { color:var(--muted); font-weight:400 }
+
+.checks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:10px; padding:0; list-style:none }
+.checks li { padding:12px; border-top:2px solid var(--green); background:var(--mint) }
+.checks b { display:block; margin:6px 0 }
+.checks a { font-size:14px }
 </style></head><body>
 <header><strong>❧ Provan</strong><nav><a href="#explore">Explore</a> <a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
 <main><div class="eyebrow">Open question · Committed snapshot · 1cce0bbf4bbd → 7bae950bea82</div>

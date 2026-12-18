@@ -132,10 +132,24 @@ def bind(record, repo, base, head, *, recheck=False):
             prose(scenario, "input expected basis")
             labels = set()
             for result in entries(scenario["results"], 6):
-                fields(result, "label producer source status value")
+                fields(result, "label producer source status value", "revision checks")
                 prose(result, "label producer source status value")
                 if result["source"] not in ids or result["label"] in labels:
                     raise ValueError("unknown source or repeated result label")
+                if "checks" in result or "revision" in result:
+                    if result.get("revision") != head or result["status"] not in (
+                        "external",
+                        "imported",
+                    ):
+                        raise ValueError("use a reported observation from this exact head")
+                    heads = {item["id"] for item in record["sources"] if item["side"] == "head"}
+                    if result["source"] not in heads:
+                        raise ValueError("link the observation to head source")
+                    for check in entries(result.get("checks"), 6):
+                        fields(check, "label source value")
+                        prose(check, "label source value")
+                        if check["source"] not in heads:
+                            raise ValueError("link each check to head source")
                 labels.add(result["label"])
                 if result["status"] not in (
                     "imported",
@@ -297,7 +311,9 @@ def compare(repo, current, paths, change, via=(), *, managed=False):
         status = assess(old, scenario, prior, step, None, matched)
         result = observation(step, scenario) if scenario else None
         value = result["value"] if result else "Unavailable"
-        matched = not problem and value == old["expected"]
+        # Only a comparable check can replace the last comparable outcome.
+        if not problem:
+            matched = value == old["expected"]
         hashes.append(hashlib.sha256(data).hexdigest())
         steps.append(
             dict(
@@ -412,6 +428,13 @@ def concern(repo, args):
         original = record["comparison"]["head"]
         if original != head:
             repo.earlier(original, head)
+        # Retain original bytes and EL-1 IDs. Reserializing a ticket is not a new request.
+        for existing in folders:
+            prior, saved = load(local(existing / "handoff.json"))
+            if encode(prior) == encode(ticket):
+                if hashlib.sha256(data + saved).hexdigest()[:24] != existing.name:
+                    raise ValueError("saved request changed, check the original files")
+                raise FileExistsError(f"already saved, inspect concern {existing.name}")
         key = hashlib.sha256(data + raw).hexdigest()[:24]
         folder = root / key
         folder.mkdir(mode=0o700, parents=True)

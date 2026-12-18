@@ -24,6 +24,16 @@ Start a fresh session in your project.
 
 Provan covers committed changes. Tell your agent if you want a different base branch. If it needs a hint, invoke `$provan-review` in Codex or `/provan-review` in Claude Code. [Other agents can use the same instructions manually](INSTALL.md#other-agents).
 
+## When the screen and the receipt disagree
+
+Suppose checkout shows $10 and the order records $18. Which amount did the customer agree to? Ask your agent to trace one purchase from the screen to the saved order. Give it the test result and the earlier investigation if you have them.
+
+> Review the checkout change with Provan. Check the displayed amount against the quote and payment. Look for earlier decisions in our checkout notes. Which ones still apply?
+
+Keep the reasoning in ordinary Markdown. Search by the old field name as well as the new one. A past workaround can explain a bug without being the right fix today. Your agent checks the current code. Provan links the reported steps to that revision and keeps the original question for the next check.
+
+This is a private development build. The installation guide and public example describe the released preview. To try this build, install its wheel in a separate environment and give your agent the absolute launcher and the skills it lists.
+
 ## From a question to a recheck
 
 1. **Understand the change.** Open `review.html`. Compare the agent’s explanation with the exact lines it cites. Ask why a safeguard was added. Your agent can trace earlier revisions and check whether that reasoning still applies. A [routine change](examples/routine.md) may need no action.
@@ -34,7 +44,7 @@ Provan covers committed changes. Tell your agent if you want a different base br
 
 This local development build adds `provan history`. The linked public preview still uses manual handoffs. Your agent saves records under ~/.provan/history in a folder for this Git checkout. Nothing syncs. To share one concern, copy just its ID folder into a new folder outside the other checkout. Check for sensitive code first. Tell the agent to use that parent folder as --workspace. It needs the same Git objects. It will never fetch them for you.
 
-For manual use, run `provan history REPO --start RECORD HANDOFF` once. List with `provan history REPO`, inspect with `provan history REPO ID` and add a recheck with `provan history REPO ID --append DRAFT --output NEW_DIRECTORY`. If you edit the request again, choose **Save update** and give your agent update.json for the next check. It adds `--update FILE` to the append command. Use an empty dedicated workspace or the default. Keep one writer at a time. Preserve the entire folder. After eight intermediate checks and a latest result, keep the record and start a separate review. Hashes catch inconsistent edits. They cannot prove who wrote a record, detect a removed tail or prove a test ran.
+For manual use, run `provan history REPO --start RECORD HANDOFF` once. List with `provan history REPO`, inspect with `provan history REPO ID` and add a recheck with `provan history REPO ID --append DRAFT --output NEW_DIRECTORY`. If you edit the request again, choose **Save update** and give your agent update.json for the next check. It adds `--update FILE` to the append command. Use an empty dedicated workspace or the default. Keep one writer at a time. Preserve the entire folder. Keep up to 64 active concerns per dedicated workspace. Move complete folders into a separate private archive when needed. Use ordinary file search there and reopen the chosen workspace explicitly. After eight intermediate checks and a latest result, keep the record and start a separate review. Hashes catch inconsistent edits. They cannot prove who wrote a record, detect a removed tail or prove a test ran.
 
 Your agent does the investigation. Provan preserves the question, the source and the evidence across sessions. It checks that the new commit follows the original and shows when a reported result, test or expectation changed. It can’t prove a test ran or decide whether your agent is right. Review the current branch before acting. Reports include source code. Check them before sharing.
 

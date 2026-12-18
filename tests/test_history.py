@@ -215,6 +215,10 @@ class History(unittest.TestCase):
         key = call(start=[record, ticket])["id"]
         with self.assertRaises(FileExistsError):
             call(start=[record, ticket])
+        ticket.write_bytes(json.dumps(dict(reversed(list(body.items())))).encode())
+        with self.assertRaisesRegex(FileExistsError, key):
+            call(start=[record, ticket])
+        ticket.write_bytes(encode(body))
         self.assertEqual(call()[key], "Equal?")
         with self.assertRaises(ValueError):
             call(key, output=workspace / "extra")
@@ -269,3 +273,36 @@ class History(unittest.TestCase):
         self.git("checkout", "-q", self.ids[5])
         with self.assertRaises(ValueError):
             call(key)
+
+    def test_recurrence_uses_last_comparable_result(self):
+        prior = encode(self.bound(2, "two"))
+        a, t, b, c = [self.root / n for n in ("start", "ticket", "match", "unknown")]
+        a.write_bytes(prior)
+        t.write_bytes(
+            encode(
+                dict(
+                    version=1,
+                    report=hashlib.sha256(prior).hexdigest(),
+                    scenario="case",
+                    request="Check one",
+                )
+            )
+        )
+        first = self.bound(3, "one")
+        compare(self.repo, first, (a, t), None)
+        b.write_bytes(encode(first))
+        self.git("checkout", "-q", self.ids[4])
+        self.git("commit", "--allow-empty", "-qm", "new check")
+        self.ids.append(self.git("rev-parse", "HEAD"))
+        for kind in ("unavailable", "setup", "other"):
+            next_check = self.bound(4, "three")
+            scenario = next_check["scenarios"][0]
+            if kind == "unavailable":
+                scenario["results"][0]["status"] = "unavailable"
+            elif kind == "setup":
+                scenario["setup"] = "different"
+            compare(self.repo, next_check, (a, t), None, [b])
+            c.write_bytes(encode(next_check))
+            check = compare(self.repo, self.bound(6, "two"), (a, t), None, [b, c])
+            self.assertEqual("recurred" in check["status"], kind != "other")
+            self.assertNotIn("matches", check["steps"][1]["status"])

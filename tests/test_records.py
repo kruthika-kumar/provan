@@ -59,6 +59,48 @@ class Boundaries(unittest.TestCase):
             sources=[dict(id="src", label="Source", side="head", path="code.txt", start=1, end=1)],
         )
 
+    def test_reported_checks_follow_one_revision(self):
+        from provan.render import render
+
+        record = self.record()
+        record.update(question="Does it agree?", request="Compare the two values.")
+        hostile = "</li><script>alert(1)</script>"
+        result = dict(
+            label="Display",
+            producer="probe",
+            source="src",
+            status="external",
+            value="10",
+            revision=self.head,
+            checks=[dict(label="Receipt", value=hostile, source="src")],
+        )
+        record["scenarios"] = [
+            dict(id="cart", input="sale", basis="rule", expected="18", results=[result])
+        ]
+        record["sources"].append(
+            dict(id="old", label="Prior", side="base", path="code.txt", start=1, end=1)
+        )
+        bind(record, self.repo, self.base, self.head)
+        html, md = render(record, "a" * 64)
+        self.assertNotIn(hostile, html)
+        self.assertIn("&lt;script&gt;", html)
+        self.assertIn("Receipt", md)
+        self.assertIn("unverified", html)
+        for change in [
+            dict(revision=self.base),
+            dict(source="old"),
+            dict(status="failed"),
+            dict(checks=[]),
+            dict(checks=result["checks"] * 7),
+            dict(checks=[dict(result["checks"][0], source="old")]),
+            dict(checks=[dict(result["checks"][0], source="not-here")]),
+            dict(checks=[dict(result["checks"][0], value="hidden\x00")]),
+        ]:
+            bad = copy.deepcopy(record)
+            bad["scenarios"][0]["results"][0].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                bind(bad, self.repo, self.base, self.head)
+
     def test_launcher_excludes_relative_and_in_repository_paths(self):
         actual = Path(self.repo.git)
         local = self.root / actual.name
@@ -142,7 +184,11 @@ class Boundaries(unittest.TestCase):
                 basis="z",
                 results=[
                     dict(
-                        label="result", producer="agent", source="src", status="observed", value="v"
+                        label="result",
+                        producer="agent",
+                        source="src",
+                        status="observed",
+                        value="v",
                     )
                 ],
             )

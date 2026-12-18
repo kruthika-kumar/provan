@@ -45,6 +45,7 @@ def scenario_views(s, sides, link_sources=True):
         f"<span>{e(s['basis'])}</span></div>"
     ]
     metadata = []
+    trails = []
     for key in ("test", "setup"):
         if key in s:
             lines.append(f"**{key.title()}** {md(s[key])}")
@@ -66,13 +67,25 @@ def scenario_views(s, sides, link_sources=True):
             f"<div class='{kind}'><small>{e(x['label'])}</small><strong>{e(x['value'])}</strong>"
             f"<span>{e(note)} · {source}</span></div>"
         )
+        if x.get("checks"):
+            heading = f"{x['label']} · {result_note(x)}"
+            rows = []
+            lines.append("**" + md(heading) + "**")
+            for check in x["checks"]:
+                ref = check["source"]
+                link = f'<a href="#src-{e(ref)}">{e(ref)}</a>' if link_sources else e(ref)
+                rows.append(
+                    f"<li><small>{e(check['label'])}</small><b>{e(check['value'])}</b>{link}</li>"
+                )
+                lines.append(md(f"{check['label']} · {check['value']} · {ref}"))
+            trails.append(f'<p>{e(heading)}</p><ol class="checks">{"".join(rows)}</ol>')
     details = (
         ("<details><summary>Test and setup</summary>" + "".join(metadata) + "</details>")
         if metadata
         else ""
     )
     return (
-        f'<article><h3>{e(title)}</h3><div class="values">{"".join(cards)}</div>{details}</article>',
+        f'<article><h3>{e(title)}</h3><div class="values">{"".join(cards)}</div>{"".join(trails)}{details}</article>',
         "\n\n".join(lines),
     )
 
@@ -98,6 +111,8 @@ def handoff(r, pins, identifiers, identity, recheck=None):
             context.append(
                 f"{case['id']} · {result['label']} ({result['source']}) · {result['value']} · {result_note(result)}"
             )
+            for check in result.get("checks", []):
+                context.append(f"  {check['label']} · {check['value']} ({check['source']})")
     if recheck:
         context.extend(
             [
