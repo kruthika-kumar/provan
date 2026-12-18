@@ -1,5 +1,7 @@
 import copy
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -8,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from provan.cli import bind, main, unique
-from provan.source import Repository
+from provan.source import Repository, git_executable
 
 
 class Boundaries(unittest.TestCase):
@@ -56,6 +58,16 @@ class Boundaries(unittest.TestCase):
             limits="Limits",
             sources=[dict(id="src", label="Source", side="head", path="code.txt", start=1, end=1)],
         )
+
+    def test_launcher_excludes_relative_and_in_repository_paths(self):
+        actual = Path(self.repo.git)
+        local = self.root / actual.name
+        shutil.copy(actual, local)
+        with patch.dict(os.environ, {"PATH": os.pathsep.join([".", str(self.root)])}):
+            with self.assertRaises(ValueError):
+                git_executable(self.root)
+            os.environ["PATH"] += os.pathsep + str(actual.parent)
+            self.assertEqual(Path(git_executable(self.root)), actual)
 
     def test_real_git_pins_and_excerpt_ignore_dirty_worktree(self):
         path = self.root / "code.txt"

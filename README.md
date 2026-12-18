@@ -36,7 +36,7 @@ The utility checks the original record against Git and the handoff digest refere
 
 ## Mechanical checks
 
-The [review skill](src/provan/skills/provan-review/SKILL.md) documents the small JSON draft. Supply the repository root, full base tip and proposed head hashes to both commands. Use a complete, trusted local Git store. The change runs from the unique merge base to the head. Working edits and live branch freshness are outside the report.
+The [review skill](src/provan/skills/provan-review/SKILL.md) documents the small JSON draft. Supply the repository root, full base tip and proposed head hashes to both commands. Use a complete, trusted local Git store and a trusted absolute PATH entry for Git outside the target. Keep untrusted directories off PATH. The change runs from the unique merge base to the head. Working edits and live branch freshness are outside the report.
 
 ```text
 provan pin REPO BASE HEAD

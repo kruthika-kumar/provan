@@ -16,12 +16,24 @@ def plain(text):
     return text
 
 
+def git_executable(root):
+    # On Windows a bare which("git") may search the working directory first.
+    for folder in os.get_exec_path():
+        directory = Path(folder)
+        if not directory.is_absolute():
+            continue
+        candidate = directory / ("git.exe" if os.name == "nt" else "git")
+        if shutil.which(str(candidate)):
+            resolved = candidate.resolve()
+            if not resolved.is_relative_to(root):
+                return str(resolved)
+    raise ValueError("Git is required on a trusted absolute PATH outside the repository")
+
+
 class Repository:
     def __init__(self, root):
         self.root = Path(root).resolve(strict=True)
-        self.git = shutil.which("git")
-        if not self.git:
-            raise ValueError("Git is required")
+        self.git = git_executable(self.root)
         self.env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
         self.env.update(
             GIT_CONFIG_NOSYSTEM="1",
