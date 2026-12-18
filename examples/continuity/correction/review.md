@@ -10,6 +10,8 @@ The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correctio
 
 **Attribution** The delivery policy measures what the customer pays.
 
+**Original expectation** ₹60
+
 **Limits** Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
 
 Only committed files are shown. Check that the branch still points to this revision.

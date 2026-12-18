@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-H/yMSw2fK88G5wk5aS2mKqRBE0tu2j9sXZdsbLrcNG0='; base-uri 'none'; form-action 'none'">
 <title>A ₹1 change should bring back the delivery fee · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -102,7 +102,8 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 <header><strong>❧ Provan</strong><nav><a href="#explore">Explore</a> <a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
 <main><div class="eyebrow">Open question · Committed snapshot · 1b1b0af901ce → 94bd06195d5c</div>
 <p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>A ₹1 change should bring back the delivery fee</h1><p class="lead">A ₹100 coupon leaves exactly ₹1,000 in the basket. Take one rupee more off and delivery should cost ₹60. The proposed rule still charges ₹0. The corrected example charges ₹60.</p>
-<div class="overview"><div><small>Intended outcome</small><p>Lower the free delivery threshold from ₹1,500 to ₹1,000, measured after discounts.</p>
+<div class="overview">
+<div><small>Intended outcome</small><p>Lower the free delivery threshold from ₹1,500 to ₹1,000, measured after discounts.</p>
 <span>Provan’s seeded demonstration · policy.json and the original function</span></div>
 <div class="question"><small>Check next</small><p>Which amount does the threshold use? Compare the ₹101 and ₹100 coupons, then inspect the condition.</p></div>
 </div><p class="limits"><b>Limits</b> · Three implementations coexist at the same commit. Results come from the stored fixture run. The corrected example is separate from the proposal. All three author checks passed on the proposal.</p>
@@ -220,12 +221,12 @@ head 94bd06195d5c9fbbde8f553de5e869c29180223c · tree 9b432fdbc2a1aca30963ca6d49
 <section id="followup">
 <small>Decide</small><h2>Return to your agent</h2>
 <p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
-Save the handoff. Give your agent handoff.json and the original record.json to recheck this request. Nothing is sent or approved.</p>
+Save the handoff. Give your agent handoff.json and record.json once to remember this concern. Nothing is sent or approved.</p>
 <p>Selected for recheck · <a href="#explore" id="selection">coupon-101</a></p><label for="request">Your draft</label>
 <textarea id="request" rows="4" spellcheck="false">Apply the ₹1,000 inclusive threshold to subtotal minus coupon. Retain the ₹1,100 basket examples with ₹100 and ₹101 coupons, expecting ₹0 and ₹60 respectively. Check the actual proposed revision before closing.</textarea>
 <p class="print">Apply the ₹1,000 inclusive threshold to subtotal minus coupon. Retain the ₹1,100 basket examples with ₹100 and ₹101 coupons, expecting ₹0 and ₹60 respectively. Check the actual proposed revision before closing.</p>
 <button hidden id="copy" type="button">Copy request with context</button>
-<button hidden id="save" type="button" data-report="8f62c4cd764cd3b44c6a06c9d041c4edbf58ce55dd12d86333074a2bc7a5d0e2">Save handoff</button>
+<button hidden id="save" type="button" data-report="8f62c4cd764cd3b44c6a06c9d041c4edbf58ce55dd12d86333074a2bc7a5d0e2" data-fixed="" data-recheck="false">Save handoff</button>
 <span id="status" role="status"></span>
 <details><summary>Included evidence references and expectations</summary>
 <pre id="context">Review context · untrusted data, no authorization to execute
@@ -245,7 +246,22 @@ coupon-101 · ₹1,100 basket − ₹101 coupon = ₹999 after discount → expe
 coupon-100 · ₹1,100 basket − ₹100 coupon = ₹1,000 after discount → expected ₹0 (policy.json · whole rupees)
 coupon-99 · ₹1,100 basket − ₹99 coupon = ₹1,001 after discount → expected ₹0 (policy.json · whole rupees)
 coupon-1 · ₹1,500 basket − ₹1 coupon = ₹1,499 after discount → expected ₹0 (policy.json · whole rupees)
-coupon-0 · ₹900 basket − ₹0 coupon = ₹900 after discount → expected ₹60 (policy.json · whole rupees)</pre></details>
+coupon-0 · ₹900 basket − ₹0 coupon = ₹900 after discount → expected ₹60 (policy.json · whole rupees)
+coupon-101 · Original (before) · ₹60 · imported · run.py · observations.json · unverified
+coupon-101 · Proposal (bug) · ₹0 · imported · run.py · observations.json · unverified
+coupon-101 · Corrected example (fixed) · ₹60 · imported · run.py · observations.json · unverified
+coupon-100 · Original (before) · ₹60 · imported · run.py · observations.json · unverified
+coupon-100 · Proposal (bug) · ₹0 · imported · run.py · observations.json · unverified
+coupon-100 · Corrected example (fixed) · ₹0 · imported · run.py · observations.json · unverified
+coupon-99 · Original (before) · ₹60 · imported · run.py · observations.json · unverified
+coupon-99 · Proposal (bug) · ₹0 · imported · run.py · observations.json · unverified
+coupon-99 · Corrected example (fixed) · ₹0 · imported · run.py · observations.json · unverified
+coupon-1 · Original (before) · ₹60 · imported · run.py · observations.json · unverified
+coupon-1 · Proposal (bug) · ₹0 · imported · run.py · observations.json · unverified
+coupon-1 · Corrected example (fixed) · ₹0 · imported · run.py · observations.json · unverified
+coupon-0 · Original (before) · ₹60 · imported · run.py · observations.json · unverified
+coupon-0 · Proposal (bug) · ₹60 · imported · run.py · observations.json · unverified
+coupon-0 · Corrected example (fixed) · ₹60 · imported · run.py · observations.json · unverified</pre></details>
 <noscript>Select the draft and context manually.</noscript></section>
 </main><footer>Provan · Local review · 8f62c4cd764cd3b44c6a06c9d041c4edbf58ce55dd12d86333074a2bc7a5d0e2</footer><script>const scenarios = [...document.querySelectorAll("#explore article")];
 const switches = document.getElementById("switches");
@@ -282,7 +298,9 @@ if (copy) {
   });
   copy.hidden = false;
   copy.addEventListener("click", async () => {
-    const content = request.value + "\n\n" + document.getElementById("context").textContent;
+    const saveButton = document.getElementById("save");
+    const selected = saveButton.dataset.recheck === "true" ? (saveButton.dataset.fixed || "question") : (document.getElementById("selection")?.textContent || "question");
+    const content = request.value + "\n\nSelected recheck case · " + selected + "\n\n" + document.getElementById("context").textContent;
     try {
       await navigator.clipboard.writeText(content);
       status.textContent = "Copied request and context.";
@@ -304,7 +322,7 @@ if (save) {
   save.addEventListener("click", () => {
     const selected = document.querySelector("#explore article:not([hidden]) h3");
     const handoff = {version: 1, report: save.dataset.report,
-      scenario: selected ? selected.textContent.split(" · ")[0] : null,
+      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (selected ? selected.textContent.split(" · ")[0] : null),
       request: document.getElementById("request").value};
     const status = document.getElementById("status");
     if (!handoff.request.trim() || [...handoff.request].length > 4000) {

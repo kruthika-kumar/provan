@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-H/yMSw2fK88G5wk5aS2mKqRBE0tu2j9sXZdsbLrcNG0='; base-uri 'none'; form-action 'none'">
 <title>The fee now follows the discounted total · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -102,8 +102,10 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 <header><strong>❧ Provan</strong><nav><a href="#recheck">Recheck</a> <a href="#explore">Explore</a> <a href="#evidence">Inspect source</a></nav></header>
 <main><div class="eyebrow">Recheck · Committed snapshot · 7bae950bea82 → 45351caf9709</div>
 <p class="asked outcome"><a href="#recheck">Reported value matches the original expectation · selected case only, execution unverified</a></p><p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>The fee now follows the discounted total</h1><p class="lead">The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.</p>
-<div class="overview"><div><small>Intended outcome</small><p>Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.</p>
-<span>The delivery policy measures what the customer pays.</span></div>
+<div class="overview">
+<div><small>Original expectation</small>
+<p>₹60</p><span>Delivery policy, whole rupees</span></div>
+<div class="question"><small>Next action</small><p>Check the scope and limits before deciding.</p></div>
 </div><p class="limits"><b>Limits</b> · Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.</p>
 <details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Only committed files are shown. Check that the branch still points to this revision.</p>
 <pre>Report SHA-256 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94
@@ -112,6 +114,8 @@ merge 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce42
 head 45351caf9709e0ad9439e7841281337e17113a76 · tree 79c2cc6fe68b2fee1b34878c1c29a27471a9cec6
 Original report ea2cc03204cabf781c6f0e9953f93eadd6b6b710791ea87f4fa668c24538a777
 Provided handoff 15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed314</pre></details>
+<details><summary>Current intent and review question</summary>
+<p>Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free. · The delivery policy measures what the customer pays.</p><p></p></details>
 <section id="recheck"><small>Selected recheck · below</small>
 <h2>Does the fee change when a coupon takes the total below ₹1,000?</h2><p>Reported value matches the original expectation · selected case only, execution unverified</p>
 <p class="asked"><b>Requested</b> · Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000. Keep the original fee rule and verify the lower amount costs ₹60.</p>
@@ -179,7 +183,9 @@ if (copy) {
   });
   copy.hidden = false;
   copy.addEventListener("click", async () => {
-    const content = request.value + "\n\n" + document.getElementById("context").textContent;
+    const saveButton = document.getElementById("save");
+    const selected = saveButton.dataset.recheck === "true" ? (saveButton.dataset.fixed || "question") : (document.getElementById("selection")?.textContent || "question");
+    const content = request.value + "\n\nSelected recheck case · " + selected + "\n\n" + document.getElementById("context").textContent;
     try {
       await navigator.clipboard.writeText(content);
       status.textContent = "Copied request and context.";
@@ -201,7 +207,7 @@ if (save) {
   save.addEventListener("click", () => {
     const selected = document.querySelector("#explore article:not([hidden]) h3");
     const handoff = {version: 1, report: save.dataset.report,
-      scenario: selected ? selected.textContent.split(" · ")[0] : null,
+      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (selected ? selected.textContent.split(" · ")[0] : null),
       request: document.getElementById("request").value};
     const status = document.getElementById("status");
     if (!handoff.request.trim() || [...handoff.request].length > 4000) {

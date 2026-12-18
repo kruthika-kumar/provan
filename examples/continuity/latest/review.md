@@ -10,9 +10,9 @@ The earlier fix charged ₹60 on a ₹999 order. The latest revision restores th
 
 **Attribution** The delivery policy measures what the customer pays.
 
-**Check next** Does the fee change when a coupon takes the total below ₹1,000?
+**Original expectation** ₹60
 
-**Question evidence** charge, rule
+**Check next** Does the fee change when a coupon takes the total below ₹1,000?
 
 **Limits** Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
 
@@ -43,6 +43,27 @@ Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000.
 ### Earlier checks
 
 Only supplied checks are shown. Runs are reported, gaps remain unknown.
+
+Earlier assessment · The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.
+
+Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
+
+```text
+head 45351caf9709e0ad9439e7841281337e17113a76 · delivery.py:1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1
+def shipping(subtotal, coupon):
+    """Return the shipping charge in whole rupees."""
+    return 0 if subtotal - coupon >= 1000 else 60
+head 45351caf9709e0ad9439e7841281337e17113a76 · policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
+{
+  "units": "whole INR",
+  "policy": "Free when subtotal less coupon is at least 1000. Otherwise charge 60.",
+  "examples": [[1100, 99, 0], [1100, 100, 0], [1100, 101, 60], [1500, 1, 0], [900, 0, 60]]
+}
+Earlier implementation 2d2749a209a98aaee65659fc09123e6151907550 · delivery.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
+def shipping(subtotal, coupon):
+    """Return the shipping charge in whole rupees."""
+    return 0 if subtotal - coupon >= 1500 else 60
+```
 
 Agent · **The fee now follows the discounted total** · Reported value matches the original expectation · selected case only, execution unverified · ₹60
 
@@ -160,4 +181,17 @@ history · Earlier implementation 2d2749a209a98aaee65659fc09123e6151907550 · de
 below · ₹1,100 less ₹101 → expected ₹60 (Delivery policy, whole rupees)
 threshold · ₹1,100 less ₹100 → expected ₹0 (Delivery policy, whole rupees)
 above · ₹1,100 less ₹99 → expected ₹0 (Delivery policy, whole rupees)
+below · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+below · latest (charge) · ₹0 · imported · Shipping fixture · unverified
+threshold · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+threshold · latest (charge) · ₹0 · imported · Shipping fixture · unverified
+above · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+above · latest (charge) · ₹0 · imported · Shipping fixture · unverified
+Original question · Does the fee change when a coupon takes the total below ₹1,000?
+Initial request · Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000. Keep the original fee rule and verify the lower amount costs ₹60.
+Original · ₹1,100 less ₹101 → ₹60 (Delivery policy, whole rupees)
+shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+45351caf9 · The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold. · Reported value matches the original expectation · selected case only, execution unverified · ₹60
+Only supplied checks are known.
+Reported discrepancy recurred · same value after a reported match, execution unverified
 ```

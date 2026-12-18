@@ -28,9 +28,13 @@ Provan covers committed changes. Tell your agent if you want a different base br
 
 1. **Understand the change.** Open `review.html`. Compare the agent’s explanation with the exact lines it cites. Ask why a safeguard was added. Your agent can trace earlier revisions and check whether that reasoning still applies. A [routine change](examples/routine.md) may need no action.
 2. **Challenge the result.** Pick a concrete case. What should happen, and why? Edit the proposed request and choose **Save handoff**. Keep `handoff.json` with the original `record.json`. Review the request before authorizing any edits.
-3. **Check the fix.** Once the fix is committed, give your agent both files and access to the same Git history. Include any earlier recheck records in order.
+3. **Check the fix.** Give your agent both files once and ask it to remember this concern. After each commit, ask for a recheck. Your agent can find the earlier attempts in the same checkout.
 
-> Recheck my saved Provan request against the latest commit. Show me what changed and what’s still uncertain.
+> Recheck the checkout concern using Provan. What have we tried? What should we check next?
+
+This local development build adds `provan history`. The linked public preview still uses manual handoffs. Your agent saves records under ~/.provan/history in a folder for this Git checkout. Nothing syncs. To share one concern, copy just its ID folder into a new folder outside the other checkout. Check for sensitive code first. Tell the agent to use that parent folder as --workspace. It needs the same Git objects. It will never fetch them for you.
+
+For manual use, run `provan history REPO --start RECORD HANDOFF` once. List with `provan history REPO`, inspect with `provan history REPO ID` and add a recheck with `provan history REPO ID --append DRAFT --output NEW_DIRECTORY`. Use an empty dedicated workspace or the default. Keep one writer at a time. Preserve the entire folder. After eight intermediate checks and a latest result, keep the record and start a separate review. Hashes catch inconsistent edits. They cannot prove who wrote a record, detect a removed tail or prove a test ran.
 
 Your agent does the investigation. Provan preserves the question, the source and the evidence across sessions. It checks that the new commit follows the original and shows when a reported result, test or expectation changed. It can’t prove a test ran or decide whether your agent is right. Review the current branch before acting. Reports include source code. Check them before sharing.
 

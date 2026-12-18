@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from importlib.resources import files
@@ -206,12 +207,10 @@ def assess(old, new, prior, current, change, matched=False):
         if matched and after["value"] == observation(prior, old)["value"]:
             return "Reported discrepancy recurred · same value after a reported match, execution unverified"
         return "Unresolved · new reported value differs from the original expectation"
-    return (
-        "Reported value matches the original expectation · selected case only, execution unverified"
-    )
+    return "Reported value matches the original expectation · selected case only, execution unverified"
 
 
-def compare(repo, current, paths, change, via=()):
+def origin(repo, paths):
     prior, raw = load(paths[0])
     ticket, ticket_bytes = load(paths[1])
     fields(ticket, "version report scenario request")
@@ -226,15 +225,26 @@ def compare(repo, current, paths, change, via=()):
         raise ValueError("wrong prior record or missing question")
     if bind(prior, repo, pins.get("base"), pins.get("head")) != raw:
         raise ValueError("use the original bound record.json")
+    key = ticket["scenario"]
+    if (key is not None or prior.get("scenarios")) and not selected(prior, key):
+        raise ValueError("handoff must select an original scenario")
+    return prior, raw, ticket, ticket_bytes
+
+
+def compare(repo, current, paths, change, via=(), *, managed=False):
+    prior, _, ticket, ticket_bytes = paths if managed else origin(repo, paths)
+    digest = ticket["report"]
+    request = ticket["request"]
+    pins = prior["comparison"]
+    key = ticket["scenario"]
+    old, new = selected(prior, key), selected(current, key)
+    if managed and old and not new:
+        raise ValueError("retain the selected scenario, mark missing results unavailable")
     if (
         current["comparison"]["merge"] != pins["head"]
         or current["comparison"]["base"] != pins["head"]
     ):
         raise ValueError("compare from the original head to a committed descendant")
-    key = ticket["scenario"]
-    old, new = selected(prior, key), selected(current, key)
-    if (key is not None or prior.get("scenarios")) and not old:
-        raise ValueError("handoff must select an original scenario")
     for name, value in (
         ("previous", digest),
         ("handoff", hashlib.sha256(ticket_bytes).hexdigest()),
@@ -263,7 +273,7 @@ def compare(repo, current, paths, change, via=()):
             prev["merge"] != pins["head"]
             or step.get("previous") != digest
             or step.get("handoff") != current["handoff"]
-            or ("via" in step and step["via"] != hashes)
+            or ((managed or "via" in step) and step.get("via", []) != hashes)
         ):
             raise ValueError("different origin, request or intermediate records")
         if steps:
@@ -271,6 +281,8 @@ def compare(repo, current, paths, change, via=()):
         scenario = selected(step, key)
         if "changed_intent" in step:
             raise ValueError("requirement changed, keep that review separate")
+        if managed and old and not scenario:
+            raise ValueError("missing selected scenario in earlier check")
         problem = limitation(old, scenario, prior, step, None)
         status = assess(old, scenario, prior, step, None, matched)
         result = observation(step, scenario) if scenario else None
@@ -279,6 +291,7 @@ def compare(repo, current, paths, change, via=()):
         hashes.append(hashlib.sha256(data).hexdigest())
         steps.append(
             dict(
+                record=step,
                 head=prev["head"],
                 report=hashes[-1],
                 title=step["title"],
@@ -291,7 +304,13 @@ def compare(repo, current, paths, change, via=()):
         current.setdefault("via", hashes)
     if current.get("via", []) != hashes:
         raise ValueError("supply the same --via records in order")
+    last = pins["head"]
+    for step in steps:
+        step["gap"] = repo.gap(last, step["head"])
+        last = step["head"]
     return dict(
+        prior=prior,
+        gap=repo.gap(last, current["comparison"]["head"]),
         report=digest,
         head=pins["head"],
         question=prior["question"],
@@ -303,6 +322,163 @@ def compare(repo, current, paths, change, via=()):
         sides={s["id"]: s["side"] for s in prior["sources"]},
         steps=steps,
         status=assess(old, new, prior, current, change, matched),
+    )
+
+
+def publish(output, record, data, check):
+    digest = hashlib.sha256(data).hexdigest()
+    html, markdown = render(record, digest, check)
+    output.mkdir()
+    for name, content in [
+        ("record.json", data),
+        ("review.html", html.encode()),
+        ("review.md", markdown.encode()),
+    ]:
+        with (output / name).open("xb") as stream:
+            stream.write(content)
+    return digest
+
+
+def local(path):
+    # Never follow links or Windows junctions in a shared folder.
+    for part in (path, *path.parents):
+        try:
+            info = part.lstat()
+        except FileNotFoundError:
+            continue
+        if part.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
+            raise ValueError("use a history path without links or junctions")
+    if path.is_file() and path.stat().st_nlink > 1:
+        raise ValueError("use independent history files")
+    return path
+
+
+def children(folder, limit):
+    items = []
+    for path in folder.iterdir():
+        if len(items) >= limit:
+            raise ValueError("history exceeds its limit, inspect the full folder separately")
+        items.append(local(path))
+    return sorted(items)
+
+
+def concern(repo, args):
+    project = hashlib.sha256(os.fsencode(os.path.normcase(str(repo.common)))).hexdigest()
+    root = args.workspace or Path.home() / ".provan" / "history" / project[:24]
+    if ".." in root.parts:
+        raise ValueError("use a direct workspace path")
+    root = local(root.absolute())
+    if args.output:
+        local(args.output.absolute())
+        if not args.output.parent.is_dir():
+            raise ValueError("choose an existing report parent directory")
+    for path in (root, args.output):
+        if path:
+            parent = next(p for p in (path, *path.parents) if p.exists())
+            for protected in (repo.root, repo.common):
+                if parent.samefile(protected) or inside(parent, protected):
+                    raise ValueError("keep history and reports outside the project")
+    if args.output and (args.output.exists() or (root.exists() and inside(args.output, root))):
+        raise ValueError("choose a new report directory outside history")
+    if args.changed_intent is not None and not args.append:
+        raise ValueError("use --changed-intent with --append")
+    folders = children(root, 64) if root.exists() else []
+    if any(not re.fullmatch("[a-f0-9]{24}", f.name) or not f.is_dir() for f in folders):
+        raise ValueError("use a dedicated workspace containing only concern folders")
+    head = repo.line("rev-parse", "--verify", "HEAD")
+    if args.start:
+        if args.id or args.output or len(folders) == 64:
+            raise ValueError("start in a workspace with room, without an ID or --output")
+        record, data, ticket, raw = origin(repo, [local(p) for p in args.start])
+        if "previous" in record:
+            raise ValueError("start with the original review")
+        original = record["comparison"]["head"]
+        if original != head:
+            repo.earlier(original, head)
+        key = hashlib.sha256(data + raw).hexdigest()[:24]
+        folder = root / key
+        folder.mkdir(mode=0o700, parents=True)
+        for name, content in (("record.json", data), ("handoff.json", raw)):
+            with (folder / name).open("xb") as stream:
+                stream.write(content)
+        return dict(id=key, scenario=ticket["scenario"], folder=str(folder))
+    if args.id is None:
+        if args.append or args.output:
+            raise ValueError("choose one concern ID first")
+        return {
+            f.name: plain(load(local(f / "record.json"))[0].get("question"))[:200] for f in folders
+        }
+    if not re.fullmatch("[a-f0-9]{8,24}", args.id):
+        raise ValueError("use at least eight characters of a listed concern ID")
+    matches = [f for f in folders if f.name.startswith(args.id)]
+    if len(matches) != 1:
+        raise ValueError("unknown or ambiguous ID, list concerns and choose one")
+    folder = matches[0]
+    paths = [local(folder / name) for name in ("record.json", "handoff.json")]
+    attempts = [p for p in children(folder, 11) if p not in paths]
+    saved = origin(repo, paths)
+    record, data, ticket, raw = saved
+    if "previous" in record or hashlib.sha256(data + raw).hexdigest()[:24] != folder.name:
+        raise ValueError("original record or saved request changed")
+    original = record["comparison"]["head"]
+    via = []
+    for index, sub in enumerate(attempts, 1):
+        if sub.name != str(index) or not sub.is_dir():
+            raise ValueError("missing or unexpected attempt, restore the complete concern")
+        files_here = children(sub, 1)
+        if not files_here:
+            raise ValueError("empty attempt, restore the complete concern")
+        path = files_here[0]
+        record, data = load(path)
+        if path.name != hashlib.sha256(data).hexdigest() + ".json":
+            raise ValueError("attempt contents changed")
+        via.append(path)
+    if args.append:
+        if len(via) >= 9:
+            raise ValueError(
+                "eight intermediate checks plus latest saved, retain this history "
+                "and review further revisions separately"
+            )
+        record, _ = load(local(args.append))
+        bind(record, repo, original, head, recheck=True)
+        check = compare(repo, record, saved, args.changed_intent, via, managed=True)
+        data = encode(record)
+        sub = folder / str(len(via) + 1)
+        attempt = sub / (hashlib.sha256(data).hexdigest() + ".json")
+        via.append(attempt)
+        sub.mkdir()
+        with attempt.open("xb") as stream:
+            stream.write(data)
+    elif via:
+        pins = record.get("comparison")
+        if (
+            not isinstance(pins, dict)
+            or bind(record, repo, original, pins.get("head"), recheck=True) != data
+        ):
+            raise ValueError("use a bound recheck")
+        check = compare(repo, record, saved, record.get("changed_intent"), via[:-1], managed=True)
+        if encode(record) != data:
+            raise ValueError("missing history links")
+    else:
+        check = None
+    latest = record["comparison"]["head"]
+    if head != latest:
+        repo.earlier(latest, head)
+    if check:
+        check["history_id"] = folder.name
+    if args.output:
+        publish(args.output, record, data, check)
+    return dict(
+        id=folder.name,
+        original=original,
+        head=head,
+        latest=latest,
+        saved=ticket,
+        files=[str(p) for p in paths + via],
+        status=check["status"] if check else "Original review",
+        report=str(args.output)
+        if args.output
+        else render(record, hashlib.sha256(data).hexdigest(), check)[1],
     )
 
 
@@ -331,10 +507,20 @@ def main():
             )
             cmd.add_argument("--recheck", type=Path, nargs=2, metavar=("ORIGINAL", "HANDOFF"))
             cmd.add_argument(
-                "--changed-intent", help="explicit reviewer declaration of a changed requirement"
+                "--changed-intent",
+                help="explicit reviewer declaration of a changed requirement",
             )
             cmd.add_argument("draft", type=Path)
             cmd.add_argument("output", type=Path, help="new directory outside the repository")
+    history = cmds.add_parser("history", help="find, inspect or extend a saved concern")
+    history.add_argument("repo", type=Path)
+    history.add_argument("id", nargs="?")
+    history.add_argument("--workspace", type=Path)
+    group = history.add_mutually_exclusive_group()
+    group.add_argument("--start", type=Path, nargs=2, metavar=("RECORD", "HANDOFF"))
+    group.add_argument("--append", type=Path, metavar="DRAFT")
+    history.add_argument("--changed-intent")
+    history.add_argument("--output", type=Path, help="write a fresh report outside history")
     args = parser.parse_args()
     if args.command == "skills":
         # Agents capture this path through a pipe, often a legacy code page on Windows.
@@ -343,8 +529,16 @@ def main():
         return
     try:
         repo = Repository(args.repo)
+        if args.command == "history":
+            print(json.dumps(concern(repo, args), indent=2))
+            return
         if args.command == "pin":
-            print(json.dumps(repo.comparison(args.base, args.head, recheck=args.recheck), indent=2))
+            print(
+                json.dumps(
+                    repo.comparison(args.base, args.head, recheck=args.recheck),
+                    indent=2,
+                )
+            )
             return
         if any(inside(args.output, root) for root in (repo.root, repo.common)):
             raise ValueError("choose a new directory outside the reviewed repository")
@@ -356,16 +550,7 @@ def main():
             data = encode(record)
         elif args.via or "handoff" in record or args.changed_intent is not None:
             raise ValueError("use --recheck with both original files")
-        digest = hashlib.sha256(data).hexdigest()
-        html, markdown = render(record, digest, check)
-        args.output.mkdir()
-        for name, content in [
-            ("record.json", data),
-            ("review.html", html.encode()),
-            ("review.md", markdown.encode()),
-        ]:
-            with (args.output / name).open("xb") as stream:
-                stream.write(content)
+        digest = publish(args.output, record, data, check)
         print(f"record.json SHA-256 {digest}")
     except (ValueError, OSError, RecursionError) as exc:
         print(f"provan: {exc}", file=sys.stderr)

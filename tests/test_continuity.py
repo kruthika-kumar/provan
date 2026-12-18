@@ -84,6 +84,9 @@ class Recheck(unittest.TestCase):
             def comparison(self, base, head, *, recheck=False):
                 return dict(base=base, head=head, merge=base)
 
+            def gap(self, earlier, later):
+                return False
+
             def excerpt(self, *location):
                 return dict(blob="abc", text="source")
 

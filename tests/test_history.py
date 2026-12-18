@@ -178,3 +178,83 @@ class History(unittest.TestCase):
         b.write_bytes(encode(middle))
         with self.assertRaises(ValueError):
             review(self.bound(4, "two"))
+
+    def test_saved_concern_survives_a_fresh_read_but_rejects_mixed_history(self):
+        from argparse import Namespace
+        from provan.cli import concern
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        home = Path(tmp.name)
+        record, ticket, draft = (home / n for n in ("review", "ticket", "draft"))
+        self.git("checkout", "-q", self.ids[3])
+        original = encode(self.bound(2, "two"))
+        record.write_bytes(original)
+        body = dict(
+            version=1,
+            report=hashlib.sha256(original).hexdigest(),
+            scenario="case",
+            request="Retain one",
+        )
+        ticket.write_bytes(encode(body))
+        workspace = home / "saved"
+
+        def call(key=None, **opts):
+            args = Namespace(
+                workspace=workspace,
+                id=key,
+                start=None,
+                append=None,
+                output=None,
+                changed_intent=None,
+            )
+            vars(args).update(opts)
+            return concern(self.repo, args)
+
+        key = call(start=[record, ticket])["id"]
+        with self.assertRaises(FileExistsError):
+            call(start=[record, ticket])
+        self.assertEqual(call()[key], "Equal?")
+        with self.assertRaises(ValueError):
+            call(key, output=workspace / "extra")
+        with self.assertRaises(ValueError):
+            call(key, workspace=self.root / "notes")
+        with self.assertRaises(ValueError):
+            call("../bad")
+        other = workspace / (key[:8] + "0" * 16)
+        other.mkdir()
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            call(key[:8])
+        other.rmdir()
+        step = self.bound(3, "one")
+        step["scenarios"][0]["id"] = "different"
+        draft.write_bytes(encode(step))
+        with self.assertRaisesRegex(ValueError, "selected scenario"):
+            call(key, append=draft)
+        step["scenarios"][0]["id"] = "case"
+        draft.write_bytes(encode(step))
+        self.assertIn("matches", call(key, append=draft)["status"])
+        with self.assertRaises(ValueError):
+            call(key, append=draft)
+        self.git("checkout", "-q", self.ids[4])
+        draft.write_bytes(encode(self.bound(4, "two")))
+        call(key, append=draft)
+        self.assertIn("recurred", call(key)["status"])
+        folder = workspace / key
+        (folder / "1").rename(home / "held")
+        with self.assertRaisesRegex(ValueError, "missing"):
+            call(key)
+        (home / "held").rename(folder / "1")
+        attempt = next((folder / "1").iterdir())
+        data = attempt.read_bytes()
+        attempt.write_bytes(data + b" ")
+        with self.assertRaisesRegex(ValueError, "contents changed"):
+            call(key)
+        attempt.write_bytes(data)
+        (folder / "handoff.json").write_bytes(encode(dict(body, request="Change")))
+        with self.assertRaisesRegex(ValueError, "saved request changed"):
+            call(key)
+        (folder / "handoff.json").write_bytes(ticket.read_bytes())
+        self.git("checkout", "-q", self.ids[5])
+        with self.assertRaises(ValueError):
+            call(key)

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-H/yMSw2fK88G5wk5aS2mKqRBE0tu2j9sXZdsbLrcNG0='; base-uri 'none'; form-action 'none'">
 <title>The middleware guide now names the route · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -102,7 +102,8 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 <header><strong>❧ Provan</strong><nav><a href="#evidence">Inspect source</a></nav></header>
 <main><div class="eyebrow">No request proposed · Committed snapshot · 0f08970e5cce → 12550f1f65e2</div>
 <p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>The middleware guide now names the route</h1><p class="lead">One documentation line changes. WebSocketRoute accepts middleware. WebSocket represents the connection.</p>
-<div class="overview"><div><small>Intended outcome</small><p>Name the constructor that takes route middleware.</p>
+<div class="overview">
+<div><small>Intended outcome</small><p>Name the constructor that takes route middleware.</p>
 <span>Starlette · middleware guide diff</span></div>
 </div><p class="limits"><b>Limits</b> · Documentation and constructors only. No runtime or CI evidence.</p>
 <details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Only committed files are shown. Check that the branch still points to this revision.</p>
@@ -169,7 +170,9 @@ if (copy) {
   });
   copy.hidden = false;
   copy.addEventListener("click", async () => {
-    const content = request.value + "\n\n" + document.getElementById("context").textContent;
+    const saveButton = document.getElementById("save");
+    const selected = saveButton.dataset.recheck === "true" ? (saveButton.dataset.fixed || "question") : (document.getElementById("selection")?.textContent || "question");
+    const content = request.value + "\n\nSelected recheck case · " + selected + "\n\n" + document.getElementById("context").textContent;
     try {
       await navigator.clipboard.writeText(content);
       status.textContent = "Copied request and context.";
@@ -191,7 +194,7 @@ if (save) {
   save.addEventListener("click", () => {
     const selected = document.querySelector("#explore article:not([hidden]) h3");
     const handoff = {version: 1, report: save.dataset.report,
-      scenario: selected ? selected.textContent.split(" · ")[0] : null,
+      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (selected ? selected.textContent.split(" · ")[0] : null),
       request: document.getElementById("request").value};
     const status = document.getElementById("status");
     if (!handoff.request.trim() || [...handoff.request].length > 4000) {

@@ -33,7 +33,9 @@ if (copy) {
   });
   copy.hidden = false;
   copy.addEventListener("click", async () => {
-    const content = request.value + "\n\n" + document.getElementById("context").textContent;
+    const saveButton = document.getElementById("save");
+    const selected = saveButton.dataset.recheck === "true" ? (saveButton.dataset.fixed || "question") : (document.getElementById("selection")?.textContent || "question");
+    const content = request.value + "\n\nSelected recheck case · " + selected + "\n\n" + document.getElementById("context").textContent;
     try {
       await navigator.clipboard.writeText(content);
       status.textContent = "Copied request and context.";
@@ -55,7 +57,7 @@ if (save) {
   save.addEventListener("click", () => {
     const selected = document.querySelector("#explore article:not([hidden]) h3");
     const handoff = {version: 1, report: save.dataset.report,
-      scenario: selected ? selected.textContent.split(" · ")[0] : null,
+      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (selected ? selected.textContent.split(" · ")[0] : null),
       request: document.getElementById("request").value};
     const status = document.getElementById("status");
     if (!handoff.request.trim() || [...handoff.request].length > 4000) {

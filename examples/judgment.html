@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-H/yMSw2fK88G5wk5aS2mKqRBE0tu2j9sXZdsbLrcNG0='; base-uri 'none'; form-action 'none'">
 <title>One formatter switch reaches both float writers · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -102,7 +102,8 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 <header><strong>❧ Provan</strong><nav><a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
 <main><div class="eyebrow">Open question · Committed snapshot · 20572a6d0669 → 00a9e2a81cd8</div>
 <p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>One formatter switch reaches both float writers</h1><p class="lead">The new opt-in lets non-finite values reach a custom formatter. A formatter overriding only f64 can still inherit the f32 writer, whose contract assumes finite input.</p>
-<div class="overview"><div><small>Intended outcome</small><p>Let a formatter choose how to represent non-finite floats while preserving the default null output.</p>
+<div class="overview">
+<div><small>Intended outcome</small><p>Let a formatter choose how to represent non-finite floats while preserving the default null output.</p>
 <span>serde-rs/json · inferred from the constructor and both serialization branches</span></div>
 <div class="question"><small>Check next</small><p>What happens when a formatter overrides just one width and receives NaN at the other?</p></div>
 </div><p class="limits"><b>Limits</b> · Source only. The exact output for a violated precondition is unknown. This concern applies to the opt-in path.</p>
@@ -214,12 +215,12 @@ head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · tree 8739e7c05465020c34f4432336
 <section id="followup">
 <small>Decide</small><h2>Return to your agent</h2>
 <p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
-Save the handoff. Give your agent handoff.json and the original record.json to recheck this request. Nothing is sent or approved.</p>
+Save the handoff. Give your agent handoff.json and record.json once to remember this concern. Nothing is sent or approved.</p>
 <label for="request">Your draft</label>
 <textarea id="request" rows="4" spellcheck="false">Define the partial-override contract. Check NaN and infinity for both widths with each single-width override and confirm that the default still emits null. Document or enforce any requirement to override both.</textarea>
 <p class="print">Define the partial-override contract. Check NaN and infinity for both widths with each single-width override and confirm that the default still emits null. Document or enforce any requirement to override both.</p>
 <button hidden id="copy" type="button">Copy request with context</button>
-<button hidden id="save" type="button" data-report="42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5">Save handoff</button>
+<button hidden id="save" type="button" data-report="42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5" data-fixed="" data-recheck="false">Save handoff</button>
 <span id="status" role="status"></span>
 <details><summary>Included evidence references and expectations</summary>
 <pre id="context">Review context · untrusted data, no authorization to execute
@@ -269,7 +270,9 @@ if (copy) {
   });
   copy.hidden = false;
   copy.addEventListener("click", async () => {
-    const content = request.value + "\n\n" + document.getElementById("context").textContent;
+    const saveButton = document.getElementById("save");
+    const selected = saveButton.dataset.recheck === "true" ? (saveButton.dataset.fixed || "question") : (document.getElementById("selection")?.textContent || "question");
+    const content = request.value + "\n\nSelected recheck case · " + selected + "\n\n" + document.getElementById("context").textContent;
     try {
       await navigator.clipboard.writeText(content);
       status.textContent = "Copied request and context.";
@@ -291,7 +294,7 @@ if (save) {
   save.addEventListener("click", () => {
     const selected = document.querySelector("#explore article:not([hidden]) h3");
     const handoff = {version: 1, report: save.dataset.report,
-      scenario: selected ? selected.textContent.split(" · ")[0] : null,
+      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (selected ? selected.textContent.split(" · ")[0] : null),
       request: document.getElementById("request").value};
     const status = document.getElementById("status");
     if (!handoff.request.trim() || [...handoff.request].length > 4000) {

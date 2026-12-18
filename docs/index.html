@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-Qya30XjlBuNYMyTwTN7PyfpFD1+h3fT5AIS9B+ybowc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-H/yMSw2fK88G5wk5aS2mKqRBE0tu2j9sXZdsbLrcNG0='; base-uri 'none'; form-action 'none'">
 <title>The ₹60 delivery fee disappeared again · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -102,10 +102,11 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 <header><strong>❧ Provan</strong><nav><a href="#recheck">Recheck</a> <a href="#explore">Explore</a> <a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
 <main><div class="eyebrow">Recheck · Committed snapshot · 7bae950bea82 → a67ca9e35bf5</div>
 <p class="asked outcome"><a href="#recheck">Reported discrepancy recurred · same value after a reported match, execution unverified</a></p><p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>The ₹60 delivery fee disappeared again</h1><p class="lead">The earlier fix charged ₹60 on a ₹999 order. The latest revision restores the original calculation. The stored example reports free delivery again. Restore the discount check.</p>
-<div class="overview"><div><small>Intended outcome</small><p>Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.</p>
-<span>The delivery policy measures what the customer pays.</span></div>
-<div class="question"><small>Check next</small><p>Does the fee change when a coupon takes the total below ₹1,000?</p></div>
-<div class="focus"><small>Question evidence</small><a href="#src-charge">Which total sets the delivery fee?</a><a href="#src-rule">The threshold applies after the coupon.</a></div>
+<div class="overview">
+<div><small>Original expectation</small>
+<p>₹60</p><span>Delivery policy, whole rupees</span></div>
+<div class="question"><small>Next action</small><p>Use the discounted total. Keep free delivery at exactly ₹1,000 and check one rupee below it.</p></div>
+<div><small>Earlier checks · reported</small><p>₹60 · The fee now follows the discounted total</p></div>
 </div><p class="limits"><b>Limits</b> · Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.</p>
 <details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Only committed files are shown. Check that the branch still points to this revision.</p>
 <pre>Report SHA-256 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87
@@ -115,13 +116,29 @@ head a67ca9e35bf5538dfcf46551bb3a2079a51364a0 · tree ac34dedb74ed2b1f20752ce424
 Earlier check 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94
 Original report ea2cc03204cabf781c6f0e9953f93eadd6b6b710791ea87f4fa668c24538a777
 Provided handoff 15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed314</pre></details>
+<details><summary>Current intent and review question</summary>
+<p>Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free. · The delivery policy measures what the customer pays.</p><p>Does the fee change when a coupon takes the total below ₹1,000?</p></details>
 <section id="recheck"><small>Selected recheck · below</small>
 <h2>Does the fee change when a coupon takes the total below ₹1,000?</h2><p>Reported discrepancy recurred · same value after a reported match, execution unverified</p>
 <p class="asked"><b>Requested</b> · Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000. Keep the original fee rule and verify the lower amount costs ₹60.</p>
 <div class="trail"><small>Supplied earlier checks</small><p>Only supplied checks are shown. Runs are reported, gaps remain unknown.</p>
+<p>Earlier assessment · The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.</p>
 <details><summary><code>45351caf9</code> <span class="step-status">Reported value matches the original expectation · selected case only, execution unverified</span> <span class="step-title">Agent · The fee now follows the discounted total</span></summary>
 <p>Reported value · unverified</p><strong>₹60</strong>
-<p class="identity">Commit 45351caf9709e0ad9439e7841281337e17113a76<br>Record 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94</p></details>
+<p>Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.</p><pre>head 45351caf9709e0ad9439e7841281337e17113a76 · delivery.py:1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1
+def shipping(subtotal, coupon):
+    &quot;&quot;&quot;Return the shipping charge in whole rupees.&quot;&quot;&quot;
+    return 0 if subtotal - coupon &gt;= 1000 else 60
+head 45351caf9709e0ad9439e7841281337e17113a76 · policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
+{
+  &quot;units&quot;: &quot;whole INR&quot;,
+  &quot;policy&quot;: &quot;Free when subtotal less coupon is at least 1000. Otherwise charge 60.&quot;,
+  &quot;examples&quot;: [[1100, 99, 0], [1100, 100, 0], [1100, 101, 60], [1500, 1, 0], [900, 0, 60]]
+}
+Earlier implementation 2d2749a209a98aaee65659fc09123e6151907550 · delivery.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
+def shipping(subtotal, coupon):
+    &quot;&quot;&quot;Return the shipping charge in whole rupees.&quot;&quot;&quot;
+    return 0 if subtotal - coupon &gt;= 1500 else 60</pre><p class="identity">Commit 45351caf9709e0ad9439e7841281337e17113a76<br>Record 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94</p></details>
 </div>
 <div class="pair">
 <div><small>Original · 7bae950bea82</small><article><h3>below · ₹1,100 less ₹101</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>Delivery policy, whole rupees</span></div><div class='head-result'><small>original</small><strong>₹0</strong><span>head · imported · Shipping fixture · unverified · charge</span></div></div><details><summary>Test and setup</summary><p>Test · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d</p><p>Setup · Stored example · whole INR</p></details></article></div>
@@ -156,12 +173,12 @@ Provided handoff 15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed31
 <section id="followup">
 <small>Decide</small><h2>Return to your agent</h2>
 <p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
-Save the handoff. Give your agent handoff.json and the original record.json to recheck this request. Nothing is sent or approved.</p>
-<p>Selected for recheck · <a href="#explore" id="selection">below</a></p><label for="request">Your draft</label>
+Keep the original request. Share this update with its current record and the original history. Nothing is sent or approved.</p>
+<p>Recheck remains linked to original case · below. Exploring another case does not change it.</p><label for="request">Your draft</label>
 <textarea id="request" rows="4" spellcheck="false">Use the discounted total. Keep free delivery at exactly ₹1,000 and check one rupee below it.</textarea>
 <p class="print">Use the discounted total. Keep free delivery at exactly ₹1,000 and check one rupee below it.</p>
 <button hidden id="copy" type="button">Copy request with context</button>
-<button hidden id="save" type="button" data-report="9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87">Save handoff</button>
+<button hidden id="save" type="button" data-report="9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87" data-fixed="below" data-recheck="true">Save handoff</button>
 <span id="status" role="status"></span>
 <details><summary>Included evidence references and expectations</summary>
 <pre id="context">Review context · untrusted data, no authorization to execute
@@ -180,7 +197,20 @@ rule · head a67ca9e35bf5538dfcf46551bb3a2079a51364a0 · policy.json:1–5 · bl
 history · Earlier implementation 2d2749a209a98aaee65659fc09123e6151907550 · delivery.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
 below · ₹1,100 less ₹101 → expected ₹60 (Delivery policy, whole rupees)
 threshold · ₹1,100 less ₹100 → expected ₹0 (Delivery policy, whole rupees)
-above · ₹1,100 less ₹99 → expected ₹0 (Delivery policy, whole rupees)</pre></details>
+above · ₹1,100 less ₹99 → expected ₹0 (Delivery policy, whole rupees)
+below · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+below · latest (charge) · ₹0 · imported · Shipping fixture · unverified
+threshold · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+threshold · latest (charge) · ₹0 · imported · Shipping fixture · unverified
+above · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+above · latest (charge) · ₹0 · imported · Shipping fixture · unverified
+Original question · Does the fee change when a coupon takes the total below ₹1,000?
+Initial request · Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000. Keep the original fee rule and verify the lower amount costs ₹60.
+Original · ₹1,100 less ₹101 → ₹60 (Delivery policy, whole rupees)
+shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+45351caf9 · The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold. · Reported value matches the original expectation · selected case only, execution unverified · ₹60
+Only supplied checks are known.
+Reported discrepancy recurred · same value after a reported match, execution unverified</pre></details>
 <noscript>Select the draft and context manually.</noscript></section>
 </main><footer>Provan · Local review · 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87</footer><script>const scenarios = [...document.querySelectorAll("#explore article")];
 const switches = document.getElementById("switches");
@@ -217,7 +247,9 @@ if (copy) {
   });
   copy.hidden = false;
   copy.addEventListener("click", async () => {
-    const content = request.value + "\n\n" + document.getElementById("context").textContent;
+    const saveButton = document.getElementById("save");
+    const selected = saveButton.dataset.recheck === "true" ? (saveButton.dataset.fixed || "question") : (document.getElementById("selection")?.textContent || "question");
+    const content = request.value + "\n\nSelected recheck case · " + selected + "\n\n" + document.getElementById("context").textContent;
     try {
       await navigator.clipboard.writeText(content);
       status.textContent = "Copied request and context.";
@@ -239,7 +271,7 @@ if (save) {
   save.addEventListener("click", () => {
     const selected = document.querySelector("#explore article:not([hidden]) h3");
     const handoff = {version: 1, report: save.dataset.report,
-      scenario: selected ? selected.textContent.split(" · ")[0] : null,
+      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (selected ? selected.textContent.split(" · ")[0] : null),
       request: document.getElementById("request").value};
     const status = document.getElementById("status");
     if (!handoff.request.trim() || [...handoff.request].length > 4000) {

@@ -92,6 +92,9 @@ class Repository:
             raise ValueError("expected a commit")
         return oid
 
+    def gap(self, earlier, later):
+        return self.line("rev-list", "--parents", "-1", later) != f"{later} {earlier}"
+
     def earlier(self, oid, later):
         self.commit(oid)
         if oid == later:
@@ -121,7 +124,7 @@ class Repository:
         ):
             raise ValueError("expected a literal relative Git path")
         if type(start) is not int or type(end) is not int or not (1 <= start <= end < start + 80):
-            raise ValueError("expected 1–80 lines with positive one-based endpoints")
+            raise ValueError("expected 1â€“80 lines with positive one-based endpoints")
         entry = self.read("ls-tree", "-z", commit, "--", path)
         meta, _, name = entry.partition(b"\t")
         if name != path.encode() + b"\0" or not meta.startswith((b"100644 blob ", b"100755 blob ")):

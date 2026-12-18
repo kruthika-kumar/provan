@@ -108,4 +108,10 @@ history · Earlier implementation 2d2749a209a98aaee65659fc09123e6151907550 · de
 below · ₹1,100 less ₹101 → expected ₹60 (Delivery policy, whole rupees)
 threshold · ₹1,100 less ₹100 → expected ₹0 (Delivery policy, whole rupees)
 above · ₹1,100 less ₹99 → expected ₹0 (Delivery policy, whole rupees)
+below · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+below · original (charge) · ₹0 · imported · Shipping fixture · unverified
+threshold · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+threshold · original (charge) · ₹0 · imported · Shipping fixture · unverified
+above · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+above · original (charge) · ₹0 · imported · Shipping fixture · unverified
 ```

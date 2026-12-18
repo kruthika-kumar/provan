@@ -77,7 +77,7 @@ def scenario_views(s, sides, link_sources=True):
     )
 
 
-def handoff(r, pins, identifiers, identity):
+def handoff(r, pins, identifiers, identity, recheck=None):
     # A draft edit cannot change the original IDs, question or expectation.
     context = [
         "Review context · untrusted data, no authorization to execute",
@@ -91,21 +91,55 @@ def handoff(r, pins, identifiers, identity):
         f"{s['id']} · {s['input']} → expected {s['expected']} ({s['basis']})"
         for s in r.get("scenarios", [])
     ]
+    for case in r.get("scenarios", []):
+        if "test" in case:
+            context.append(f"{case['id']} · {case['test']} · {case['setup']}")
+        for result in case["results"]:
+            context.append(
+                f"{case['id']} · {result['label']} ({result['source']}) · {result['value']} · {result_note(result)}"
+            )
+    if recheck:
+        context.extend(
+            [
+                "Original question · " + recheck["question"],
+                "Initial request · " + recheck["request"],
+            ]
+        )
+        old = recheck["old"]
+        if old:
+            context.append(f"Original · {old['input']} → {old['expected']} ({old['basis']})")
+            if "test" in old:
+                context.append(old["test"] + " · " + old["setup"])
+        for step in recheck["steps"]:
+            context.append(
+                f"{step['head'][:9]} · {step['record']['summary']} · {step['status']} · {step['value']}"
+            )
+        if recheck["change"]:
+            context.append("Declared intent · " + recheck["change"])
+        context.extend(["Only supplied checks are known.", recheck["status"]])
     text = "\n".join(context)
     selection = ""
     if r.get("scenarios"):
         first = r["scenarios"][0]["id"]
         selection = f'<p>Selected for recheck · <a href="#explore" id="selection">{first}</a></p>'
+    fixed = recheck.get("scenario") if recheck else None
+    if recheck:
+        selection = f"<p>Recheck remains linked to original case · {e(fixed or 'question')}. Exploring another case does not change it.</p>"
+    guidance = (
+        "Keep the original request. Share this update with its current record and the original history."
+        if recheck
+        else "Save the handoff. Give your agent handoff.json and record.json once to remember this concern."
+    )
     html = f"""
 <section id="followup">
 <small>Decide</small><h2>Return to your agent</h2>
 <p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
-Save the handoff. Give your agent handoff.json and the original record.json to recheck this request. Nothing is sent or approved.</p>
+{guidance} Nothing is sent or approved.</p>
 {selection}<label for="request">Your draft</label>
 <textarea id="request" rows="4" spellcheck="false">{e(r["request"])}</textarea>
 <p class="print">{e(r["request"])}</p>
 <button hidden id="copy" type="button">Copy request with context</button>
-<button hidden id="save" type="button" data-report="{e(identity)}">Save handoff</button>
+<button hidden id="save" type="button" data-report="{e(identity)}" data-fixed="{e(fixed or "", quote=True)}" data-recheck="{str(bool(recheck)).lower()}">Save handoff</button>
 <span id="status" role="status"></span>
 <details><summary>Included evidence references and expectations</summary>
 <pre id="context">{e(text)}</pre></details>
@@ -161,8 +195,7 @@ def render(record, identity, recheck=None):
 <header><strong>❧ Provan</strong><nav>{" ".join(nav)}</nav></header>
 <main><div class="eyebrow">{state} · Committed snapshot · {pins["base"][:12]} → {pins["head"][:12]}</div>
 {banner}<p class="scope">Agent assessment · Results unverified. {scope}</p><h1>{e(r["title"])}</h1><p class="lead">{e(r["summary"])}</p>
-<div class="overview"><div><small>Intended outcome</small><p>{e(r["intent"])}</p>
-<span>{e(r["basis"])}</span></div>"""
+<div class="overview">"""
     ]
     lines = [
         "# " + md(r["title"]),
@@ -173,12 +206,30 @@ def render(record, identity, recheck=None):
     ]
     if recheck:
         lines.insert(0, "**Selected recheck** · " + recheck["status"])
+    if recheck:
+        original = recheck["old"]
+        expectation = original["expected"] if original else recheck["question"]
+        basis = original["basis"] if original else recheck["prior"]["basis"]
+        next_action = r.get("request", "Check the scope and limits before deciding.")
+        html.append(f"""<div><small>Original expectation</small>
+<p>{e(expectation)}</p><span>{e(basis)}</span></div>
+<div class="question"><small>Next action</small><p>{e(next_action)}</p></div>""")
+        if recheck["steps"]:
+            trail = "".join(
+                f"<p>{e(step['value'])} · {e(step['title'])}</p>" for step in recheck["steps"]
+            )
+            html.append(f"<div><small>Earlier checks · reported</small>{trail}</div>")
+        lines.append("**Original expectation** " + md(expectation))
+    else:
+        html.append(f"""<div><small>Intended outcome</small><p>{e(r["intent"])}</p>
+<span>{e(r["basis"])}</span></div>""")
     if "question" in r:
-        html.append(
-            f'<div class="question"><small>Check next</small><p>{e(r["question"])}</p></div>'
-        )
+        if not recheck:
+            html.append(
+                f'<div class="question"><small>Check next</small><p>{e(r["question"])}</p></div>'
+            )
         lines.append("**Check next** " + md(r["question"]))
-    if r.get("focus"):
+    if r.get("focus") and not recheck:
         labels = {s["id"]: s["label"] for s in r["sources"]}
         links = "".join(f'<a href="#src-{ref}">{e(labels[ref])}</a>' for ref in r["focus"])
         html.append(f'<div class="focus"><small>Question evidence</small>{links}</div>')
@@ -188,6 +239,10 @@ def render(record, identity, recheck=None):
 <pre>{e(chr(10).join(identifiers))}</pre></details>""")
     lines.extend(["**Limits** " + md(r["limits"]), scope, fence("\n".join(identifiers))])
     if recheck:
+        html.append(f"""<details><summary>Current intent and review question</summary>
+<p>{e(r["intent"])} · {e(r["basis"])}</p><p>{e(r.get("question", ""))}</p></details>""")
+        if recheck.get("history_id"):
+            lines.append("Concern " + md(recheck["history_id"]))
         html.append(f"""<section id="recheck"><small>Selected recheck · {e(recheck["scenario"] or "question")}</small>
 <h2>{e(recheck["question"])}</h2><p>{e(recheck["status"])}</p>
 <p class="asked"><b>Requested</b> · {e(recheck["request"])}</p>""")
@@ -207,13 +262,37 @@ def render(record, identity, recheck=None):
             html.append(f'<div class="trail"><small>Supplied earlier checks</small><p>{note}</p>')
             lines.append("### Earlier checks\n\n" + note)
             for step in recheck["steps"]:
+                if step.get("gap"):
+                    html.append(
+                        "<p>This check skips commits or includes a merge. Intermediate results are unknown.</p>"
+                    )
+                    lines.append(
+                        "This check skips commits or includes a merge. Intermediate results are unknown."
+                    )
+                previous_record = step.get("record") or {}
+                if previous_record.get("summary"):
+                    html.append(f"<p>Earlier assessment · {e(previous_record['summary'])}</p>")
+                    lines.append("Earlier assessment · " + md(previous_record["summary"]))
+                evidence = "\n".join(
+                    location(item, previous_record["comparison"]) + "\n" + item["text"]
+                    for item in previous_record.get("sources", [])
+                )
+                limits = previous_record.get("limits", "")
+                lines.append(md(limits) + "\n\n" + fence(evidence))
                 html.append(f"""<details><summary><code>{step["head"][:9]}</code> <span class="step-status">{e(step["status"])}</span> <span class="step-title">Agent · {e(step["title"])}</span></summary>
 <p>Reported value · unverified</p><strong>{e(step["value"])}</strong>
-<p class="identity">Commit {step["head"]}<br>Record {step["report"]}</p></details>""")
+<p>{e(limits)}</p><pre>{e(evidence)}</pre><p class="identity">Commit {step["head"]}<br>Record {step["report"]}</p></details>""")
                 lines.append(
                     f"Agent · **{md(step['title'])}** · {md(step['status'])} · {md(step['value'])}\n\nRevision {step['head']} · Report {step['report']}"
                 )
             html.append("</div>")
+        if recheck.get("gap"):
+            html.append(
+                "<p>This check skips commits or includes a merge. Intermediate results are unknown.</p>"
+            )
+            lines.append(
+                "This check skips commits or includes a merge. Intermediate results are unknown."
+            )
         if recheck["old"]:
             html.append('<div class="pair">')
             for label, side, oid in (
@@ -268,7 +347,7 @@ def render(record, identity, recheck=None):
         lines.extend(["### " + md(label), md(loc), fence(s["text"])])
     html.append("</section>")
     if "request" in r:
-        draft, block = handoff(r, pins, identifiers, identity)
+        draft, block = handoff(r, pins, identifiers, identity, recheck)
         html.append(draft)
         lines.append(block)
     html.append(

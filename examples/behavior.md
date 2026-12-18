@@ -219,4 +219,19 @@ coupon-100 · ₹1,100 basket − ₹100 coupon = ₹1,000 after discount → ex
 coupon-99 · ₹1,100 basket − ₹99 coupon = ₹1,001 after discount → expected ₹0 (policy.json · whole rupees)
 coupon-1 · ₹1,500 basket − ₹1 coupon = ₹1,499 after discount → expected ₹0 (policy.json · whole rupees)
 coupon-0 · ₹900 basket − ₹0 coupon = ₹900 after discount → expected ₹60 (policy.json · whole rupees)
+coupon-101 · Original (before) · ₹60 · imported · run.py · observations.json · unverified
+coupon-101 · Proposal (bug) · ₹0 · imported · run.py · observations.json · unverified
+coupon-101 · Corrected example (fixed) · ₹60 · imported · run.py · observations.json · unverified
+coupon-100 · Original (before) · ₹60 · imported · run.py · observations.json · unverified
+coupon-100 · Proposal (bug) · ₹0 · imported · run.py · observations.json · unverified
+coupon-100 · Corrected example (fixed) · ₹0 · imported · run.py · observations.json · unverified
+coupon-99 · Original (before) · ₹60 · imported · run.py · observations.json · unverified
+coupon-99 · Proposal (bug) · ₹0 · imported · run.py · observations.json · unverified
+coupon-99 · Corrected example (fixed) · ₹0 · imported · run.py · observations.json · unverified
+coupon-1 · Original (before) · ₹60 · imported · run.py · observations.json · unverified
+coupon-1 · Proposal (bug) · ₹0 · imported · run.py · observations.json · unverified
+coupon-1 · Corrected example (fixed) · ₹0 · imported · run.py · observations.json · unverified
+coupon-0 · Original (before) · ₹60 · imported · run.py · observations.json · unverified
+coupon-0 · Proposal (bug) · ₹60 · imported · run.py · observations.json · unverified
+coupon-0 · Corrected example (fixed) · ₹60 · imported · run.py · observations.json · unverified
 ```
