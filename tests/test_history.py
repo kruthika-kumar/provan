@@ -201,6 +201,7 @@ class History(unittest.TestCase):
 
         def call(key=None, **opts):
             args = Namespace(
+                update=None,
                 workspace=workspace,
                 id=key,
                 start=None,
@@ -238,8 +239,18 @@ class History(unittest.TestCase):
             call(key, append=draft)
         self.git("checkout", "-q", self.ids[4])
         draft.write_bytes(encode(self.bound(4, "two")))
-        call(key, append=draft)
-        self.assertIn("recurred", call(key)["status"])
+        update = home / "update"
+        earlier = next((workspace / key / "1").iterdir())
+        for report, scenario in ((body["report"], "case"), (earlier.stem, "wrong")):
+            update.write_bytes(encode(dict(body, report=report, scenario=scenario)))
+            with self.assertRaisesRegex(ValueError, "same case"):
+                call(key, append=draft, update=update)
+        update.write_bytes(encode(dict(body, report=earlier.stem, request="Narrow check")))
+        call(key, append=draft, update=update)
+        saved = call(key)
+        self.assertIn("recurred", saved["status"])
+        self.assertIn("Narrow check", saved["report"])
+        self.assertEqual(saved["saved"]["request"], "Retain one")
         folder = workspace / key
         (folder / "1").rename(home / "held")
         with self.assertRaisesRegex(ValueError, "missing"):

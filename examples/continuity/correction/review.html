@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-H/yMSw2fK88G5wk5aS2mKqRBE0tu2j9sXZdsbLrcNG0='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9v5FmAaFu5yVlRPZsYcDCPBk9NhQe33SzvZriBOdaio='; script-src 'sha256-8L8owobghlFkuGfNjisXTRRkXiUhJbOUpmeCLwPyKlQ='; base-uri 'none'; form-action 'none'">
 <title>The fee now follows the discounted total · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -104,7 +104,7 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 <p class="asked outcome"><a href="#recheck">Reported value matches the original expectation · selected case only, execution unverified</a></p><p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>The fee now follows the discounted total</h1><p class="lead">The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.</p>
 <div class="overview">
 <div><small>Original expectation</small>
-<p>₹60</p><span>Delivery policy, whole rupees</span></div>
+<p>₹60 expected · ₹60 reported</p><span>Delivery policy, whole rupees</span></div>
 <div class="question"><small>Next action</small><p>Check the scope and limits before deciding.</p></div>
 </div><p class="limits"><b>Limits</b> · Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.</p>
 <details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Only committed files are shown. Check that the branch still points to this revision.</p>
@@ -217,9 +217,9 @@ if (save) {
     const url = URL.createObjectURL(new Blob([JSON.stringify(handoff, null, 2)], {type: "application/json"}));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "handoff.json";
+    link.download = save.dataset.recheck === "true" ? "update.json" : "handoff.json";
     link.click();
-    status.textContent = "Download requested. Keep handoff.json with record.json.";
+    status.textContent = "Download requested. Keep " + link.download + " with this record.json.";
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 }

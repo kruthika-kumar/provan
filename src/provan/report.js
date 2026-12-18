@@ -67,9 +67,9 @@ if (save) {
     const url = URL.createObjectURL(new Blob([JSON.stringify(handoff, null, 2)], {type: "application/json"}));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "handoff.json";
+    link.download = save.dataset.recheck === "true" ? "update.json" : "handoff.json";
     link.click();
-    status.textContent = "Download requested. Keep handoff.json with record.json.";
+    status.textContent = "Download requested. Keep " + link.download + " with this record.json.";
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 }

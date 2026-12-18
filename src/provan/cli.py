@@ -50,7 +50,7 @@ def bind(record, repo, base, head, *, recheck=False):
     fields(
         record,
         "version comparison title summary intent basis limits sources",
-        "question request scenarios previous advice focus handoff changed_intent via",
+        "question request scenarios previous advice focus handoff changed_intent via update",
     )
     if type(record["version"]) is not int or record["version"] != 1:
         raise ValueError("expected version 1")
@@ -112,6 +112,10 @@ def bind(record, repo, base, head, *, recheck=False):
             not re.fullmatch("[a-f0-9]{64}", plain(h)) for h in entries(record["via"], 8)
         ):
             raise ValueError("expected earlier recheck digests")
+    if "update" in record:
+        validate_ticket(record["update"])
+        if not record.get("via") or record["update"]["report"] != record["via"][-1]:
+            raise ValueError("updated request needs the last intermediate record")
     if "changed_intent" in record:
         if "handoff" not in record:
             raise ValueError("changed intent needs a recheck")
@@ -210,15 +214,19 @@ def assess(old, new, prior, current, change, matched=False):
     return "Reported value matches the original expectation · selected case only, execution unverified"
 
 
-def origin(repo, paths):
-    prior, raw = load(paths[0])
-    ticket, ticket_bytes = load(paths[1])
+def validate_ticket(ticket):
     fields(ticket, "version report scenario request")
     if type(ticket["version"]) is not int or ticket["version"] != 1:
         raise ValueError("unknown handoff version")
     request = plain(ticket["request"])
     if not request.strip() or len(request) > 4000:
         raise ValueError("empty or oversized edited request")
+
+
+def origin(repo, paths):
+    prior, raw = load(paths[0])
+    ticket, ticket_bytes = load(paths[1])
+    validate_ticket(ticket)
     digest = hashlib.sha256(raw).hexdigest()
     pins = prior.get("comparison")
     if not isinstance(pins, dict) or ticket["report"] != digest or "question" not in prior:
@@ -279,6 +287,8 @@ def compare(repo, current, paths, change, via=(), *, managed=False):
         if steps:
             repo.earlier(steps[-1]["head"], prev["head"])
         scenario = selected(step, key)
+        if "update" in step and step["update"]["scenario"] != key:
+            raise ValueError("updated request changed the selected case")
         if "changed_intent" in step:
             raise ValueError("requirement changed, keep that review separate")
         if managed and old and not scenario:
@@ -304,6 +314,8 @@ def compare(repo, current, paths, change, via=(), *, managed=False):
         current.setdefault("via", hashes)
     if current.get("via", []) != hashes:
         raise ValueError("supply the same --via records in order")
+    if "update" in current and current["update"]["scenario"] != key:
+        raise ValueError("updated request changed the selected case")
     last = pins["head"]
     for step in steps:
         step["gap"] = repo.gap(last, step["head"])
@@ -318,6 +330,7 @@ def compare(repo, current, paths, change, via=(), *, managed=False):
         scenario=key,
         old=old,
         new=new,
+        result=observation(current, new) if new else None,
         change=change,
         sides={s["id"]: s["side"] for s in prior["sources"]},
         steps=steps,
@@ -380,6 +393,8 @@ def concern(repo, args):
                     raise ValueError("keep history and reports outside the project")
     if args.output and (args.output.exists() or (root.exists() and inside(args.output, root))):
         raise ValueError("choose a new report directory outside history")
+    if args.update and not args.append:
+        raise ValueError("use --update with --append")
     if args.changed_intent is not None and not args.append:
         raise ValueError("use --changed-intent with --append")
     folders = children(root, 64) if root.exists() else []
@@ -440,8 +455,20 @@ def concern(repo, args):
                 "and review further revisions separately"
             )
         record, _ = load(local(args.append))
+        if "update" in record:
+            raise ValueError("provide the edited handoff separately with --update")
         bind(record, repo, original, head, recheck=True)
         check = compare(repo, record, saved, args.changed_intent, via, managed=True)
+        if args.update:
+            update, _ = load(local(args.update))
+            validate_ticket(update)
+            if (
+                not via
+                or update["report"] != via[-1].stem
+                or update["scenario"] != ticket["scenario"]
+            ):
+                raise ValueError("update must select the same case on the latest saved check")
+            record["update"] = update
         data = encode(record)
         sub = folder / str(len(via) + 1)
         attempt = sub / (hashlib.sha256(data).hexdigest() + ".json")
@@ -520,6 +547,7 @@ def main():
     group.add_argument("--start", type=Path, nargs=2, metavar=("RECORD", "HANDOFF"))
     group.add_argument("--append", type=Path, metavar="DRAFT")
     history.add_argument("--changed-intent")
+    history.add_argument("--update", type=Path, metavar="EDITED_HANDOFF")
     history.add_argument("--output", type=Path, help="write a fresh report outside history")
     args = parser.parse_args()
     if args.command == "skills":

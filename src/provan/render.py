@@ -114,6 +114,8 @@ def handoff(r, pins, identifiers, identity, recheck=None):
             context.append(
                 f"{step['head'][:9]} · {step['record']['summary']} · {step['status']} · {step['value']}"
             )
+        if "update" in r:
+            context.append("Updated request · " + r["update"]["request"])
         if recheck["change"]:
             context.append("Declared intent · " + recheck["change"])
         context.extend(["Only supplied checks are known.", recheck["status"]])
@@ -126,7 +128,7 @@ def handoff(r, pins, identifiers, identity, recheck=None):
     if recheck:
         selection = f"<p>Recheck remains linked to original case · {e(fixed or 'question')}. Exploring another case does not change it.</p>"
     guidance = (
-        "Keep the original request. Share this update with its current record and the original history."
+        "Save an update only if the next check needs it. Give it to your agent with the current record. Keep the original request."
         if recheck
         else "Save the handoff. Give your agent handoff.json and record.json once to remember this concern."
     )
@@ -139,7 +141,7 @@ def handoff(r, pins, identifiers, identity, recheck=None):
 <textarea id="request" rows="4" spellcheck="false">{e(r["request"])}</textarea>
 <p class="print">{e(r["request"])}</p>
 <button hidden id="copy" type="button">Copy request with context</button>
-<button hidden id="save" type="button" data-report="{e(identity)}" data-fixed="{e(fixed or "", quote=True)}" data-recheck="{str(bool(recheck)).lower()}">Save handoff</button>
+<button hidden id="save" type="button" data-report="{e(identity)}" data-fixed="{e(fixed or "", quote=True)}" data-recheck="{str(bool(recheck)).lower()}">{"Save update" if recheck else "Save handoff"}</button>
 <span id="status" role="status"></span>
 <details><summary>Included evidence references and expectations</summary>
 <pre id="context">{e(text)}</pre></details>
@@ -210,15 +212,20 @@ def render(record, identity, recheck=None):
         original = recheck["old"]
         expectation = original["expected"] if original else recheck["question"]
         basis = original["basis"] if original else recheck["prior"]["basis"]
+        if recheck.get("result"):
+            expectation = f"{expectation} expected · {recheck['result']['value']} reported"
         next_action = r.get("request", "Check the scope and limits before deciding.")
         html.append(f"""<div><small>Original expectation</small>
 <p>{e(expectation)}</p><span>{e(basis)}</span></div>
 <div class="question"><small>Next action</small><p>{e(next_action)}</p></div>""")
         if recheck["steps"]:
+            steps = recheck["steps"]
             trail = "".join(
-                f"<p>{e(step['value'])} · {e(step['title'])}</p>" for step in recheck["steps"]
+                f"<p>{e(step['value'])} · {e(step['title'])}</p>" for step in steps[-2:]
             )
-            html.append(f"<div><small>Earlier checks · reported</small>{trail}</div>")
+            html.append(
+                f'<div><small>Recent checks · reported</small>{trail}<a href="#recheck">All earlier checks ({len(steps)})</a></div>'
+            )
         lines.append("**Original expectation** " + md(expectation))
     else:
         html.append(f"""<div><small>Intended outcome</small><p>{e(r["intent"])}</p>
@@ -254,6 +261,10 @@ def render(record, identity, recheck=None):
                 "**Requested**\n\n" + fence(recheck["request"]),
             ]
         )
+        if "update" in r:
+            update = r["update"]["request"]
+            html.append(f"<p><b>Updated request</b> · {e(update)}</p>")
+            lines.append("**Updated request**" + "\n\n" + fence(update))
         if recheck["change"]:
             html.append(f"<p>Declared intent · {e(recheck['change'])}</p>")
             lines.append("Declared intent · " + md(recheck["change"]))
@@ -277,6 +288,10 @@ def render(record, identity, recheck=None):
                     location(item, previous_record["comparison"]) + "\n" + item["text"]
                     for item in previous_record.get("sources", [])
                 )
+                if "update" in previous_record:
+                    update = previous_record["update"]["request"]
+                    html.append(f"<p>Updated request · {e(update)}</p>")
+                    lines.append("Updated request\n\n" + fence(update))
                 limits = previous_record.get("limits", "")
                 lines.append(md(limits) + "\n\n" + fence(evidence))
                 html.append(f"""<details><summary><code>{step["head"][:9]}</code> <span class="step-status">{e(step["status"])}</span> <span class="step-title">Agent · {e(step["title"])}</span></summary>

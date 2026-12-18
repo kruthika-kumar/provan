@@ -10,7 +10,7 @@ The earlier fix charged ₹60 on a ₹999 order. The latest revision restores th
 
 **Attribution** The delivery policy measures what the customer pays.
 
-**Original expectation** ₹60
+**Original expectation** ₹60 expected · ₹0 reported
 
 **Check next** Does the fee change when a coupon takes the total below ₹1,000?
 
