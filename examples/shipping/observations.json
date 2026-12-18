@@ -1,0 +1,81 @@
+{
+  "sha256": {
+    "before.py": "d25af47312c501ebd796627264ba2d61d9a7eab9ba5b5ee2db5b9a9b60d7f2ad",
+    "bug.py": "65e6805369fcf6ea7dc7e2228629fb19be7ab16810007e2563c6d6e524e4d97e",
+    "fixed.py": "aeaf5f1d7a8f9e06084b3a458c842403bd7e4da63e19c205883d00a4f539f3f9",
+    "policy.json": "af14c4f19d195e3d48fdc5f8b9adc1680fc97cda94870a7dd8ec3f8a27fd4162",
+    "run.py": "9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d"
+  },
+  "author_tests_on_proposal": [
+    {
+      "basket": 1600,
+      "coupon": 100,
+      "expected": 0,
+      "observed": 0
+    },
+    {
+      "basket": 1000,
+      "coupon": 0,
+      "expected": 0,
+      "observed": 0
+    },
+    {
+      "basket": 999,
+      "coupon": 0,
+      "expected": 60,
+      "observed": 60
+    }
+  ],
+  "scenarios": [
+    {
+      "basket": 1100,
+      "coupon": 99,
+      "expected": 0,
+      "observed": {
+        "before": 60,
+        "bug": 0,
+        "fixed": 0
+      }
+    },
+    {
+      "basket": 1100,
+      "coupon": 100,
+      "expected": 0,
+      "observed": {
+        "before": 60,
+        "bug": 0,
+        "fixed": 0
+      }
+    },
+    {
+      "basket": 1100,
+      "coupon": 101,
+      "expected": 60,
+      "observed": {
+        "before": 60,
+        "bug": 0,
+        "fixed": 60
+      }
+    },
+    {
+      "basket": 1500,
+      "coupon": 1,
+      "expected": 0,
+      "observed": {
+        "before": 60,
+        "bug": 0,
+        "fixed": 0
+      }
+    },
+    {
+      "basket": 900,
+      "coupon": 0,
+      "expected": 60,
+      "observed": {
+        "before": 60,
+        "bug": 60,
+        "fixed": 60
+      }
+    }
+  ]
+}

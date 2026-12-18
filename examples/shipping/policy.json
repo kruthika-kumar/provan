@@ -1,0 +1,5 @@
+{
+  "units": "whole INR",
+  "policy": "Free when subtotal less coupon is at least 1000. Otherwise charge 60.",
+  "examples": [[1100, 99, 0], [1100, 100, 0], [1100, 101, 60], [1500, 1, 0], [900, 0, 60]]
+}
