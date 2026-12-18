@@ -1,6 +1,6 @@
 # Provan 0.7.0rc2 · Local preview
 
-This preview fixes a Windows installation problem. Agents can now read the installed skill path even when the user’s directory contains characters outside the local code page. Reports put the evidence limits near the title. A recheck now says when neither revision names a test.
+This preview fixes a Windows installation problem. Agents can now read the installed skill path even when the user’s directory contains characters outside the local code page. The Git lookup now checks directory identity even when a path has a short name or different capitalization. Reports put the evidence limits near the title. A recheck now says when neither revision names a test.
 
 [Install or roll back](INSTALL.md) · [Earlier Windows preview](https://github.com/kruthika-kumar/provan/releases/tag/v0.7.0rc1)
 

@@ -17,12 +17,13 @@ For consequential changes trace relevant callers, tests, similar mechanisms and 
 
 What should happen independently of the implementation? Challenge the reading where useful. Distinguish requirements, agent judgment, actual observations and gaps. A citation proves location only. Avoid presenting predictions as runs.
 
-Write a UTF-8 JSON draft outside the repository. Use the pin output for comparison. Keep each prose field on one line (up to 2,000 characters). Lead with a short conclusion and its consequence. Put evidence gaps in limits. For a concrete concern, capture the input and expected result in a scenario so another reviewer can recheck it. If nothing ran, use unavailable.
+Write a UTF-8 JSON draft outside the repository. If you recommend a fix, block a merge or need an answer, include both question and request so the reviewer can save a handoff. For quiet reviews or advice alone omit both. Use the pin output for comparison. Keep each prose field on one line (up to 2,000 characters). Lead with a short conclusion and its consequence. Put evidence gaps in limits. For a concrete concern, capture the input and expected result in a scenario so another reviewer can recheck it. If nothing ran, use unavailable.
 
 ```json
 {
   "version": 1, "comparison": {},
   "title": "What changed", "summary": "Practical consequence and supporting reasoning",
+  "question": "Which requirement is at risk?", "request": "Smallest correction or check needed",
   "intent": "Intended outcome", "basis": "Where that intent comes from",
   "limits": "Evidence limits and unresolved matters",
   "sources": [
@@ -33,12 +34,12 @@ Write a UTF-8 JSON draft outside the repository. Use the pin output for comparis
 
 Use 1–16 literal Git paths and one-based inclusive ranges of at most 80 lines each. Choose side `merge`, `base` or `head`. For earlier implementation evidence use `"side":"history","commit":"FULL_LOWERCASE_HASH"` strictly before the merge base, with the literal path at that commit. Explain why it matters today. Give unique short lowercase IDs starting with a letter, using letters, digits and hyphens. Provan reads the actual text and blob. The label is your interpretation.
 
-Surface nonblocking advice separately, for example `"advice":[{"text":"If plugins use this hook, document the change.","refs":["caller"]}]`. For an open question or correction, add both `question` and `request` strings and optionally `focus` with relevant source IDs. Ask for the smallest action that would resolve it.
+Surface nonblocking advice separately, for example `"advice":[{"text":"If plugins use this hook, document the change.","refs":["caller"]}]`. Link a question to relevant source IDs with `focus`.
 
-Optional `scenarios` record concrete expectations. When available add both `test` (stable test identity, preferably digest) and `setup` (relevant environment and command) to each scenario. Keep input, expectation and test fixed across rechecks. Use one head result per scenario for comparison. Link each result to a source ID at the exact revision. State the producer. Status is imported, external, failed, unavailable or noncomparable. Report the actual value or reason for a gap. Provan treats all as unverified. For an exact check use the same units and wording for expected and actual values.
+Optional `scenarios` record concrete expectations. Only for a real, identified test add both `test` (stable test identity, preferably digest) and `setup` (relevant environment and command) to each scenario. Keep input, expectation and test fixed across rechecks. Use one head result per scenario for comparison. Link each result to a source ID at the exact revision. State the producer. Status is imported, external, failed, unavailable or noncomparable. Report the actual value or reason for a gap. Provan treats all as unverified. For an exact check use the same units and wording for expected and actual values.
 
 ```json
 [{"id":"boundary","input":"Exact input","expected":"Independent expectation","basis":"Requirement or contract","results":[{"label":"Proposal","source":"caller","producer":"CI job and setup or missing producer","status":"unavailable","value":"No receipt for this revision"}]}]
 ```
 
-Run `provan render REPO BASE HEAD DRAFT.json NEW_OUTPUT_DIRECTORY` outside the target, using the original pins. Preserve failed attempts. Inspect review.html and review.md, check citations, evidence labels, limitations and the suggested follow-up. Share the local paths with the reviewer. Reports contain source. The reviewer can edit and copy the request with its original context. Keep record.json and save the edited handoff for recheck. Never treat a draft as approval.
+Run `provan render REPO BASE HEAD DRAFT.json NEW_OUTPUT_DIRECTORY` outside the target, using the original pins. Preserve failed attempts. Inspect review.html and review.md, check citations, evidence labels, limitations and the suggested follow-up. If your review asks for action, verify that Decide offers the correct request. Share the local paths with the reviewer. Reports contain source. The reviewer can edit and copy the request with its original context. Keep record.json and save the edited handoff for recheck. Never treat a draft as approval.
