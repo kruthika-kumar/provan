@@ -108,6 +108,10 @@ class Recheck(unittest.TestCase):
 
             view = check()
             self.assertEqual(view["request"], body["request"])
+            self.assertEqual(view["result"]["value"], "value")
+            self.new["setup"] = "different setup"
+            self.assertIsNone(check()["result"])
+            self.new["setup"] = "seed 2"
             for side in ("merge", "head", "base"):
                 self.current["comparison"][side + "_tree"] = "123"
             bindable = copy.deepcopy(self.current)

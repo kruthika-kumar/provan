@@ -330,7 +330,9 @@ def compare(repo, current, paths, change, via=(), *, managed=False):
         scenario=key,
         old=old,
         new=new,
-        result=observation(current, new) if new else None,
+        result=observation(current, new)
+        if not limitation(old, new, prior, current, change)
+        else None,
         change=change,
         sides={s["id"]: s["side"] for s in prior["sources"]},
         steps=steps,
