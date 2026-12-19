@@ -212,7 +212,20 @@ class History(unittest.TestCase):
             vars(args).update(opts)
             return concern(self.repo, args)
 
-        key = call(start=[record, ticket])["id"]
+        # Another save stopped after writing only its original review.
+        from contextlib import redirect_stderr
+        from io import StringIO
+
+        interrupted = workspace / ("a" * 24)
+        interrupted.mkdir(parents=True)
+        (interrupted / "record.json").write_bytes(original)
+        with redirect_stderr(StringIO()) as warnings:
+            key = call(start=[record, ticket])["id"]
+        self.assertIn(interrupted.name, warnings.getvalue())
+        with self.assertRaises(ValueError):
+            call(interrupted.name)
+        self.assertFalse((interrupted / "handoff.json").exists())
+        interrupted.rename(home / "interrupted")
         with self.assertRaises(FileExistsError):
             call(start=[record, ticket])
         ticket.write_bytes(json.dumps(dict(reversed(list(body.items())))).encode())

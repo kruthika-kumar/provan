@@ -72,6 +72,17 @@ class Recheck(unittest.TestCase):
         self.assertIn("missing", assess(self.old, None, self.prior, self.current, None))
         self.assertIn("judgment", assess(None, None, self.prior, self.current, None))
 
+    def test_recheck_cannot_drop_a_declared_revision(self):
+        def status():
+            return assess(self.old, self.new, self.prior, self.current, None)
+
+        self.assertIn("matches", status())
+        checks = [dict(label="Receipt", source="fn", value="reported")]
+        self.old["results"][0].update(revision="b", checks=checks)
+        self.assertIn("Not comparable", status())
+        self.new["results"][0].update(revision="c", checks=checks)
+        self.assertIn("matches", status())
+
     def test_no_test_on_either_side_is_not_a_changed_test(self):
         for case in (self.old, self.new):
             del case["test"]

@@ -212,6 +212,8 @@ def limitation(old, new, prior, current, change):
     before, after = observation(prior, old), observation(current, new)
     if not before or not after:
         return "Unresolved · need one available head result per report"
+    if "revision" in before and "revision" not in after:
+        return "Not comparable · new observation lacks its revision and linked checks"
     if (before["producer"], before["status"]) != (after["producer"], after["status"]):
         return "Not comparable · reported producer or evidence class changed"
 
@@ -430,8 +432,13 @@ def concern(repo, args):
             repo.earlier(original, head)
         # Retain original bytes and EL-1 IDs. Reserializing a ticket is not a new request.
         for existing in folders:
-            prior, saved = load(local(existing / "handoff.json"))
-            if encode(prior) == encode(ticket):
+            try:
+                prior, saved = load(local(existing / "handoff.json"))
+                validate_ticket(prior)
+            except (OSError, ValueError, RecursionError):
+                print(f"provan: could not check {existing.name} for duplicates", file=sys.stderr)
+                continue
+            if prior == ticket:
                 if hashlib.sha256(data + saved).hexdigest()[:24] != existing.name:
                     raise ValueError("saved request changed, check the original files")
                 raise FileExistsError(f"already saved, inspect concern {existing.name}")
