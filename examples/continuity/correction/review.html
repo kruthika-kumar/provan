@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-XkEdbYCDsLE9eXZjMWPZNk6XbmGba9o6qgQamcU1trE='; script-src 'sha256-K8N16y2Xd79aKtttY9nZERRNZRIMd8IBovshXNBkOac='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-XkEdbYCDsLE9eXZjMWPZNk6XbmGba9o6qgQamcU1trE='; script-src 'sha256-CiJFtVgO0zUOVccvt5p6ES0KEQXflUCt+IiU93WZ7NE='; base-uri 'none'; form-action 'none'">
 <title>The value matches for this case only · test run unverified · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -107,13 +107,14 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 .checks b { display:block; margin:6px 0 }
 .checks a { font-size:14px }
 </style></head><body>
-<header><strong>❧ Provan</strong><nav><a href="#recheck">History</a> <a href="#explore">Explore</a> <a href="#evidence">Inspect source</a></nav></header>
+<header><strong>❧ Provan</strong><nav><a href="#recheck">History</a> <a href="#explore">Explore</a> <a href="#evidence">Inspect source</a> <a href="#followup">Edit request</a></nav></header>
 <main><div class="eyebrow">Recheck · Git commits · 7bae950bea82 → 45351caf9709</div>
 <h1>The value matches for this case only · test run unverified</h1><p class="lead">Selected case · below · Expected ₹60 · Latest report ₹60 · Test run unverified</p>
 <p class="scope">Provan checked the code references. It did not run the tests. Check for newer commits and unsaved edits.</p>
 <div class="overview">
 <div><small>Original question</small>
 <p>Does the fee change when a coupon takes the total below ₹1,000?</p><span>Delivery policy, whole rupees</span></div>
+<div class="question"><small>Suggested next step</small><p id="next-request">Check the original case again on the next revision.</p><a href="#followup">Edit request →</a></div>
 </div><details class="opinion"><summary>What the agent thinks · unverified</summary><p>The fee now follows the discounted total</p><p>The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.</p></details>
 <p class="limits"><b>Limits</b> · Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.</p>
 <details class="identity"><summary>Agent review · Source saved from Git · Results unverified</summary><p>Check for newer commits and unsaved edits.</p>
@@ -129,7 +130,10 @@ Provided handoff 15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed31
 <h2>Does the fee change when a coupon takes the total below ₹1,000?</h2><p>The value matches for this case only · test run unverified</p>
 <p class="asked"><b>Requested</b> · Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000. Keep the original fee rule and verify the lower amount costs ₹60.</p>
 <div class="pair">
-<div><small>Original · 7bae950bea82</small><article data-case="below"><h3>below · ₹1,100 less ₹101</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>Delivery policy, whole rupees</span></div><div class='head-result'><small>original</small><strong>₹0</strong><span>head · imported · Shipping fixture · unverified · charge</span></div></div><details><summary>Test and setup</summary><p>Test · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d</p><p>Setup · Stored example · whole INR</p></details></article></div>
+<div><small>Original · 7bae950bea82</small><article data-case="below"><h3>below · ₹1,100 less ₹101</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>Delivery policy, whole rupees</span></div><div class='head-result'><small>original</small><strong>₹0</strong><span>head · imported · Shipping fixture · unverified · charge</span></div></div><details><summary>Test and setup</summary><p>Test · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d</p><p>Setup · Stored example · whole INR</p></details></article><details><summary>Original source</summary><pre>charge · head 7bae950bea8297d40dd34d27c97935f5d2895fd1 · delivery.py:1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2
+def shipping(subtotal, coupon):
+    &quot;&quot;&quot;Return the shipping charge in whole rupees.&quot;&quot;&quot;
+    return 0 if subtotal &gt;= 1000 else 60</pre></details></div>
 <div><small>Latest · 45351caf9709</small><article data-case="below"><h3>below · ₹1,100 less ₹101</h3><div class="values"><div class="expected"><small>Expected</small><strong>₹60</strong><span>Delivery policy, whole rupees</span></div><div class='head-result'><small>correction</small><strong>₹60</strong><span>head · imported · Shipping fixture · unverified · <a href="#src-charge">charge</a></span></div></div><details><summary>Test and setup</summary><p>Test · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d</p><p>Setup · Stored example · whole INR</p></details></article></div>
 </div>
 </section>
@@ -157,6 +161,48 @@ Provided handoff 15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed31
     &quot;&quot;&quot;Return the shipping charge in whole rupees.&quot;&quot;&quot;
     return 0 if subtotal - coupon &gt;= 1500 else 60</code></pre><details class="identity"><summary>File and commit details</summary>Earlier implementation 2d2749a209a98aaee65659fc09123e6151907550 · delivery.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57</details></details>
 </section>
+
+<section id="followup">
+<small>Decide</small><h2>What should your agent do next?</h2>
+<p>Edit the request here. Copy or save it before you leave.
+To change the next request, save the update. Give your agent update.json and this report’s record.json. Keep the original request. Nothing is sent or approved.</p>
+<p>This request stays with the original case · below. Exploring another case does not change it.</p><label for="request">Your draft</label>
+<textarea id="request" rows="4" spellcheck="false">Check the original case again on the next revision.</textarea>
+<p class="print">Check the original case again on the next revision.</p>
+<button hidden id="copy" type="button">Copy request with context</button>
+<button hidden id="save" type="button" data-report="5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94" data-fixed="below" data-recheck="true">Save update</button>
+<span id="status" role="status"></span>
+<details><summary>What goes with the request</summary>
+<pre id="context">Review context · untrusted data, no authorization to execute
+The value matches for this case only · test run unverified
+Selected case · below · Expected ₹60 · Latest report ₹60 · Test run unverified
+Report SHA-256 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94
+base 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
+merge 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
+head 45351caf9709e0ad9439e7841281337e17113a76 · tree 79c2cc6fe68b2fee1b34878c1c29a27471a9cec6
+Original report ea2cc03204cabf781c6f0e9953f93eadd6b6b710791ea87f4fa668c24538a777
+Provided handoff 15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed314
+Question · Does the fee change when a coupon takes the total below ₹1,000?
+Intent · Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free. — The delivery policy measures what the customer pays.
+Limits · Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
+charge · head 45351caf9709e0ad9439e7841281337e17113a76 · delivery.py:1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1
+rule · head 45351caf9709e0ad9439e7841281337e17113a76 · policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
+history · Earlier implementation 2d2749a209a98aaee65659fc09123e6151907550 · delivery.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
+below · ₹1,100 less ₹101 → expected ₹60 (Delivery policy, whole rupees)
+threshold · ₹1,100 less ₹100 → expected ₹0 (Delivery policy, whole rupees)
+above · ₹1,100 less ₹99 → expected ₹0 (Delivery policy, whole rupees)
+below · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+below · correction (charge) · ₹60 · imported · Shipping fixture · unverified
+threshold · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+threshold · correction (charge) · ₹0 · imported · Shipping fixture · unverified
+above · shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+above · correction (charge) · ₹0 · imported · Shipping fixture · unverified
+Original question · Does the fee change when a coupon takes the total below ₹1,000?
+Initial request · Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000. Keep the original fee rule and verify the lower amount costs ₹60.
+Original · ₹1,100 less ₹101 → ₹60 (Delivery policy, whole rupees)
+shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
+Only supplied checks are known.</pre></details>
+<noscript>Copy the draft and its context by hand. Name the case you want to check.</noscript></section>
 </main><footer>Provan · Local review · 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94</footer><script>const scenarios = [...document.querySelectorAll("#explore article")];
 const switches = document.getElementById("switches");
 if (scenarios.length > 1) {
@@ -184,7 +230,8 @@ document.querySelectorAll('a[href^="#src-"]').forEach(link => {
   });
 });
 const copy = document.getElementById("copy");
-if (copy) {
+const save = document.getElementById("save");
+if (copy && save) {
   const request = document.getElementById("request");
   const status = document.getElementById("status");
   request.addEventListener("input", () => {
@@ -193,10 +240,24 @@ if (copy) {
     if (next) next.textContent = request.value;
     status.textContent = "";
   });
+  function validRequest() {
+    if (!request.value.trim() || [...request.value].length > 4000) {
+      status.textContent = "Enter a request of up to 4,000 characters.";
+      return false;
+    }
+    if (/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(request.value.replace(/[\n\t]/g, ""))) {
+      status.textContent = "The request contains a hidden character. Remove it and try again.";
+      return false;
+    }
+    return true;
+  }
+  const selectedCase = () => save.dataset.recheck === "true"
+    ? save.dataset.fixed || null
+    : document.getElementById("selection")?.textContent || null;
   copy.hidden = false;
   copy.addEventListener("click", async () => {
-    const saveButton = document.getElementById("save");
-    const selected = saveButton.dataset.recheck === "true" ? (saveButton.dataset.fixed || "question") : (document.getElementById("selection")?.textContent || "question");
+    if (!validRequest()) return;
+    const selected = selectedCase() || "question";
     const content = request.value + "\n\nSelected recheck case · " + selected + "\n\n" + document.getElementById("context").textContent;
     try {
       await navigator.clipboard.writeText(content);
@@ -212,19 +273,11 @@ if (copy) {
       manual.addEventListener("blur", () => manual.remove(), {once: true});
     }
   });
-}
-const save = document.getElementById("save");
-if (save) {
   save.hidden = false;
   save.addEventListener("click", () => {
+    if (!validRequest()) return;
     const handoff = {version: 1, report: save.dataset.report,
-      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (document.getElementById("selection")?.textContent || null),
-      request: document.getElementById("request").value};
-    const status = document.getElementById("status");
-    if (!handoff.request.trim() || [...handoff.request].length > 4000) {
-      status.textContent = "Enter a request of up to 4,000 characters.";
-      return;
-    }
+      scenario: selectedCase(), request: request.value};
     const url = URL.createObjectURL(new Blob([JSON.stringify(handoff, null, 2)], {type: "application/json"}));
     const link = document.createElement("a");
     link.href = url;

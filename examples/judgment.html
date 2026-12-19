@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-XkEdbYCDsLE9eXZjMWPZNk6XbmGba9o6qgQamcU1trE='; script-src 'sha256-K8N16y2Xd79aKtttY9nZERRNZRIMd8IBovshXNBkOac='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-XkEdbYCDsLE9eXZjMWPZNk6XbmGba9o6qgQamcU1trE='; script-src 'sha256-CiJFtVgO0zUOVccvt5p6ES0KEQXflUCt+IiU93WZ7NE='; base-uri 'none'; form-action 'none'">
 <title>One formatter switch reaches both float writers · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -272,7 +272,8 @@ document.querySelectorAll('a[href^="#src-"]').forEach(link => {
   });
 });
 const copy = document.getElementById("copy");
-if (copy) {
+const save = document.getElementById("save");
+if (copy && save) {
   const request = document.getElementById("request");
   const status = document.getElementById("status");
   request.addEventListener("input", () => {
@@ -281,10 +282,24 @@ if (copy) {
     if (next) next.textContent = request.value;
     status.textContent = "";
   });
+  function validRequest() {
+    if (!request.value.trim() || [...request.value].length > 4000) {
+      status.textContent = "Enter a request of up to 4,000 characters.";
+      return false;
+    }
+    if (/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(request.value.replace(/[\n\t]/g, ""))) {
+      status.textContent = "The request contains a hidden character. Remove it and try again.";
+      return false;
+    }
+    return true;
+  }
+  const selectedCase = () => save.dataset.recheck === "true"
+    ? save.dataset.fixed || null
+    : document.getElementById("selection")?.textContent || null;
   copy.hidden = false;
   copy.addEventListener("click", async () => {
-    const saveButton = document.getElementById("save");
-    const selected = saveButton.dataset.recheck === "true" ? (saveButton.dataset.fixed || "question") : (document.getElementById("selection")?.textContent || "question");
+    if (!validRequest()) return;
+    const selected = selectedCase() || "question";
     const content = request.value + "\n\nSelected recheck case · " + selected + "\n\n" + document.getElementById("context").textContent;
     try {
       await navigator.clipboard.writeText(content);
@@ -300,19 +315,11 @@ if (copy) {
       manual.addEventListener("blur", () => manual.remove(), {once: true});
     }
   });
-}
-const save = document.getElementById("save");
-if (save) {
   save.hidden = false;
   save.addEventListener("click", () => {
+    if (!validRequest()) return;
     const handoff = {version: 1, report: save.dataset.report,
-      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (document.getElementById("selection")?.textContent || null),
-      request: document.getElementById("request").value};
-    const status = document.getElementById("status");
-    if (!handoff.request.trim() || [...handoff.request].length > 4000) {
-      status.textContent = "Enter a request of up to 4,000 characters.";
-      return;
-    }
+      scenario: selectedCase(), request: request.value};
     const url = URL.createObjectURL(new Blob([JSON.stringify(handoff, null, 2)], {type: "application/json"}));
     const link = document.createElement("a");
     link.href = url;

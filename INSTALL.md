@@ -42,9 +42,9 @@ Remove files only when asked. Delete only verified owned files and empty owned f
 
 ## Share one question
 
-Ask your agent to find the saved question with `provan history REPO` and inspect it with `provan history REPO ID`. The default location is under `~/.provan/history`, separate for each Git checkout. There is no automatic sync.
+Ask your agent to find the saved question with `provan history REPO` and inspect it with `provan history REPO ID`. Provan saves questions under `~/.provan/history`. Separate clones have separate histories. Linked worktrees share one history because they use the same Git repository. There is no automatic sync.
 
-Check the contents for sensitive material. Copy just the complete ID folder into a new private folder outside the other checkout. Keep the original bytes. Avoid text editors and Git checkout for these records. Give the receiving agent the new parent folder and ask it to use `--workspace DIR` with each history command.
+Check the contents for sensitive material. Copy just the complete ID folder into a new private folder outside the other checkout. Keep the original bytes. Avoid text editors and Git checkout for these records. Give the receiving agent the new parent folder and ask it to use `--workspace DIR` with each history command. Put the ID before the options, as in `provan history REPO ID --workspace DIR`.
 
 The receiving checkout needs the same commits. If one is missing, ask the project owner for a trusted copy containing that history. Never fetch automatically. If a file changed, go back to the original folder. Do not change hashes or repair the record by hand.
 

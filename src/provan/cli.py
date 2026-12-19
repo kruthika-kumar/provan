@@ -362,6 +362,22 @@ def compare(repo, current, paths, change, via=(), *, managed=False):
     )
 
 
+def attach_update(record, check, path):
+    """Only a separate handoff can supply edits for a new recheck."""
+    if "update" in record:
+        raise ValueError("provide the edited handoff separately with --update")
+    if path:
+        update, _ = load(local(path))
+        validate_ticket(update)
+        if (
+            not record.get("via")
+            or update["report"] != record["via"][-1]
+            or update["scenario"] != check["scenario"]
+        ):
+            raise ValueError("update must select the same case on the latest check")
+        record["update"] = update
+
+
 def publish(output, record, data, check):
     digest = hashlib.sha256(data).hexdigest()
     html, markdown = render(record, digest, check)
@@ -496,20 +512,9 @@ def concern(repo, args):
                 "and review further revisions separately"
             )
         record, _ = load(local(args.append))
-        if "update" in record:
-            raise ValueError("provide the edited handoff separately with --update")
         bind(record, repo, original, head, recheck=True)
         check = compare(repo, record, saved, args.changed_intent, via, managed=True)
-        if args.update:
-            update, _ = load(local(args.update))
-            validate_ticket(update)
-            if (
-                not via
-                or update["report"] != via[-1].stem
-                or update["scenario"] != ticket["scenario"]
-            ):
-                raise ValueError("update must select the same case on the latest saved check")
-            record["update"] = update
+        attach_update(record, check, args.update)
         data = encode(record)
         sub = folder / str(len(via) + 1)
         attempt = sub / (hashlib.sha256(data).hexdigest() + ".json")
@@ -573,6 +578,7 @@ def main():
                 default=[],
                 help="earlier bound recheck, repeat in order (up to eight)",
             )
+            cmd.add_argument("--update", type=Path, metavar="EDITED_HANDOFF")
             cmd.add_argument("--recheck", type=Path, nargs=2, metavar=("ORIGINAL", "HANDOFF"))
             cmd.add_argument(
                 "--changed-intent",
@@ -616,8 +622,9 @@ def main():
         check = None
         if args.recheck:
             check = compare(repo, record, args.recheck, args.changed_intent, args.via)
+            attach_update(record, check, args.update)
             data = encode(record)
-        elif args.via or "handoff" in record or args.changed_intent is not None:
+        elif args.via or "handoff" in record or args.changed_intent is not None or args.update:
             raise ValueError("use --recheck with both original files")
         digest = publish(args.output, record, data, check)
         print(f"record.json SHA-256 {digest}")

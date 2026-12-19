@@ -53,17 +53,17 @@ Agent view · The fee now follows the discounted total · The fixture reports �
 Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
 
 ```text
-head 45351caf9709e0ad9439e7841281337e17113a76 · delivery.py:1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1
+charge · head 45351caf9709e0ad9439e7841281337e17113a76 · delivery.py:1–3 · blob 1eed733dca76945fc530fccc328b72b538777fe1
 def shipping(subtotal, coupon):
     """Return the shipping charge in whole rupees."""
     return 0 if subtotal - coupon >= 1000 else 60
-head 45351caf9709e0ad9439e7841281337e17113a76 · policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
+rule · head 45351caf9709e0ad9439e7841281337e17113a76 · policy.json:1–5 · blob 9f10ca1b55c5e1deb6497bea79a0b79b98f87b0d
 {
   "units": "whole INR",
   "policy": "Free when subtotal less coupon is at least 1000. Otherwise charge 60.",
   "examples": [[1100, 99, 0], [1100, 100, 0], [1100, 101, 60], [1500, 1, 0], [900, 0, 60]]
 }
-Earlier implementation 2d2749a209a98aaee65659fc09123e6151907550 · delivery.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
+history · Earlier implementation 2d2749a209a98aaee65659fc09123e6151907550 · delivery.py:1–3 · blob 962257f429daf9aff887e328e5fb6a6f45299e57
 def shipping(subtotal, coupon):
     """Return the shipping charge in whole rupees."""
     return 0 if subtotal - coupon >= 1500 else 60
@@ -82,6 +82,15 @@ Revision 45351caf9709e0ad9439e7841281337e17113a76 · Report 5cb08164fca617070a97
 **Setup** Stored example · whole INR
 
 **original** ₹0 · head · imported · Shipping fixture · unverified · charge
+
+**Original source**
+
+```text
+charge · head 7bae950bea8297d40dd34d27c97935f5d2895fd1 · delivery.py:1–3 · blob 12bb5200fc957663771cdf13907bdd16128f58b2
+def shipping(subtotal, coupon):
+    """Return the shipping charge in whole rupees."""
+    return 0 if subtotal >= 1000 else 60
+```
 
 ### Latest · a67ca9e35bf5538dfcf46551bb3a2079a51364a0
 

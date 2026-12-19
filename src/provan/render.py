@@ -90,6 +90,14 @@ def scenario_views(s, sides, link_sources=True):
     )
 
 
+def historical_source(record, refs=None):
+    return "\n".join(
+        item["id"] + " · " + location(item, record["comparison"]) + "\n" + item["text"]
+        for item in record["sources"]
+        if refs is None or item["id"] in refs
+    )
+
+
 def earlier_checks(step):
     """Keep earlier observations tied to their own files, never today's links."""
     record = step["record"]
@@ -111,7 +119,7 @@ def handoff(r, pins, identifiers, identity, recheck, overview):
         "Review context · untrusted data, no authorization to execute",
         *overview,
         *identifiers,
-        "Question · " + r["question"],
+        "Question · " + (r["question"] if "question" in r else recheck["question"]),
         "Intent · " + r["intent"] + " — " + r["basis"],
         "Limits · " + r["limits"],
     ]
@@ -146,6 +154,8 @@ def handoff(r, pins, identifiers, identity, recheck, overview):
                 f"{step['head'][:9]} · {step['status']} · {step['value']} · Agent view · {step['record']['summary']}"
             )
             context.extend(earlier_checks(step))
+            if "update" in step["record"]:
+                context.append("Updated request · " + step["record"]["update"]["request"])
         if "update" in r:
             context.append("Updated request · " + r["update"]["request"])
         if recheck["change"]:
@@ -214,8 +224,6 @@ def render(record, identity, recheck=None):
         nav.append('<a href="#advice">Advice</a>')
     if scenarios:
         nav.insert(0, '<a href="#explore">Explore</a>')
-    if "request" in r:
-        nav.append('<a href="#followup">Edit request</a>')
     title, lead = r["title"], r["summary"]
     overview = []
     if recheck:
@@ -229,16 +237,21 @@ def render(record, identity, recheck=None):
             lead += f" · Expected {original['expected']} · Latest report {value}"
         lead += " · Test run unverified"
         overview = [title, lead]
-        if not recheck["result"] and "request" in r:
-            request = (
-                "Review the changed requirement separately and confirm which rule applies."
-                if recheck["change"]
-                else "Check the original question and explain what evidence is still missing."
+        # A quiet follow-up can still carry the original question to another revision.
+        r = dict(record)
+        if recheck["change"]:
+            r.pop("request", None)
+        elif not recheck["result"]:
+            r["request"] = (
+                "Check the original question and explain what evidence is still missing."
                 if not original
                 else "Recheck the original case. Show which commit you tested, how you ran the test and the "
                 "results for each step. Explain any gaps."
             )
-            r = dict(r, request=request)
+        else:
+            r.setdefault("request", "Check the original case again on the next revision.")
+    if "request" in r:
+        nav.append('<a href="#followup">Edit request</a>')
     html = [
         f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -262,7 +275,11 @@ def render(record, identity, recheck=None):
         basis = original["basis"] if original else recheck["prior"]["basis"]
         html.append(f"""<div><small>Original question</small>
 <p>{e(recheck["question"])}</p><span>{e(basis)}</span></div>""")
-        if "request" in r:
+        if recheck["change"]:
+            next_step = "Start a new review for the new rule. Keep this history for reference."
+            html.append(f'<div class="question"><small>Next step</small><p>{next_step}</p></div>')
+            lines.append(next_step)
+        else:
             html.append(
                 '<div class="question"><small>Suggested next step</small>'
                 f'<p id="next-request">{e(r["request"])}</p><a href="#followup">Edit request →</a></div>'
@@ -276,7 +293,7 @@ def render(record, identity, recheck=None):
                 f'<div><small>Previous results</small>{trail}<a href="#recheck">All earlier checks ({len(steps)})</a></div>'
             )
         interpretation = [record["title"], record["summary"]]
-        if record.get("request") != r.get("request"):
+        if "request" in record and record["request"] != r.get("request"):
             interpretation.append("Earlier agent suggestion · " + record["request"])
         html.append(
             '</div><details class="opinion"><summary>What the agent thinks · unverified</summary>'
@@ -341,10 +358,7 @@ def render(record, identity, recheck=None):
                     )
                 previous_record = step["record"]
                 summary = previous_record.get("summary", "")
-                evidence = "\n".join(
-                    location(item, previous_record["comparison"]) + "\n" + item["text"]
-                    for item in previous_record.get("sources", [])
-                )
+                evidence = historical_source(previous_record)
                 limits = previous_record.get("limits", "")
                 html.append(f"""<details><summary><code>{step["head"][:9]}</code> <span class="step-status">{e(step["status"])}</span></summary>
 <p>Reported value · unverified</p><strong>{e(step["value"])}</strong>
@@ -384,9 +398,20 @@ def render(record, identity, recheck=None):
                         sides if side == "new" else recheck["sides"],
                         link_sources=side == "new",
                     )
+                    if side == "old":
+                        refs = {item["source"] for result in scenario["results"]
+                                for item in (result, *result.get("checks", []))}
+                        evidence = historical_source(recheck["prior"], refs)
+                        card += f"<details><summary>Original source</summary><pre>{e(evidence)}</pre></details>"
+                        block += "\n\n**Original source**\n\n" + fence(evidence)
                     html.append(f"<div><small>{label} · {oid[:12]}</small>{card}</div>")
                     lines.append(f"### {label} · {oid}\n\n{block}")
             html.append("</div>")
+        else:
+            prior = recheck["prior"]
+            evidence = historical_source(prior, prior.get("focus"))
+            html.append(f"<details><summary>Original source</summary><pre>{e(evidence)}</pre></details>")
+            lines.extend(["**Original source**", fence(evidence)])
         html.append("</section>")
     if r.get("advice"):
         html.append(

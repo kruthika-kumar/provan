@@ -128,6 +128,18 @@ class Recheck(unittest.TestCase):
             bindable = copy.deepcopy(self.current)
             bindable["sources"][0].update(text="x", blob="abc")
             html, md = render(bindable, "a" * 64, view)
+            quiet = dict(bindable)
+            del quiet["question"], quiet["request"]
+            page, note = render(quiet, "b" * 64, view)
+            self.assertIn('data-fixed="copy"', page)
+            self.assertIn("Save update", page)
+            self.assertIn("Suggested request", note)
+            self.assertNotIn("request", quiet)
+            changed = compare(repo, dict(bindable), (old, ticket), "New rule")
+            page, note = render(bindable, "b" * 64, changed)
+            for text in (page, note):
+                self.assertIn("Start a new review", text)
+            self.assertNotIn('id="save"', page)
             self.assertIn("<h1>" + view["status"] + "</h1>", html)
             self.assertIn("Selected case · copy · Expected value · Latest report value", md)
             self.assertNotIn("<script>unexpected()", html)

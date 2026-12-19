@@ -161,6 +161,8 @@ class History(unittest.TestCase):
         self.assertEqual(view["steps"][0]["value"], "$18")
         html, markdown = render(latest, "a" * 64, view)
         for text in (html, markdown):
+            self.assertIn("Original source", text)
+            self.assertIn("code · head " + self.ids[2], text)
             self.assertIn("Receipt · $25", text)
             self.assertIn("code lines 1–1", text)
             self.assertIn(self.ids[3], text)
@@ -168,6 +170,41 @@ class History(unittest.TestCase):
         self.assertIn("&#60;script&#62;bad()", markdown)
         self.assertIn("came back", view["status"])
         self.assertIn("Receipt · $25", html.split('id="context">')[1])
+
+    def test_manual_update_must_come_from_the_previous_handoff(self):
+        import sys
+        from unittest.mock import patch
+        from provan.cli import main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            start, ticket, step, draft, edit, out = [
+                home / n for n in ("original", "ticket", "step", "draft", "edit", "out")
+            ]
+            start.write_bytes(encode(self.bound(2, "two")))
+            body = dict(version=1, scenario="case", request="Check again",
+                        report=hashlib.sha256(start.read_bytes()).hexdigest())
+            ticket.write_bytes(encode(body))
+            middle = self.bound(3, "one")
+            compare(self.repo, middle, (start, ticket), None)
+            step.write_bytes(encode(middle))
+            latest = self.bound(4, "two")
+            compare(self.repo, latest, (start, ticket), None, [step])
+            update = dict(body, report=latest["via"][-1], request="Show the receipt")
+            args = ["provan", "render", self.root, self.ids[2], self.ids[4], draft, out,
+                    "--recheck", start, ticket, "--via", step]
+            draft.write_bytes(encode(dict(latest, update=update)))
+            with patch.object(sys, "argv", list(map(str, args))):
+                self.assertEqual(main(), 2)
+            self.assertFalse(out.exists())
+            draft.write_bytes(encode(latest))
+            with patch.object(sys, "argv", list(map(str, [*args, "--update", edit]))):
+                edit.write_bytes(encode(body))
+                self.assertEqual(main(), 2)
+                self.assertFalse(out.exists())
+                edit.write_bytes(encode(update))
+                self.assertIsNone(main())
+            self.assertEqual(json.loads((out / "record.json").read_bytes())["update"], update)
 
     def test_return_requires_the_same_discrepancy_after_a_comparable_match(self):
         a, t, b = [self.root / n for n in ("original", "ticket", "step")]
@@ -370,7 +407,8 @@ class History(unittest.TestCase):
             c.write_bytes(encode(next_check))
             latest = self.bound(6, "two")
             check = compare(self.repo, latest, (a, t), None, [b, c])
-            _, markdown = render(latest, "a" * 64, check)
+            html, markdown = render(latest, "a" * 64, check)
+            self.assertIn("# Check again", html.split('id="context">')[1])
             self.assertIn("Updated request\n\n```text\n# Check again\n```", markdown)
             self.assertEqual("came back" in check["status"], kind != "other")
             self.assertNotIn("matches", check["steps"][1]["status"])
