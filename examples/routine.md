@@ -1,16 +1,16 @@
 # The middleware guide now names the route
 
-No request proposed · Agent review · Pinned excerpts · Interpretation and reported results unverified
+No changes requested · Agent review · Source saved from Git · Results unverified
 
 One documentation line changes. WebSocketRoute accepts middleware. WebSocket represents the connection.
 
-**Intent** Name the constructor that takes route middleware.
+**Goal** Name the constructor that takes route middleware.
 
-**Attribution** Starlette · middleware guide diff
+**Reason** Starlette · middleware guide diff
 
 **Limits** Documentation and constructors only. No runtime or CI evidence.
 
-Only committed files are shown. Check that the branch still points to this revision.
+Check for newer commits and unsaved edits.
 
 ```text
 Report SHA-256 e010a158e2daf0a53f33ae6b610c170272a045e57e13f3a4f7665f237f25252a
@@ -19,7 +19,7 @@ merge 0f08970e5cce0aec4fc1cea7447c262d741795eb · tree 2e433f168ba27e22cc9119f54
 head 12550f1f65e29212329107578e1af85ed902b5b9 · tree 8d47c68946b79340694759386ff99462c13af1b4
 ```
 
-## Git excerpts with the agent’s interpretation
+## Source from Git with notes from the agent
 
 ### guide · Corrected wording.
 

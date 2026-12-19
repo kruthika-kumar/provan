@@ -3,7 +3,9 @@ name: provan-recheck
 description: Revisit an earlier Provan request on a later commit, preserving the original expectation and comparing attributed evidence.
 ---
 
-Use the trusted installed launcher at ~/.provan/0.7.0rc3.dev4/bin/provan (Windows USERPROFILE/.provan/0.7.0rc3.dev4/Scripts/provan.exe) or an absolute launcher supplied by the user. Resolve the user home yourself. Never search the project or PATH for Provan. If absent, ask for installation.
+Use the trusted installed launcher at ~/.provan/0.7.0rc3/bin/provan (Windows USERPROFILE/.provan/0.7.0rc3/Scripts/provan.exe) or an absolute launcher supplied by the user. Resolve the user home yourself. Never search the project or PATH for Provan. If absent, ask for installation.
+
+Explain what changed in short, plain sentences. Start with the original question, the latest evidence and the next step. Explain any technical terms. When sharing, copy only the complete selected folder outside Git. Check for private source first. Ask for original files if the bytes changed. Never rewrite them to pass a check.
 
 Recover the earlier question before searching related Markdown as in provan-review. Verify that earlier explanations still fit the new source. Recheck receipt commits and linked observations. A reported recurrence compares the last comparable check. Do not infer outcomes during gaps.
 

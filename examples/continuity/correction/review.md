@@ -1,14 +1,14 @@
-# Reported value matches the original expectation · selected case only, execution unverified
+# The value matches for this case only · test run unverified
 
-Recheck · Agent review · Pinned excerpts · Interpretation and reported results unverified
+Recheck · Agent review · Source saved from Git · Results unverified
 
-Selected case · below · Expected ₹60 · Latest report ₹60 · Execution unverified
+Selected case · below · Expected ₹60 · Latest report ₹60 · Test run unverified
 
-**Intent** Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.
+**Goal** Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.
 
-**Attribution** The delivery policy measures what the customer pays.
+**Reason** The delivery policy measures what the customer pays.
 
-**Agent interpretation · unverified**
+**What the agent thinks · unverified**
 
 The fee now follows the discounted total
 
@@ -16,7 +16,7 @@ The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correctio
 
 **Limits** Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
 
-Only committed files are shown. Check that the branch still points to this revision.
+Check for newer commits and unsaved edits.
 
 ```text
 Report SHA-256 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94
@@ -29,7 +29,7 @@ Provided handoff 15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed31
 
 ## Recheck
 
-Reported value matches the original expectation · selected case only, execution unverified
+The value matches for this case only · test run unverified
 
 Does the fee change when a coupon takes the total below ₹1,000?
 
@@ -95,7 +95,7 @@ Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000.
 
 **correction** ₹0 · head · imported · Shipping fixture · unverified · charge
 
-## Git excerpts with the agent’s interpretation
+## Source from Git with notes from the agent
 
 ### charge · Which total sets the delivery fee?
 

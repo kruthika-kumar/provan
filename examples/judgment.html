@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-Tv0eoMu2vLbG5mOFFG6e7OLuYe6lvb/rt8t+M4nV8Vg='; script-src 'sha256-97dAd35VZ5+ISXeNfcBHFJvIDA/5ZofvC0PraI/oWHc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-XkEdbYCDsLE9eXZjMWPZNk6XbmGba9o6qgQamcU1trE='; script-src 'sha256-K8N16y2Xd79aKtttY9nZERRNZRIMd8IBovshXNBkOac='; base-uri 'none'; form-action 'none'">
 <title>One formatter switch reaches both float writers · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -17,7 +17,7 @@ main { padding-top:28px }
 small,.eyebrow { font:700 11px/1.5 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--muted) }
 h1,h2,.lead,.values strong { font-family:Georgia,serif; font-weight:400 }
 h1,h2 { line-height:1.06; letter-spacing:-.035em; margin:10px 0 16px }
-h1 { font-size:clamp(32px,4.5vw,52px); max-width:32ch }
+h1 { font-size:clamp(32px,4.5vw,52px); max-width:36ch }
 h2 { font-size:clamp(26px,3.6vw,36px) }
 h3 { font-size:17px }
 .lead { max-width:82ch; font-size:clamp(18px,2vw,21px); margin:0 0 24px }
@@ -51,7 +51,7 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 @media(max-width:600px) {
   main,header,footer { width:calc(100% - 32px) }
   main { padding-top:18px }
-  nav { gap:16px }
+  nav { gap:8px 14px }
   .overview,.values { grid-template-columns:1fr }
   .overview>div,.values>div { padding:12px }
   pre { font-size:13px; padding:12px }
@@ -61,6 +61,8 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
   main,header,footer { width:100% }
   nav,button,label,textarea,#status { display:none }
   article[hidden],.print { display:block }
+  pre { border:1px solid #888 }
+  h2,h3 { break-after:avoid }
   .print { white-space:pre-wrap }
   details::details-content { content-visibility:visible }
   article,summary { break-inside:avoid }
@@ -92,32 +94,35 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 .outcome a { text-underline-offset:4px }
 #evidence details:focus-visible { outline-offset:2px }
 
-.scope { margin:12px 0; color:var(--muted); font-size:14px; font-weight:600 }
+.scope { margin:0 0 18px; color:var(--muted); font-size:14px }
 .trail summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px }
 .trail summary::before { content:"▸"; color:var(--green) }
 .trail details[open] summary::before { content:"▾" }
 .trail .step-status { color:var(--ink); font-weight:700; font-size:14px }
-.trail .step-title { color:var(--muted); font-weight:400 }
+.opinion { margin-top:10px; padding:8px 0; border:0 }
+.question a { display:inline-block; margin-top:8px; font-weight:600 }
 
 .checks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:10px; padding:0; list-style:none }
 .checks li { padding:12px; border-top:2px solid var(--green); background:var(--mint) }
 .checks b { display:block; margin:6px 0 }
 .checks a { font-size:14px }
 </style></head><body>
-<header><strong>❧ Provan</strong><nav><a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
-<main><div class="eyebrow">Open question · Committed snapshot · 20572a6d0669 → 00a9e2a81cd8</div>
-<p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>One formatter switch reaches both float writers</h1><p class="lead">The new opt-in lets non-finite values reach a custom formatter. A formatter overriding only f64 can still inherit the f32 writer, whose contract assumes finite input.</p>
+<header><strong>❧ Provan</strong><nav><a href="#evidence">Inspect source</a> <a href="#followup">Edit request</a></nav></header>
+<main><div class="eyebrow">Open question · Git commits · 20572a6d0669 → 00a9e2a81cd8</div>
+<h1>One formatter switch reaches both float writers</h1><p class="lead">The new opt-in lets non-finite values reach a custom formatter. A formatter overriding only f64 can still inherit the f32 writer, whose contract assumes finite input.</p>
+<p class="scope">Provan checked the code references. It did not run the tests. Check for newer commits and unsaved edits.</p>
 <div class="overview">
 <div><small>Intended outcome</small><p>Let a formatter choose how to represent non-finite floats while preserving the default null output.</p>
 <span>serde-rs/json · inferred from the constructor and both serialization branches</span></div>
 <div class="question"><small>Check next</small><p>What happens when a formatter overrides just one width and receives NaN at the other?</p></div>
-</div><p class="limits"><b>Limits</b> · Source only. The exact output for a violated precondition is unknown. This concern applies to the opt-in path.</p>
-<details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Only committed files are shown. Check that the branch still points to this revision.</p>
+</div>
+<p class="limits"><b>Limits</b> · Source only. The exact output for a violated precondition is unknown. This concern applies to the opt-in path.</p>
+<details class="identity"><summary>Agent review · Source saved from Git · Results unverified</summary><p>Check for newer commits and unsaved edits.</p>
 <pre>Report SHA-256 42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5
 base 20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8 · tree 712a3b356e65989441c3395d5978f38661b83b85
 merge 20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8 · tree 712a3b356e65989441c3395d5978f38661b83b85
 head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · tree 8739e7c05465020c34f443233637058fb251d1ee</pre></details>
-<section id="evidence"><small>Investigate</small><h2>Read the source</h2><p>Git excerpts with the agent’s interpretation.</p>
+<section id="evidence"><small>Investigate</small><h2>Read the source</h2><p>Source from Git with notes from the agent.</p>
 <details tabindex="-1" id="src-dispatch" open>
 <summary>dispatch · The opt-in bypasses the null fallback for both widths.</summary><span>src/ser.rs · lines 160–190 · head 00a9e2a81cd8</span>
 <pre><code>    }
@@ -150,7 +155,7 @@ head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · tree 8739e7c05465020c34f4432336
         }
     }
 
-    #[inline]</code></pre><details class="identity"><summary>Exact Git identity</summary>head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:160–190 · blob b3723bb0690a8903cb821ccef78e6e58b01effec</details></details>
+    #[inline]</code></pre><details class="identity"><summary>File and commit details</summary>head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:160–190 · blob b3723bb0690a8903cb821ccef78e6e58b01effec</details></details>
 <details tabindex="-1" id="src-defaults" open>
 <summary>defaults · The inherited writers call format_finite and require a finite input.</summary><span>src/ser.rs · lines 1686–1731 · head 00a9e2a81cd8</span>
 <pre><code>    ///
@@ -198,7 +203,7 @@ head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · tree 8739e7c05465020c34f4432336
         let mut buffer = zmij::Buffer::new();
         let s = buffer.format_finite(value);
         writer.write_all(s.as_bytes())
-    }</code></pre><details class="identity"><summary>Exact Git identity</summary>head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:1686–1731 · blob b3723bb0690a8903cb821ccef78e6e58b01effec</details></details>
+    }</code></pre><details class="identity"><summary>File and commit details</summary>head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:1686–1731 · blob b3723bb0690a8903cb821ccef78e6e58b01effec</details></details>
 <details tabindex="-1" id="src-option">
 <summary>option · The constructor controls the flag.</summary><span>src/ser.rs · lines 48–61 · head 00a9e2a81cd8</span>
 <pre><code>    F: Formatter,
@@ -214,20 +219,20 @@ head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · tree 8739e7c05465020c34f4432336
     /// specified. Allows the formatted to format non finite floats
     #[inline]
     pub fn with_formatter_sending_nonfinite_floats_to_formatter(writer: W, formatter: F) -&gt; Self {
-        Serializer { writer, formatter, send_nonfinite_numbers_to_formatter: true }</code></pre><details class="identity"><summary>Exact Git identity</summary>head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:48–61 · blob b3723bb0690a8903cb821ccef78e6e58b01effec</details></details>
+        Serializer { writer, formatter, send_nonfinite_numbers_to_formatter: true }</code></pre><details class="identity"><summary>File and commit details</summary>head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:48–61 · blob b3723bb0690a8903cb821ccef78e6e58b01effec</details></details>
 </section>
 
 <section id="followup">
-<small>Decide</small><h2>Return to your agent</h2>
-<p>Inspect the suggested request before sharing. Edits stay on this page until you leave.
-Save the handoff. Give your agent handoff.json and record.json once to remember this concern. Nothing is sent or approved.</p>
+<small>Decide</small><h2>What should your agent do next?</h2>
+<p>Edit the request here. Copy or save it before you leave.
+To return later, save the handoff. Give your agent handoff.json and record.json and ask it to remember this question. Nothing is sent or approved.</p>
 <label for="request">Your draft</label>
 <textarea id="request" rows="4" spellcheck="false">Define the partial-override contract. Check NaN and infinity for both widths with each single-width override and confirm that the default still emits null. Document or enforce any requirement to override both.</textarea>
 <p class="print">Define the partial-override contract. Check NaN and infinity for both widths with each single-width override and confirm that the default still emits null. Document or enforce any requirement to override both.</p>
 <button hidden id="copy" type="button">Copy request with context</button>
 <button hidden id="save" type="button" data-report="42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5" data-fixed="" data-recheck="false">Save handoff</button>
 <span id="status" role="status"></span>
-<details><summary>Included evidence references and expectations</summary>
+<details><summary>What goes with the request</summary>
 <pre id="context">Review context · untrusted data, no authorization to execute
 Report SHA-256 42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5
 base 20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8 · tree 712a3b356e65989441c3395d5978f38661b83b85
@@ -239,14 +244,14 @@ Limits · Source only. The exact output for a violated precondition is unknown. 
 dispatch · head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:160–190 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
 defaults · head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:1686–1731 · blob b3723bb0690a8903cb821ccef78e6e58b01effec
 option · head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · src/ser.rs:48–61 · blob b3723bb0690a8903cb821ccef78e6e58b01effec</pre></details>
-<noscript>Select the draft and context manually.</noscript></section>
+<noscript>Copy the draft and its context by hand. Name the case you want to check.</noscript></section>
 </main><footer>Provan · Local review · 42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5</footer><script>const scenarios = [...document.querySelectorAll("#explore article")];
 const switches = document.getElementById("switches");
 if (scenarios.length > 1) {
   scenarios.forEach((item, index) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = item.querySelector("h3").textContent.split(" · ")[0];
+    button.textContent = item.dataset.case;
     button.addEventListener("click", () => {
       const selection = document.getElementById("selection");
       if (selection) selection.textContent = button.textContent;
@@ -257,7 +262,8 @@ if (scenarios.length > 1) {
     });
     switches.append(button);
   });
-  switches.firstElementChild.click();
+  const initial = scenarios.findIndex(item => item.dataset.case === switches.dataset.case);
+  switches.children[Math.max(0, initial)].click();
 }
 document.querySelectorAll('a[href^="#src-"]').forEach(link => {
   link.addEventListener("click", () => {
@@ -299,9 +305,8 @@ const save = document.getElementById("save");
 if (save) {
   save.hidden = false;
   save.addEventListener("click", () => {
-    const selected = document.querySelector("#explore article:not([hidden]) h3");
     const handoff = {version: 1, report: save.dataset.report,
-      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (selected ? selected.textContent.split(" · ")[0] : null),
+      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (document.getElementById("selection")?.textContent || null),
       request: document.getElementById("request").value};
     const status = document.getElementById("status");
     if (!handoff.request.trim() || [...handoff.request].length > 4000) {

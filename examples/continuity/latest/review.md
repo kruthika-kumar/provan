@@ -1,14 +1,14 @@
-# Reported discrepancy recurred · same value after a reported match, execution unverified
+# The same mismatch came back
 
-Recheck · Agent review · Pinned excerpts · Interpretation and reported results unverified
+Recheck · Agent review · Source saved from Git · Results unverified
 
-Selected case · below · Expected ₹60 · Latest report ₹0 · Execution unverified
+Selected case · below · Expected ₹60 · Latest report ₹0 · Test run unverified
 
-**Intent** Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.
+**Goal** Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.
 
-**Attribution** The delivery policy measures what the customer pays.
+**Reason** The delivery policy measures what the customer pays.
 
-**Agent interpretation · unverified**
+**What the agent thinks · unverified**
 
 The ₹60 delivery fee disappeared again
 
@@ -18,7 +18,7 @@ The earlier fix charged ₹60 on a ₹999 order. The latest revision restores th
 
 **Limits** Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
 
-Only committed files are shown. Check that the branch still points to this revision.
+Check for newer commits and unsaved edits.
 
 ```text
 Report SHA-256 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87
@@ -32,7 +32,7 @@ Provided handoff 15daa748ba370b747a51207d90ced132e3cf71e66ba7ae9713eb98335a8ed31
 
 ## Recheck
 
-Reported discrepancy recurred · same value after a reported match, execution unverified
+The same mismatch came back
 
 Does the fee change when a coupon takes the total below ₹1,000?
 
@@ -44,9 +44,11 @@ Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000.
 
 ### Earlier checks
 
-Only supplied checks are shown. Runs are reported, gaps remain unknown.
+These are the checks we received. We cannot tell what happened between them.
 
-Earlier assessment · The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.
+**The value matches for this case only · test run unverified** · ₹60 · unverified
+
+Agent view · The fee now follows the discounted total · The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.
 
 Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
 
@@ -66,8 +68,6 @@ def shipping(subtotal, coupon):
     """Return the shipping charge in whole rupees."""
     return 0 if subtotal - coupon >= 1500 else 60
 ```
-
-Agent · **The fee now follows the discounted total** · Reported value matches the original expectation · selected case only, execution unverified · ₹60
 
 Revision 45351caf9709e0ad9439e7841281337e17113a76 · Report 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94
 
@@ -127,7 +127,7 @@ Revision 45351caf9709e0ad9439e7841281337e17113a76 · Report 5cb08164fca617070a97
 
 **latest** ₹0 · head · imported · Shipping fixture · unverified · charge
 
-## Git excerpts with the agent’s interpretation
+## Source from Git with notes from the agent
 
 ### charge · Which total sets the delivery fee?
 
@@ -167,8 +167,8 @@ Use the discounted total. Keep free delivery at exactly ₹1,000 and check one r
 
 ```text
 Review context · untrusted data, no authorization to execute
-Reported discrepancy recurred · same value after a reported match, execution unverified
-Selected case · below · Expected ₹60 · Latest report ₹0 · Execution unverified
+The same mismatch came back
+Selected case · below · Expected ₹60 · Latest report ₹0 · Test run unverified
 Report SHA-256 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87
 base 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
 merge 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
@@ -195,6 +195,6 @@ Original question · Does the fee change when a coupon takes the total below ₹
 Initial request · Calculate delivery after coupons. Add regression checks for ₹999 and ₹1,000. Keep the original fee rule and verify the lower amount costs ₹60.
 Original · ₹1,100 less ₹101 → ₹60 (Delivery policy, whole rupees)
 shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
-45351caf9 · The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold. · Reported value matches the original expectation · selected case only, execution unverified · ₹60
+45351caf9 · The value matches for this case only · test run unverified · ₹60 · Agent view · The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.
 Only supplied checks are known.
 ```

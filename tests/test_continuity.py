@@ -44,7 +44,7 @@ class Recheck(unittest.TestCase):
 
     def test_compare_one_reported_head_value(self):
         def status():
-            return assess(self.old, self.new, self.prior, self.current, None)
+            return assess(self.old, self.new, self.prior, self.current, None)[0]
 
         self.assertIn("matches", status())
         self.assertIn("unverified", status())
@@ -67,14 +67,14 @@ class Recheck(unittest.TestCase):
         self.current["sources"][0]["side"] = "base"
         self.assertIn("Unresolved", status())
         self.assertIn(
-            "Intent changed", assess(self.old, self.new, self.prior, self.current, "new rule")
+            "Intent changed", assess(self.old, self.new, self.prior, self.current, "new rule")[0]
         )
-        self.assertIn("missing", assess(self.old, None, self.prior, self.current, None))
-        self.assertIn("judgment", assess(None, None, self.prior, self.current, None))
+        self.assertIn("missing", assess(self.old, None, self.prior, self.current, None)[0])
+        self.assertIn("judgment", assess(None, None, self.prior, self.current, None)[0])
 
     def test_recheck_cannot_drop_a_declared_revision(self):
         def status():
-            return assess(self.old, self.new, self.prior, self.current, None)
+            return assess(self.old, self.new, self.prior, self.current, None)[0]
 
         self.assertIn("matches", status())
         checks = [dict(label="Receipt", source="fn", value="reported")]
@@ -86,7 +86,7 @@ class Recheck(unittest.TestCase):
     def test_no_test_on_either_side_is_not_a_changed_test(self):
         for case in (self.old, self.new):
             del case["test"]
-        status = assess(self.old, self.new, self.prior, self.current, None)
+        status = assess(self.old, self.new, self.prior, self.current, None)[0]
         self.assertIn("no test", status)
         self.assertNotIn("matches", status)
 
@@ -141,7 +141,7 @@ class Recheck(unittest.TestCase):
             self.assertTrue(limited_md.startswith("# Not comparable"))
             for text in (limited_html, limited_md):
                 self.assertIn("Latest report value", text)
-                self.assertLess(text.index("Agent interpretation"), text.index("Everything passed"))
+                self.assertLess(text.index("What the agent thinks"), text.index("Everything passed"))
                 self.assertIn("Recheck the original case", text)
             self.assertNotIn(">Close it</textarea>", limited_html)
             self.assertEqual(bindable["request"], "Close it")

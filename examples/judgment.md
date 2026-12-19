@@ -1,18 +1,18 @@
 # One formatter switch reaches both float writers
 
-Open question · Agent review · Pinned excerpts · Interpretation and reported results unverified
+Open question · Agent review · Source saved from Git · Results unverified
 
 The new opt-in lets non-finite values reach a custom formatter. A formatter overriding only f64 can still inherit the f32 writer, whose contract assumes finite input.
 
-**Intent** Let a formatter choose how to represent non-finite floats while preserving the default null output.
+**Goal** Let a formatter choose how to represent non-finite floats while preserving the default null output.
 
-**Attribution** serde-rs/json · inferred from the constructor and both serialization branches
+**Reason** serde-rs/json · inferred from the constructor and both serialization branches
 
 **Check next** What happens when a formatter overrides just one width and receives NaN at the other?
 
 **Limits** Source only. The exact output for a violated precondition is unknown. This concern applies to the opt-in path.
 
-Only committed files are shown. Check that the branch still points to this revision.
+Check for newer commits and unsaved edits.
 
 ```text
 Report SHA-256 42c4e21925b6fcbb59d99d5e19ba8c3d8d8fa3889703ecf7685dad33db841ad5
@@ -21,7 +21,7 @@ merge 20572a6d066958542d79cdd6cf1a7cd9f0c8e1f8 · tree 712a3b356e65989441c3395d5
 head 00a9e2a81cd8eb645bda89d14d4aff054e02003d · tree 8739e7c05465020c34f443233637058fb251d1ee
 ```
 
-## Git excerpts with the agent’s interpretation
+## Source from Git with notes from the agent
 
 ### dispatch · The opt-in bypasses the null fallback for both widths.
 

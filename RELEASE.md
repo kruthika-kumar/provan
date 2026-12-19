@@ -1,24 +1,28 @@
-# Provan 0.7.0rc2 · Local preview
+# Provan 0.7.0rc3 · Local preview
 
-This preview fixes a Windows installation problem. Agents can now read the installed skill path even when the user’s directory contains characters outside the local code page. The Git lookup now checks directory identity even when a path has a short name or different capitalization. Reports put the evidence limits near the title. A recheck now says when neither revision names a test.
+You can now return to a saved question after several attempts. The report puts the original rule and the latest result first. It shows earlier checks and flags missing evidence. You can also follow a reported result across several parts of an application.
 
-[Install or roll back](INSTALL.md) · [Earlier Windows preview](https://github.com/kruthika-kumar/provan/releases/tag/v0.7.0rc1)
+[Install or roll back](INSTALL.md) · [Earlier preview](https://github.com/kruthika-kumar/provan/releases/tag/v0.7.0rc2)
 
-## Compatibility
+## Where to use it
 
-| Capability | What to check |
-|---|---|
-| Local CLI | [Installed-package checks](https://github.com/kruthika-kumar/provan/actions/workflows/qualify.yml) cover Windows, macOS and Linux with Python 3.11 and 3.15. Check the run for your revision. |
-| Browser | Open the self-contained HTML locally. JavaScript enables switching cases, copying and saving a handoff. The Markdown report works without a browser. |
-| Codex and Claude Code | Both have demonstrated Windows reviews with project skills and a supplied launcher. See the [release notes](https://github.com/kruthika-kumar/provan/releases/tag/v0.7.0rc2) for the exact user-level trials. Host permissions and discovery vary. |
-| Other agents | Use the same [Agent Skills](https://agentskills.io/specification) files manually. No other host is certified. |
+- Use a trusted local checkout with Git, Python 3.11 or later and complete history for the commits under review. Provan never fetches missing code.
+- Start on Windows. Check the [installed package tests](https://github.com/kruthika-kumar/provan/actions/workflows/qualify.yml) for your version and system. The test matrix includes Linux and macOS. A job listed there may not have run for your version.
+- Codex and Claude Code can use the supplied skills. You may need to name a skill or give your agent its instructions and the full path to the program. A package test does not test a signed-in agent.
+- Use a recent desktop browser for the interactive report. JavaScript enables case selection, copy and save. Without it, read the report and copy the request by hand. The Markdown file works on its own.
 
-A passing package check does not test a signed-in agent. The reports contain agent judgments and reported results. Provan verifies Git locations and compares declared values literally. It cannot authenticate authors, runs or conclusions.
+## What a result means
 
-Keep the original review, handoff and earlier rechecks. Use a complete, trusted local Git store. Uncommitted edits stay outside the report. No automatic fetch. Legacy assurance and Shiproom formats are unsupported.
+Provan checks the saved code against Git. It compares the exact words or numbers supplied for the selected case. It checks that the input, rule, test, setup and source of the result still agree. A new test or a missing result can leave the question open. A repeated wrong value can have a different cause.
+
+A receipt cannot prove who wrote it or whether a test ran. A missing last check may leave no trace. Keep the originals. Older manual handoffs need both the review record and the saved request. Early Shiproom formats do not work.
 
 ## Reproduce the example
 
-With the verified launcher on a trusted PATH, run `python examples/continuity/replay.py NEW_DIRECTORY` from this checkout. It rebuilds the history with saved observations. It does not execute the example functions.
+With the verified program first on a trusted PATH, run `python examples/continuity/replay.py NEW_DIRECTORY` from this checkout. It reads saved values and builds a local Git example. It does not run the shop code.
 
-To contribute, build in a clean environment with `python -m build` and run `python .github/installed.py dist`. Include the user-visible case, a negative control and any change in trust assumptions.
+## Contribute
+
+Describe what someone saw and what they expected. Include the smallest case that shows the problem and a valid case that should keep working. Explain any changes to how Provan handles private data or checks evidence.
+
+Use a clean Python environment with the build package. Run `python -m build`, then `python .github/installed.py dist`. This checks both the ready-to-install package and the source archive outside your checkout. Keep private reports out of contributions.

@@ -1,18 +1,18 @@
 # A ₹1 change should bring back the delivery fee
 
-Open question · Agent review · Pinned excerpts · Interpretation and reported results unverified
+Open question · Agent review · Source saved from Git · Results unverified
 
 A ₹100 coupon leaves exactly ₹1,000 in the basket. Take one rupee more off and delivery should cost ₹60. The proposed rule still charges ₹0. The corrected example charges ₹60.
 
-**Intent** Lower the free delivery threshold from ₹1,500 to ₹1,000, measured after discounts.
+**Goal** Lower the free delivery threshold from ₹1,500 to ₹1,000, measured after discounts.
 
-**Attribution** Provan’s seeded demonstration · policy.json and the original function
+**Reason** Provan’s seeded demonstration · policy.json and the original function
 
 **Check next** Which amount does the threshold use? Compare the ₹101 and ₹100 coupons, then inspect the condition.
 
 **Limits** Three implementations coexist at the same commit. Results come from the stored fixture run. The corrected example is separate from the proposal. All three author checks passed on the proposal.
 
-Only committed files are shown. Check that the branch still points to this revision.
+Check for newer commits and unsaved edits.
 
 ```text
 Report SHA-256 8f62c4cd764cd3b44c6a06c9d041c4edbf58ce55dd12d86333074a2bc7a5d0e2
@@ -73,7 +73,7 @@ head 94bd06195d5c9fbbde8f553de5e869c29180223c · tree 9b432fdbc2a1aca30963ca6d49
 
 **Corrected example** ₹60 · head · imported · run.py · observations.json · unverified · fixed
 
-## Git excerpts with the agent’s interpretation
+## Source from Git with notes from the agent
 
 ### bug · The proposal compares the full basket.
 

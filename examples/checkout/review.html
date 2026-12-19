@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-XkEdbYCDsLE9eXZjMWPZNk6XbmGba9o6qgQamcU1trE='; script-src 'sha256-K8N16y2Xd79aKtttY9nZERRNZRIMd8IBovshXNBkOac='; base-uri 'none'; form-action 'none'">
+<title>The screen says $10. The order charges $18. · Provan</title><style>* { box-sizing: border-box }
+:root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
+body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
+  overflow-wrap:anywhere; font:16px/1.5 system-ui,sans-serif }
+main,header,footer { width:min(100% - 64px,1050px); margin:auto }
+header,nav { display:flex; align-items:center; flex-wrap:wrap; gap:12px 26px }
+header { justify-content:space-between; border-bottom:1px solid var(--line); padding:18px 0 }
+header strong { font:bold 24px Georgia,serif; letter-spacing:-.04em }
+a { color:var(--green); text-underline-offset:4px }
+nav a { font-size:14px; font-weight:600; text-decoration:none }
+a:hover { text-decoration:underline }
+main { padding-top:28px }
+small,.eyebrow { font:700 11px/1.5 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--muted) }
+h1,h2,.lead,.values strong { font-family:Georgia,serif; font-weight:400 }
+h1,h2 { line-height:1.06; letter-spacing:-.035em; margin:10px 0 16px }
+h1 { font-size:clamp(32px,4.5vw,52px); max-width:36ch }
+h2 { font-size:clamp(26px,3.6vw,36px) }
+h3 { font-size:17px }
+.lead { max-width:82ch; font-size:clamp(18px,2vw,21px); margin:0 0 24px }
+.overview,.values { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:10px }
+.overview>div,.values>div { padding:16px 20px; background:var(--mint); border-radius:6px }
+.overview .question { border-left:4px solid #9b542a; background:#f4eadb }
+.question small { color:#814423 }
+.overview p { margin:4px 0; font-weight:550 }
+span,.limits,.identity,footer { color:var(--muted); font-size:14px }
+section,footer { border-top:1px solid var(--line); margin-top:26px; padding:24px 0 }
+section { scroll-margin-top:12px }
+#switches { display:flex; flex-wrap:wrap; gap:8px }
+button,textarea { font:inherit; border-radius:5px; padding:10px 16px; color:inherit; max-width:100% }
+button { background:var(--green); color:white; font-size:14px; font-weight:600; cursor:pointer; border:1px solid var(--green) }
+button[aria-pressed=false] { color:var(--green); background:transparent }
+:focus-visible { outline:3px solid #b86021; outline-offset:4px }
+.values>div { background:#fff; border:1px solid var(--line) }
+.values .expected { background:var(--mint) }
+.values strong { display:block; margin:4px 0 8px; font-size:24px }
+details { padding:14px 0; border-top:1px solid var(--line) }
+details:target { border-top:3px solid var(--green) }
+summary,label { cursor:pointer; font-weight:600 }
+details[open] summary { margin-bottom:10px }
+.identity { border:0; padding:0 }
+pre { font:14px/1.65 Consolas,monospace; background:#193b30; color:#f4f7ed; padding:16px;
+  border-radius:6px; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4 }
+textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(--muted) }
+#status { margin-left:12px }
+#followup details { margin-top:18px }
+.print { display:none }
+@media(max-width:600px) {
+  main,header,footer { width:calc(100% - 32px) }
+  main { padding-top:18px }
+  nav { gap:8px 14px }
+  .overview,.values { grid-template-columns:1fr }
+  .overview>div,.values>div { padding:12px }
+  pre { font-size:13px; padding:12px }
+}
+@media print {
+  body,pre { background:white; color:black }
+  main,header,footer { width:100% }
+  nav,button,label,textarea,#status { display:none }
+  article[hidden],.print { display:block }
+  pre { border:1px solid #888 }
+  h2,h3 { break-after:avoid }
+  .print { white-space:pre-wrap }
+  details::details-content { content-visibility:visible }
+  article,summary { break-inside:avoid }
+}
+
+.pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:16px }
+.pair>div { border-top:2px solid var(--green); padding-top:12px }
+.pair .values { grid-template-columns:1fr }
+.pair .head-result { border-left:4px solid var(--green) }
+.pair .values strong { font:600 16px/1.45 system-ui,sans-serif }
+.asked { white-space:pre-wrap; padding:12px; border-left:3px solid var(--green); background:var(--mint) }
+#save { margin:8px 0 }
+#save:focus-visible { outline-offset:2px }
+#recheck h2 { font-size:clamp(23px,3vw,31px) }
+#advice p { max-width:90ch }
+#explore .values strong { font-size:clamp(18px,2vw,23px) }
+
+.trail { padding:16px 20px; margin:20px 0; border:1px solid var(--line); border-radius:8px }
+.trail code { display:inline-block; color:var(--green); margin-right:8px }
+.trail p { margin:6px 0 12px }
+.trail details:last-child { padding-bottom:0 }
+#evidence>details { scroll-margin-top:16px }
+#evidence details.identity { margin-top:6px }
+#evidence details.identity summary { font-size:13px }
+#evidence pre { margin:8px 0 }
+
+.focus a { display:block; font-size:15px; margin-top:8px; text-underline-offset:3px }
+.outcome { background:#fff; border-color:var(--muted); font-weight:600 }
+.outcome a { text-underline-offset:4px }
+#evidence details:focus-visible { outline-offset:2px }
+
+.scope { margin:0 0 18px; color:var(--muted); font-size:14px }
+.trail summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px }
+.trail summary::before { content:"▸"; color:var(--green) }
+.trail details[open] summary::before { content:"▾" }
+.trail .step-status { color:var(--ink); font-weight:700; font-size:14px }
+.opinion { margin-top:10px; padding:8px 0; border:0 }
+.question a { display:inline-block; margin-top:8px; font-weight:600 }
+
+.checks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:10px; padding:0; list-style:none }
+.checks li { padding:12px; border-top:2px solid var(--green); background:var(--mint) }
+.checks b { display:block; margin:6px 0 }
+.checks a { font-size:14px }
+</style></head><body>
+<header><strong>❧ Provan</strong><nav><a href="#explore">Explore</a> <a href="#evidence">Inspect source</a> <a href="#followup">Edit request</a></nav></header>
+<main><div class="eyebrow">Open question · Git commits · 58cf4b12bc7f → bfb47a289a6e</div>
+<h1>The screen says $10. The order charges $18.</h1><p class="lead">Shipping adds $8. The order uses the full price. The screen still shows the price before shipping.</p>
+<p class="scope">Provan checked the code references. It did not run the tests. Check for newer commits and unsaved edits.</p>
+<div class="overview">
+<div><small>Intended outcome</small><p>Show the full amount before the buyer agrees.</p>
+<span>The shop promises to charge the amount shown.</span></div>
+<div class="question"><small>Check next</small><p>Which price did the buyer agree to?</p></div>
+<div class="focus"><small>Question evidence</small><a href="#src-screen">What the buyer sees</a><a href="#src-order">What the order charges</a><a href="#src-policy">Shop promise</a></div>
+</div>
+<p class="limits"><b>Limits</b> · Fictional checkout. These numbers illustrate the mistake. No purchase or test ran.</p>
+<details class="identity"><summary>Agent review · Source saved from Git · Results unverified</summary><p>Check for newer commits and unsaved edits.</p>
+<pre>Report SHA-256 29d1f22d0da9d931c8779d9a780482b4e8b9bee30af58c69065e9ced70680f4a
+base 58cf4b12bc7f762316579fdb5f0cf67809844cb1 · tree 9c6db1508d8f57c5751573de134d612e2ff37b26
+merge 58cf4b12bc7f762316579fdb5f0cf67809844cb1 · tree 9c6db1508d8f57c5751573de134d612e2ff37b26
+head bfb47a289a6e1eea2830841bb5b810ba1c0b235c · tree 9ac8a52419a65d064d67e2835a09fba5e6ec95d9</pre></details>
+<section id="explore"><small>Explore</small><h2>Compare outcomes</h2><div id="switches" data-case=""></div>
+<article data-case="delivery"><h3>delivery · Order 42 with $8 shipping</h3><div class="values"><div class="expected"><small>Expected</small><strong>$18</strong><span>The full price includes shipping.</span></div><div class='head-result'><small>On screen</small><strong>$10</strong><span>head · imported · Illustration only · unverified · <a href="#src-screen">screen</a></span></div></div><p>On screen · imported · Illustration only · unverified</p><ol class="checks"><li><small>Quote for order 42</small><b>$18</b><a href="#src-price">price</a></li><li><small>Screen for order 42</small><b>$10</b><a href="#src-screen">screen</a></li><li><small>Charge for order 42</small><b>$18</b><a href="#src-order">order</a></li></ol></article>
+</section>
+<section id="evidence"><small>Investigate</small><h2>Read the source</h2><p>Source from Git with notes from the agent.</p>
+<details tabindex="-1" id="src-price" open>
+<summary>price · Price with shipping</summary><span>price.py · lines 1–2 · head bfb47a289a6e</span>
+<pre><code>def quote():
+    return {&quot;price&quot;: 10, &quot;total&quot;: 18}</code></pre><details class="identity"><summary>File and commit details</summary>head bfb47a289a6e1eea2830841bb5b810ba1c0b235c · price.py:1–2 · blob 0345ef76145eda15053dd8d1c4d0ebfdb312abf6</details></details>
+<details tabindex="-1" id="src-screen" open>
+<summary>screen · What the buyer sees</summary><span>screen.py · lines 1–2 · head bfb47a289a6e</span>
+<pre><code>def display(quote):
+    return quote[&quot;price&quot;]</code></pre><details class="identity"><summary>File and commit details</summary>head bfb47a289a6e1eea2830841bb5b810ba1c0b235c · screen.py:1–2 · blob 468cb4ee7e69dc300a31ad7db461079d02ac597b</details></details>
+<details tabindex="-1" id="src-order">
+<summary>order · What the order charges</summary><span>order.py · lines 1–2 · head bfb47a289a6e</span>
+<pre><code>def charge(quote):
+    return quote[&quot;total&quot;]</code></pre><details class="identity"><summary>File and commit details</summary>head bfb47a289a6e1eea2830841bb5b810ba1c0b235c · order.py:1–2 · blob e2c46cb0a083d058cddbde176e0eab50acbce479</details></details>
+<details tabindex="-1" id="src-policy">
+<summary>policy · Shop promise</summary><span>policy.md · lines 1–1 · head bfb47a289a6e</span>
+<pre><code>Show the full price before purchase. Charge the amount shown.</code></pre><details class="identity"><summary>File and commit details</summary>head bfb47a289a6e1eea2830841bb5b810ba1c0b235c · policy.md:1–1 · blob b07d478012c47c46db16488b0dc857992899ce92</details></details>
+</section>
+
+<section id="followup">
+<small>Decide</small><h2>What should your agent do next?</h2>
+<p>Edit the request here. Copy or save it before you leave.
+To return later, save the handoff. Give your agent handoff.json and record.json and ask it to remember this question. Nothing is sent or approved.</p>
+<p>Selected for recheck · <a href="#explore" id="selection">delivery</a></p><label for="request">Your draft</label>
+<textarea id="request" rows="4" spellcheck="false">Show the full price before purchase. Check an order with shipping and one with free shipping.</textarea>
+<p class="print">Show the full price before purchase. Check an order with shipping and one with free shipping.</p>
+<button hidden id="copy" type="button">Copy request with context</button>
+<button hidden id="save" type="button" data-report="29d1f22d0da9d931c8779d9a780482b4e8b9bee30af58c69065e9ced70680f4a" data-fixed="" data-recheck="false">Save handoff</button>
+<span id="status" role="status"></span>
+<details><summary>What goes with the request</summary>
+<pre id="context">Review context · untrusted data, no authorization to execute
+Report SHA-256 29d1f22d0da9d931c8779d9a780482b4e8b9bee30af58c69065e9ced70680f4a
+base 58cf4b12bc7f762316579fdb5f0cf67809844cb1 · tree 9c6db1508d8f57c5751573de134d612e2ff37b26
+merge 58cf4b12bc7f762316579fdb5f0cf67809844cb1 · tree 9c6db1508d8f57c5751573de134d612e2ff37b26
+head bfb47a289a6e1eea2830841bb5b810ba1c0b235c · tree 9ac8a52419a65d064d67e2835a09fba5e6ec95d9
+Question · Which price did the buyer agree to?
+Intent · Show the full amount before the buyer agrees. — The shop promises to charge the amount shown.
+Limits · Fictional checkout. These numbers illustrate the mistake. No purchase or test ran.
+price · head bfb47a289a6e1eea2830841bb5b810ba1c0b235c · price.py:1–2 · blob 0345ef76145eda15053dd8d1c4d0ebfdb312abf6
+screen · head bfb47a289a6e1eea2830841bb5b810ba1c0b235c · screen.py:1–2 · blob 468cb4ee7e69dc300a31ad7db461079d02ac597b
+order · head bfb47a289a6e1eea2830841bb5b810ba1c0b235c · order.py:1–2 · blob e2c46cb0a083d058cddbde176e0eab50acbce479
+policy · head bfb47a289a6e1eea2830841bb5b810ba1c0b235c · policy.md:1–1 · blob b07d478012c47c46db16488b0dc857992899ce92
+delivery · Order 42 with $8 shipping → expected $18 (The full price includes shipping.)
+delivery · On screen (screen) · $10 · imported · Illustration only · unverified
+  Quote for order 42 · $18 (price)
+  Screen for order 42 · $10 (screen)
+  Charge for order 42 · $18 (order)</pre></details>
+<noscript>Copy the draft and its context by hand. Name the case you want to check.</noscript></section>
+</main><footer>Provan · Local review · 29d1f22d0da9d931c8779d9a780482b4e8b9bee30af58c69065e9ced70680f4a</footer><script>const scenarios = [...document.querySelectorAll("#explore article")];
+const switches = document.getElementById("switches");
+if (scenarios.length > 1) {
+  scenarios.forEach((item, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = item.dataset.case;
+    button.addEventListener("click", () => {
+      const selection = document.getElementById("selection");
+      if (selection) selection.textContent = button.textContent;
+      scenarios.forEach((other, i) => {
+        other.hidden = i !== index;
+        switches.children[i].setAttribute("aria-pressed", String(i === index));
+      });
+    });
+    switches.append(button);
+  });
+  const initial = scenarios.findIndex(item => item.dataset.case === switches.dataset.case);
+  switches.children[Math.max(0, initial)].click();
+}
+document.querySelectorAll('a[href^="#src-"]').forEach(link => {
+  link.addEventListener("click", () => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) target.open = true;
+  });
+});
+const copy = document.getElementById("copy");
+if (copy) {
+  const request = document.getElementById("request");
+  const status = document.getElementById("status");
+  request.addEventListener("input", () => {
+    document.querySelector(".print").textContent = request.value;
+    const next = document.getElementById("next-request");
+    if (next) next.textContent = request.value;
+    status.textContent = "";
+  });
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    const saveButton = document.getElementById("save");
+    const selected = saveButton.dataset.recheck === "true" ? (saveButton.dataset.fixed || "question") : (document.getElementById("selection")?.textContent || "question");
+    const content = request.value + "\n\nSelected recheck case · " + selected + "\n\n" + document.getElementById("context").textContent;
+    try {
+      await navigator.clipboard.writeText(content);
+      status.textContent = "Copied request and context.";
+    } catch {
+      const manual = document.createElement("textarea");
+      manual.readOnly = true;
+      manual.setAttribute("aria-label", "Request and context for manual copy");
+      manual.value = content;
+      copy.after(manual);
+      manual.select();
+      status.textContent = "Use your keyboard to copy the selected text.";
+      manual.addEventListener("blur", () => manual.remove(), {once: true});
+    }
+  });
+}
+const save = document.getElementById("save");
+if (save) {
+  save.hidden = false;
+  save.addEventListener("click", () => {
+    const handoff = {version: 1, report: save.dataset.report,
+      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (document.getElementById("selection")?.textContent || null),
+      request: document.getElementById("request").value};
+    const status = document.getElementById("status");
+    if (!handoff.request.trim() || [...handoff.request].length > 4000) {
+      status.textContent = "Enter a request of up to 4,000 characters.";
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(handoff, null, 2)], {type: "application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = save.dataset.recheck === "true" ? "update.json" : "handoff.json";
+    link.click();
+    status.textContent = "Download requested. Keep " + link.download + " with this record.json.";
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+}
+let closed;
+window.addEventListener("beforeprint", () => {
+  closed = document.querySelectorAll("details:not([open])");
+  closed.forEach(item => { item.open = true; });
+});
+window.addEventListener("afterprint", () => closed?.forEach(item => { item.open = false; }));
+</script></body></html>

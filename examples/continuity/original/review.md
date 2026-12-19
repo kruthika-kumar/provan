@@ -1,12 +1,12 @@
 # A coupon makes delivery free by mistake
 
-Open question · Agent review · Pinned excerpts · Interpretation and reported results unverified
+Open question · Agent review · Source saved from Git · Results unverified
 
 A ₹101 coupon brings the total to ₹999. The checkout still uses the ₹1,100 basket and waives the fee. Ask for a check on both sides of the threshold.
 
-**Intent** Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.
+**Goal** Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.
 
-**Attribution** The delivery policy measures what the customer pays.
+**Reason** The delivery policy measures what the customer pays.
 
 **Check next** Does the fee change when a coupon takes the total below ₹1,000?
 
@@ -14,7 +14,7 @@ A ₹101 coupon brings the total to ₹999. The checkout still uses the ₹1,100
 
 **Limits** Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
 
-Only committed files are shown. Check that the branch still points to this revision.
+Check for newer commits and unsaved edits.
 
 ```text
 Report SHA-256 ea2cc03204cabf781c6f0e9953f93eadd6b6b710791ea87f4fa668c24538a777
@@ -55,7 +55,7 @@ head 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce424
 
 **original** ₹0 · head · imported · Shipping fixture · unverified · charge
 
-## Git excerpts with the agent’s interpretation
+## Source from Git with notes from the agent
 
 ### charge · Which total sets the delivery fee?
 

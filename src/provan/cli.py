@@ -197,7 +197,7 @@ def observation(record, scenario):
 
 def limitation(old, new, prior, current, change):
     if change is not None:
-        return "Intent changed by declaration · review separately against the new requirement"
+        return "Intent changed · check the new rule separately"
     if old is None:
         return "Open for judgment · original question retained, no selected scenario"
     if new is None:
@@ -211,23 +211,26 @@ def limitation(old, new, prior, current, change):
             return f"Not comparable · {key} changed or missing"
     before, after = observation(prior, old), observation(current, new)
     if not before or not after:
-        return "Unresolved · need one available head result per report"
+        return "Unresolved · each report needs one result for the change"
     if "revision" in before and "revision" not in after:
         return "Not comparable · new observation lacks its revision and linked checks"
     if (before["producer"], before["status"]) != (after["producer"], after["status"]):
-        return "Not comparable · reported producer or evidence class changed"
+        return "Not comparable · the source or type of evidence changed"
 
 
 def assess(old, new, prior, current, change, matched=False):
+    """Return the status and only the evidence fit for comparison."""
     problem = limitation(old, new, prior, current, change)
     if problem:
-        return problem
+        return problem, None
     after = observation(current, new)
-    if after["value"] != old["expected"]:
-        if matched and after["value"] == observation(prior, old)["value"]:
-            return "Reported discrepancy recurred · same value after a reported match, execution unverified"
-        return "Unresolved · new reported value differs from the original expectation"
-    return "Reported value matches the original expectation · selected case only, execution unverified"
+    if after["value"] == old["expected"]:
+        status = "The value matches for this case only · test run unverified"
+    elif matched and after["value"] == observation(prior, old)["value"]:
+        status = "The same mismatch came back"
+    else:
+        status = "Unresolved · the reported value differs from what you expected"
+    return status, after
 
 
 def validate_ticket(ticket):
@@ -309,17 +312,17 @@ def compare(repo, current, paths, change, via=(), *, managed=False):
             raise ValueError("requirement changed, keep that review separate")
         if managed and old and not scenario:
             raise ValueError("missing selected scenario in earlier check")
-        problem = limitation(old, scenario, prior, step, None)
-        status = assess(old, scenario, prior, step, None, matched)
+        status, comparable = assess(old, scenario, prior, step, None, matched)
         result = observation(step, scenario) if scenario else None
         value = result["value"] if result else "Unavailable"
         # Only a comparable check can replace the last comparable outcome.
-        if not problem:
+        if comparable:
             matched = value == old["expected"]
         hashes.append(hashlib.sha256(data).hexdigest())
         steps.append(
             dict(
                 record=step,
+                scenario=scenario,
                 head=prev["head"],
                 report=hashes[-1],
                 title=step["title"],
@@ -339,7 +342,7 @@ def compare(repo, current, paths, change, via=(), *, managed=False):
         step["gap"] = repo.gap(last, step["head"])
         last = step["head"]
     reported = observation(current, new) if new else None
-    problem = limitation(old, new, prior, current, change)
+    status, comparable = assess(old, new, prior, current, change, matched)
     return dict(
         prior=prior,
         gap=repo.gap(last, current["comparison"]["head"]),
@@ -351,11 +354,11 @@ def compare(repo, current, paths, change, via=(), *, managed=False):
         old=old,
         new=new,
         reported=reported,
-        result=None if problem else reported,
+        result=comparable,
         change=change,
         sides={s["id"]: s["side"] for s in prior["sources"]},
         steps=steps,
-        status=assess(old, new, prior, current, change, matched),
+        status=status,
     )
 
 
@@ -453,9 +456,14 @@ def concern(repo, args):
     if args.id is None:
         if args.append or args.output:
             raise ValueError("choose one concern ID first")
-        return {
-            f.name: plain(load(local(f / "record.json"))[0].get("question"))[:200] for f in folders
-        }
+        listed = {}
+        for f in folders:
+            try:
+                path = local(f / "record.json")
+                listed[f.name] = plain(load(path)[0].get("question"))[:200]
+            except (OSError, ValueError, RecursionError):
+                print(f"provan: could not read concern {f.name}", file=sys.stderr)
+        return listed
     if not re.fullmatch("[a-f0-9]{8,24}", args.id):
         raise ValueError("use at least eight characters of a listed concern ID")
     matches = [f for f in folders if f.name.startswith(args.id)]

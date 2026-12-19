@@ -8,6 +8,7 @@ from pathlib import Path
 
 from provan.cli import assess, bind, compare, encode
 from provan.source import Repository
+from provan.render import render
 
 
 class History(unittest.TestCase):
@@ -103,9 +104,9 @@ class History(unittest.TestCase):
         original = self.bound(2, "two")
 
         def status():
-            return assess(original["scenarios"][0], scenario, original, latest, None, matched=True)
+            return assess(original["scenarios"][0], scenario, original, latest, None, matched=True)[0]
 
-        self.assertIn("recurred", status())
+        self.assertIn("came back", status())
         scenario["results"][0]["status"] = "unavailable"
         self.assertIn("Unresolved", status())
         scenario["expected"] = "two"
@@ -140,6 +141,34 @@ class History(unittest.TestCase):
                 check()
             src.update(before)
 
+    def test_earlier_receipt_stays_with_its_commit(self):
+        start, ticket, step = [self.root / n for n in ("original", "ticket", "step")]
+        self.record["scenarios"][0]["expected"] = "$18"
+        original = encode(self.bound(2, "$10"))
+        start.write_bytes(original)
+        ticket.write_bytes(encode(dict(
+            version=1, report=hashlib.sha256(original).hexdigest(), scenario="case", request="Check"
+        )))
+        middle = self.bound(3, "$18")
+        middle["scenarios"][0]["results"][0].update(
+            revision=self.ids[3],
+            checks=[dict(label="Receipt", source="code", value="$25 <script>bad()</script>")],
+        )
+        compare(self.repo, middle, (start, ticket), None)
+        step.write_bytes(encode(middle))
+        latest = self.bound(4, "$10")
+        view = compare(self.repo, latest, (start, ticket), None, [step])
+        self.assertEqual(view["steps"][0]["value"], "$18")
+        html, markdown = render(latest, "a" * 64, view)
+        for text in (html, markdown):
+            self.assertIn("Receipt · $25", text)
+            self.assertIn("code lines 1–1", text)
+            self.assertIn(self.ids[3], text)
+        self.assertNotIn("<script>bad()", html)
+        self.assertIn("&#60;script&#62;bad()", markdown)
+        self.assertIn("came back", view["status"])
+        self.assertIn("Receipt · $25", html.split('id="context">')[1])
+
     def test_return_requires_the_same_discrepancy_after_a_comparable_match(self):
         a, t, b = [self.root / n for n in ("original", "ticket", "step")]
         original = encode(self.bound(2, "two"))
@@ -162,16 +191,16 @@ class History(unittest.TestCase):
         def review(value):
             return compare(self.repo, value, (a, t), None, [b])["status"]
 
-        self.assertIn("recurred", review(latest))
-        self.assertIn("recurred", review(json.loads(encode(latest))))
-        self.assertNotIn("recurred", review(self.bound(4, "three")))
+        self.assertIn("came back", review(latest))
+        self.assertIn("came back", review(json.loads(encode(latest))))
+        self.assertNotIn("came back", review(self.bound(4, "three")))
         with self.assertRaises(ValueError):
             compare(self.repo, latest, (a, t), None)
         with self.assertRaises(ValueError):
             review(self.bound(3, "two"))
         middle["scenarios"][0]["setup"] = "different"
         b.write_bytes(encode(middle))
-        self.assertNotIn("recurred", review(self.bound(4, "two")))
+        self.assertNotIn("came back", review(self.bound(4, "two")))
         with self.assertRaises(ValueError):
             review(latest)
         middle["handoff"] = "0" * 64
@@ -232,7 +261,14 @@ class History(unittest.TestCase):
         with self.assertRaisesRegex(FileExistsError, key):
             call(start=[record, ticket])
         ticket.write_bytes(encode(body))
-        self.assertEqual(call()[key], "Equal?")
+        damaged = workspace / ("b" * 24)
+        damaged.mkdir()
+        (damaged / "record.json").write_text("{")
+        with redirect_stderr(StringIO()) as warnings:
+            self.assertEqual(call()[key], "Equal?")
+        self.assertIn(damaged.name, warnings.getvalue())
+        (damaged / "record.json").unlink()
+        damaged.rmdir()
         with self.assertRaises(ValueError):
             call(key, output=workspace / "extra")
         with self.assertRaises(ValueError):
@@ -265,10 +301,22 @@ class History(unittest.TestCase):
         update.write_bytes(encode(dict(body, report=earlier.stem, request="Narrow check")))
         call(key, append=draft, update=update)
         saved = call(key)
-        self.assertIn("recurred", saved["status"])
+        self.assertIn("came back", saved["status"])
         self.assertIn("Narrow check", saved["report"])
         self.assertEqual(saved["saved"]["request"], "Retain one")
         folder = workspace / key
+        second = next((folder / "2").iterdir())
+        original_second = second.read_bytes()
+        altered = json.loads(original_second)
+        altered["update"]["report"] = body["report"]
+        bad_data = encode(altered)
+        second.unlink()
+        bad = second.parent / (hashlib.sha256(bad_data).hexdigest() + ".json")
+        bad.write_bytes(bad_data)
+        with self.assertRaises(ValueError):
+            call(key)
+        bad.unlink()
+        second.write_bytes(original_second)
         (folder / "1").rename(home / "held")
         with self.assertRaisesRegex(ValueError, "missing"):
             call(key)
@@ -317,5 +365,5 @@ class History(unittest.TestCase):
             compare(self.repo, next_check, (a, t), None, [b])
             c.write_bytes(encode(next_check))
             check = compare(self.repo, self.bound(6, "two"), (a, t), None, [b, c])
-            self.assertEqual("recurred" in check["status"], kind != "other")
+            self.assertEqual("came back" in check["status"], kind != "other")
             self.assertNotIn("matches", check["steps"][1]["status"])

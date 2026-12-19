@@ -4,7 +4,7 @@ if (scenarios.length > 1) {
   scenarios.forEach((item, index) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = item.querySelector("h3").textContent.split(" · ")[0];
+    button.textContent = item.dataset.case;
     button.addEventListener("click", () => {
       const selection = document.getElementById("selection");
       if (selection) selection.textContent = button.textContent;
@@ -15,7 +15,8 @@ if (scenarios.length > 1) {
     });
     switches.append(button);
   });
-  switches.firstElementChild.click();
+  const initial = scenarios.findIndex(item => item.dataset.case === switches.dataset.case);
+  switches.children[Math.max(0, initial)].click();
 }
 document.querySelectorAll('a[href^="#src-"]').forEach(link => {
   link.addEventListener("click", () => {
@@ -57,9 +58,8 @@ const save = document.getElementById("save");
 if (save) {
   save.hidden = false;
   save.addEventListener("click", () => {
-    const selected = document.querySelector("#explore article:not([hidden]) h3");
     const handoff = {version: 1, report: save.dataset.report,
-      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (selected ? selected.textContent.split(" · ")[0] : null),
+      scenario: save.dataset.recheck === "true" ? (save.dataset.fixed || null) : (document.getElementById("selection")?.textContent || null),
       request: document.getElementById("request").value};
     const status = document.getElementById("status");
     if (!handoff.request.trim() || [...handoff.request].length > 4000) {
