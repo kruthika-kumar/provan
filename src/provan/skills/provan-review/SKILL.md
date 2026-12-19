@@ -3,7 +3,7 @@ name: provan-review
 description: Review a committed change, investigate a selected concern or turn an existing review into an inspectable local Provan report.
 ---
 
-Use the trusted installed launcher at ~/.provan/0.7.0rc3/bin/provan (Windows USERPROFILE/.provan/0.7.0rc3/Scripts/provan.exe) or an absolute launcher supplied by the user. Resolve the user home yourself. Never search the project or PATH for Provan. If absent, ask for installation.
+Use the trusted installed launcher at ~/.provan/0.7.0rc4/bin/provan (Windows USERPROFILE/.provan/0.7.0rc4/Scripts/provan.exe) or an absolute launcher supplied by the user. Resolve the user home yourself. Never search the project or PATH for Provan. If absent, ask for installation.
 
 Write for someone who knows the product but may never have read its code. Use short sentences and everyday words. Name the action and its effect. Explain any technical term you need. Show one concrete example. Keep the exact file names and values in the evidence.
 

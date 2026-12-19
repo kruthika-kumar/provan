@@ -1,4 +1,4 @@
-# Install Provan 0.7.0rc3
+# Install Provan 0.7.0rc4
 
 Ask your coding agent to do the setup. You decide where it may install files.
 
@@ -9,8 +9,8 @@ A skill is a short set of instructions your agent can use. Provan also needs a l
 ## Steps for the installing agent
 
 1. Confirm the user, host and allowed destinations. Use trusted Git and Python 3.11 or later with venv and pip 22.3 or later. Check outside any project. If a tool or permission is missing, stop and explain what you need. Never elevate, change PATH or edit host settings.
-2. Get `provan_assurance-0.7.0rc3-py3-none-any.whl` and `SHA256SUMS` from the [rc3 preview](https://github.com/kruthika-kumar/provan/releases/tag/v0.7.0rc3). The wheel is the installable file. Check its SHA-256 fingerprint against the list and any independent trusted copy. A match from the same site alone cannot prove who published it. Stop on missing files or a mismatch. Never run a remote installer.
-3. Use the actual home folder (`USERPROFILE` on Windows). Set ENV to `~/.provan/0.7.0rc3`. Check the chosen skill folder and other active locations for duplicate names. Include older `~/.codex/skills`, project folders and custom profiles. Stop on unknown ownership, links, redirected destinations or a path inside a project under review. For an existing install, follow the checks below.
+2. Get `provan_assurance-0.7.0rc4-py3-none-any.whl` and `SHA256SUMS` from the [rc4 preview](https://github.com/kruthika-kumar/provan/releases/tag/v0.7.0rc4). The wheel is the installable file. Check its SHA-256 fingerprint against the list and any independent trusted copy. A match from the same site alone cannot prove who published it. Stop on missing files or a mismatch. Never run a remote installer.
+3. Use the actual home folder (`USERPROFILE` on Windows). Set ENV to `~/.provan/0.7.0rc4`. Check the chosen skill folder and other active locations for duplicate names. Include older `~/.codex/skills`, project folders and custom profiles. Stop on unknown ownership, links, redirected destinations or a path inside a project under review. For an existing install, follow the checks below.
 
 | Agent | Personal skill folder | Ask for a skill by name |
 |---|---|---|
@@ -47,6 +47,8 @@ Ask your agent to find the saved question with `provan history REPO` and inspect
 Check the contents for sensitive material. Copy just the complete ID folder into a new private folder outside the other checkout. Keep the original bytes. Avoid text editors and Git checkout for these records. Give the receiving agent the new parent folder and ask it to use `--workspace DIR` with each history command.
 
 The receiving checkout needs the same commits. If one is missing, ask the project owner for a trusted copy containing that history. Never fetch automatically. If a file changed, go back to the original folder. Do not change hashes or repair the record by hand.
+
+Use a folder you own. If Provan refuses a link or a Windows junction, copy the original folder to a private location that has no links in its path. A junction is a folder that points somewhere else.
 
 One person should write at a time. Use a dedicated folder for up to 64 questions. Each can hold eight earlier checks and a latest check. At the limit, keep the full folder and start a separate review. A missing final check may leave no trace.
 

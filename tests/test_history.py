@@ -214,7 +214,8 @@ class History(unittest.TestCase):
 
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        home = Path(tmp.name)
+        # On macOS the system temporary path can start with a link such as /var.
+        home = Path(tmp.name).resolve(strict=True)
         record, ticket, draft = (home / n for n in ("review", "ticket", "draft"))
         self.git("checkout", "-q", self.ids[3])
         original = encode(self.bound(2, "two"))

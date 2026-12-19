@@ -1,5 +1,6 @@
 """Exercise both packages outside the checkout. Requires Python 3.11+, pip and Git."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -16,7 +17,7 @@ source, = dist.glob("*.tar.gz")
 
 for artifact in (wheel, source):
     with tempfile.TemporaryDirectory(prefix="Provan 雪 ") as tmp:
-        home = Path(tmp)
+        home = Path(tmp).resolve(strict=True)
         env = home / ".provan" / version
         bin_dir = env / ("Scripts" if os.name == "nt" else "bin")
         python = bin_dir / ("python.exe" if os.name == "nt" else "python")
@@ -50,3 +51,25 @@ for artifact in (wheel, source):
                     expected = root / "docs/index.html"
                 actual = home / "trial" / step / name
                 assert actual.read_bytes() == expected.read_bytes(), actual
+
+        # A fresh process must find the saved question in this isolated home.
+        profile = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
+        trial = home / "trial"
+        history = [cli, "history", trial / "demo"]
+        start = ["--start", trial / "original/record.json", example / "handoff.json"]
+        saved = json.loads(subprocess.check_output([*history, *start], cwd=home, env=profile))
+        assert Path(saved["folder"]).is_relative_to(home / ".provan" / "history")
+        reopened = json.loads(subprocess.check_output(
+            [*history, saved["id"]], cwd=home, env=profile
+        ))
+        assert reopened["saved"] == json.loads((example / "handoff.json").read_bytes())
+
+        if os.name == "posix":
+            alias = home / "alias"
+            alias.symlink_to(home, target_is_directory=True)
+            refused = subprocess.run(
+                [*history, "--workspace", alias / "shared", *start],
+                cwd=home, env=profile, capture_output=True,
+            )
+            assert refused.returncode == 2 and b"without links" in refused.stderr
+            assert not (home / "shared").exists()

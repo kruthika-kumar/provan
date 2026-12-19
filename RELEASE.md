@@ -1,6 +1,8 @@
-# Provan 0.7.0rc3 · Local preview
+# Provan 0.7.0rc4 · Local preview
 
-You can now return to a saved question after several attempts. The report puts the original rule and the latest result first. It shows earlier checks and flags missing evidence. You can also follow a reported result across several parts of an application.
+The previous preview failed a test on macOS. The test tried to save a review through a link. It now uses the temporary folder directly. Provan still refuses links in saved review paths.
+
+You can return to a saved question after several attempts. The report puts the original rule and the latest result first. It shows earlier checks and flags missing evidence. You can also follow a reported result across several parts of an application.
 
 [Install or roll back](INSTALL.md) · [Earlier preview](https://github.com/kruthika-kumar/provan/releases/tag/v0.7.0rc2)
 
