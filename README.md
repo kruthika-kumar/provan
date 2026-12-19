@@ -42,11 +42,25 @@ This is a private development build. The installation guide and public example d
 
 > Recheck the checkout concern using Provan. What have we tried? What should we check next?
 
-This local development build adds `provan history`. The linked public preview still uses manual handoffs. Your agent saves records under ~/.provan/history in a folder for this Git checkout. Nothing syncs. To share one concern, copy just its ID folder into a new folder outside the other checkout. Check for sensitive code first. Tell the agent to use that parent folder as --workspace. It needs the same Git objects. It will never fetch them for you.
+This local development build adds `provan history`. The linked public preview still uses manual handoffs. Your agent saves records under ~/.provan/history in a folder for this Git checkout. Nothing syncs. To share one concern, copy just its ID folder into a new folder outside the other checkout. Check for sensitive code first. Tell the agent to use that parent folder as --workspace. Keep the original files byte for byte. A Git checkout can change line endings and break the saved link. If that happens, ask for the original folder. Never edit a record to make it pass. The other checkout needs the same Git objects. It will never fetch them for you.
 
 For manual use, run `provan history REPO --start RECORD HANDOFF` once. List with `provan history REPO`, inspect with `provan history REPO ID` and add a recheck with `provan history REPO ID --append DRAFT --output NEW_DIRECTORY`. If you edit the request again, choose **Save update** and give your agent update.json for the next check. It adds `--update FILE` to the append command. Use an empty dedicated workspace or the default. Keep one writer at a time. Preserve the entire folder. Keep up to 64 active concerns per dedicated workspace. Move complete folders into a separate private archive when needed. Use ordinary file search there and reopen the chosen workspace explicitly. After eight intermediate checks and a latest result, keep the record and start a separate review. Hashes catch inconsistent edits. They cannot prove who wrote a record, detect a removed tail or prove a test ran.
 
 Your agent does the investigation. Provan preserves the question, the source and the evidence across sessions. It checks that the new commit follows the original and shows when a reported result, test or expectation changed. It can’t prove a test ran or decide whether your agent is right. Review the current branch before acting. Reports include source code. Check them before sharing.
+
+## Turn a hard fix into a team check
+
+Start with the next mistake someone could make. Two orders can cost the same. A test that checks only the amount can pass even when the wrong order gets the payment.
+
+> Look at our recent fixes and tests. What could still go wrong? Show me one change that catches it, and a valid case it must accept.
+
+Ask your agent to try the check on the old and corrected code in a safe copy, with your permission. Read the failure. Did it catch the right mistake? If the test tells the whole story, stop there.
+
+If a failed approach still matters, add a few lines to the project guide. Link the change. Say what ruled it out and when to try it again. For an open question, share the selected Provan concern privately. Check the current code before relying on any old answer. A note becomes policy only through team review.
+
+> Before we drop this reminder, compare the same task with and without it. Keep the rules and tests fixed. What did the agent actually check? What would we lose?
+
+Try both a known failure and a valid change in separate copies. Keep safety rules in place. One good result without a reminder still leaves its value uncertain.
 
 ## Keep a team decision
 
