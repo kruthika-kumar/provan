@@ -23,7 +23,7 @@ A receipt cannot prove who wrote it or whether a test ran. A missing last check 
 
 ## Reproduce the example
 
-With the verified program first on a trusted PATH, run `python examples/continuity/replay.py NEW_DIRECTORY` from this checkout. It reads saved values and builds a local Git example. It does not run the shop code.
+Ask your agent to run `python examples/continuity/replay.py NEW_DIRECTORY` from this trusted checkout. Choose a new folder outside it. The script looks for `provan` by name. Put the verified program folder first on a trusted PATH for that process only. Leave your settings unchanged. It reads saved values and builds a local Git example. It does not run the shop code.
 
 ## Contribute
 

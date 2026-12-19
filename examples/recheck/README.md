@@ -26,16 +26,16 @@ We used the same [delivery example](../continuity/replay.py) with both releases 
 
 That download concerns the delivery fee. The interactive report above records our investigation of **Provan itself**. We supplied the browser results. Provan checked the source and compared the results against one expectation. It cannot prove the browser ran.
 
-There was a second way to lose track of a request. Saved history already required a separate edit. The manual route could take an edit inside the agent’s draft. [Both routes now check a separate file](https://github.com/kruthika-kumar/provan/blob/685b6e39445d886d11f9818838a07502aaffd224/src/provan/cli.py#L365-L377). We used the delivery download on the next revision. The manual check accepted it and refused copies that named the wrong report or case. [See the tests](https://github.com/kruthika-kumar/provan/blob/685b6e39445d886d11f9818838a07502aaffd224/tests/test_history.py#L174-L205).
+There was a second way to lose track of a request. Saved history already required a separate edit. The manual route could take an edit inside the agent’s draft. [Both routes now check a separate file](https://github.com/kruthika-kumar/provan/blob/685b6e39445d886d11f9818838a07502aaffd224/src/provan/cli.py#L365-L377). We used the delivery download on the next revision. Both routes accepted it and refused copies that named the wrong report or case. [See the tests](https://github.com/kruthika-kumar/provan/blob/685b6e39445d886d11f9818838a07502aaffd224/tests/test_history.py#L174-L205).
 
 The [macOS test fix](https://github.com/kruthika-kumar/provan/commit/f6ce90d031383cbffcd512f13910989c9e924458) between these releases addressed a temporary folder. We have no browser result for that commit.
 
 ## Inspect it locally
 
-Use a full clone with both commits. From its root, with the verified rc4 program first on your trusted command path, run this command with a new output folder outside the clone.
+Use a full clone with both commits. From its root, ask your agent to run the command below. Replace `PROVAN` with the full path verified during [installation](../../INSTALL.md). In PowerShell use `& "full path to provan.exe"`. On macOS or Linux use `"$HOME/.provan/0.7.0rc4/bin/provan"`. Choose a new output folder outside the clone.
 
 ```sh
-provan render . 84773a9e9b8f6b42b3861d810e26a2c928c1711c 685b6e39445d886d11f9818838a07502aaffd224 examples/recheck/record.json ../provan-replay --recheck examples/recheck/original.json examples/recheck/handoff.json
+PROVAN render . 84773a9e9b8f6b42b3861d810e26a2c928c1711c 685b6e39445d886d11f9818838a07502aaffd224 examples/recheck/record.json ../provan-replay --recheck examples/recheck/original.json examples/recheck/handoff.json
 ```
 
 Open `review.html` there. This rebuilds the report from saved observations. To try the browser step yourself, [replay the delivery example](../../RELEASE.md#reproduce-the-example) and open `correction/review.html`. The original failure used the same script with the withdrawn rc3 program in a separate test environment.
