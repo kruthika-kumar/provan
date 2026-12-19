@@ -48,7 +48,7 @@ for artifact in (wheel, source):
             for name in ("record.json", "review.md", "review.html"):
                 expected = example / step / name
                 if step == "latest" and name == "review.html":
-                    expected = root / "docs/index.html"
+                    expected = root / "docs/recurrence.html"
                 actual = home / "trial" / step / name
                 assert actual.read_bytes() == expected.read_bytes(), actual
 

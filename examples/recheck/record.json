@@ -1,0 +1,85 @@
+{
+  "basis": "One correct result can leave other questions open.",
+  "comparison": {
+    "base": "84773a9e9b8f6b42b3861d810e26a2c928c1711c",
+    "base_tree": "1217157c5d790d98d0a47786193e5718a7a260f3",
+    "head": "685b6e39445d886d11f9818838a07502aaffd224",
+    "head_tree": "615fd8cd83abed6bb05ac6f584424a68e9baa9a8",
+    "merge": "84773a9e9b8f6b42b3861d810e26a2c928c1711c",
+    "merge_tree": "1217157c5d790d98d0a47786193e5718a7a260f3"
+  },
+  "focus": [
+    "update",
+    "guard"
+  ],
+  "handoff": "989a364f54e63db1abf506e9a5109fd85d0e49fbfb49efffbc8adb31ec30f630",
+  "intent": "After a match, let me save a new request for the same case.",
+  "limits": "Retrospective replay of a real Provan defect. We supplied the browser results. Provan checked the code excerpts. The delivery amounts are sample data.",
+  "previous": "372861cbb89e65b3ab0c173b37c076abeabbe5af900c949c9428ae8dabd0fe85",
+  "question": "Can a follow-up attach to the wrong report?",
+  "request": "Try a saved update from another report. Check that both ways of continuing refuse it.",
+  "scenarios": [
+    {
+      "basis": "Looking at another case must not move the original request.",
+      "expected": "Update saved for the original case",
+      "id": "follow-up",
+      "input": "After a match, view the threshold case. Enter “Check the fee at the threshold too.” and save.",
+      "results": [
+        {
+          "label": "Browser check",
+          "producer": "Local Chrome replay",
+          "source": "editor",
+          "status": "external",
+          "value": "Update saved for the original case"
+        }
+      ],
+      "setup": "Windows, Chrome, delivery correction with no suggested request",
+      "test": "Save the exact edit with the correction record hash and case below."
+    }
+  ],
+  "sources": [
+    {
+      "blob": "480f12955913c7fd8483edb5202825f4f03bdf1b",
+      "end": 430,
+      "id": "gate",
+      "label": "rc3 only shows the editor if the agent supplies a request",
+      "path": "src/provan/render.py",
+      "side": "base",
+      "start": 427,
+      "text": "    if \"request\" in r:\n        draft, block = handoff(r, pins, identifiers, identity, recheck, overview)\n        html.append(draft)\n        lines.append(block)"
+    },
+    {
+      "blob": "20e7e3e7f185360eb88f9857d62c1e69f6ee8688",
+      "end": 254,
+      "id": "editor",
+      "label": "rc4 gives the reviewer a starting request",
+      "path": "src/provan/render.py",
+      "side": "head",
+      "start": 240,
+      "text": "        # A quiet follow-up can still carry the original question to another revision.\n        r = dict(record)\n        if recheck[\"change\"]:\n            r.pop(\"request\", None)\n        elif not recheck[\"result\"]:\n            r[\"request\"] = (\n                \"Check the original question and explain what evidence is still missing.\"\n                if not original\n                else \"Recheck the original case. Show which commit you tested, how you ran the test and the \"\n                \"results for each step. Explain any gaps.\"\n            )\n        else:\n            r.setdefault(\"request\", \"Check the original case again on the next revision.\")\n    if \"request\" in r:\n        nav.append('<a href=\"#followup\">Edit request</a>')"
+    },
+    {
+      "blob": "e4b6be812c5bbbf579d67cd2f3c823b3703e25ae",
+      "end": 142,
+      "id": "guard",
+      "label": "The test checks that Save update stays available",
+      "path": "tests/test_continuity.py",
+      "side": "head",
+      "start": 131,
+      "text": "            quiet = dict(bindable)\n            del quiet[\"question\"], quiet[\"request\"]\n            page, note = render(quiet, \"b\" * 64, view)\n            self.assertIn('data-fixed=\"copy\"', page)\n            self.assertIn(\"Save update\", page)\n            self.assertIn(\"Suggested request\", note)\n            self.assertNotIn(\"request\", quiet)\n            changed = compare(repo, dict(bindable), (old, ticket), \"New rule\")\n            page, note = render(bindable, \"b\" * 64, changed)\n            for text in (page, note):\n                self.assertIn(\"Start a new review\", text)\n            self.assertNotIn('id=\"save\"', page)"
+    },
+    {
+      "blob": "50e12b5ffb08a33ae8ed86477f41a9781a84ec3a",
+      "end": 377,
+      "id": "update",
+      "label": "The next check rejects a different report or case",
+      "path": "src/provan/cli.py",
+      "side": "head",
+      "start": 365,
+      "text": "def attach_update(record, check, path):\n    \"\"\"Only a separate handoff can supply edits for a new recheck.\"\"\"\n    if \"update\" in record:\n        raise ValueError(\"provide the edited handoff separately with --update\")\n    if path:\n        update, _ = load(local(path))\n        validate_ticket(update)\n        if (\n            not record.get(\"via\")\n            or update[\"report\"] != record[\"via\"][-1]\n            or update[\"scenario\"] != check[\"scenario\"]\n        ):\n            raise ValueError(\"update must select the same case on the latest check\")"
+    }
+  ],
+  "summary": "In rc4 I could save the edit. It kept the original case and the correct report even after I looked at another amount.",
+  "title": "Can I keep investigating after a match?",
+  "version": 1
+}

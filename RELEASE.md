@@ -1,5 +1,7 @@
 # Provan 0.7.0rc4 · Local preview
 
+After a match you can still edit and save the next request. [See the bug we fixed](examples/recheck/).
+
 The previous preview failed a test on macOS. The test tried to save a review through a link. It now uses the temporary folder directly. Provan still refuses links in saved review paths.
 
 You can return to a saved question after several attempts. The report puts the original rule and the latest result first. It shows earlier checks and flags missing evidence. You can also follow a reported result across several parts of an application.
@@ -9,7 +11,7 @@ You can return to a saved question after several attempts. The report puts the o
 ## Where to use it
 
 - Use a trusted local checkout with Git, Python 3.11 or later and complete history for the commits under review. Provan never fetches missing code.
-- Start on Windows. Check the [installed package tests](https://github.com/kruthika-kumar/provan/actions/workflows/qualify.yml) for your version and system. The test matrix includes Linux and macOS. A job listed there may not have run for your version.
+- Both rc4 packages passed [installed tests on Windows, Linux and macOS](https://github.com/kruthika-kumar/provan/actions/runs/50496010138). We tried signed-in agents on Windows during development. Setup sometimes needed help. We have not checked those agent workflows on Linux or macOS.
 - Codex and Claude Code can use the supplied skills. You may need to name a skill or give your agent its instructions and the full path to the program. A package test does not test a signed-in agent.
 - Use a recent desktop browser for the interactive report. JavaScript enables case selection, copy and save. Without it, read the report and copy the request by hand. The Markdown file works on its own.
 

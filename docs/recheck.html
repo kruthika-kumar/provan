@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-XkEdbYCDsLE9eXZjMWPZNk6XbmGba9o6qgQamcU1trE='; script-src 'sha256-CiJFtVgO0zUOVccvt5p6ES0KEQXflUCt+IiU93WZ7NE='; base-uri 'none'; form-action 'none'">
+<title>The value matches for this case only · test run unverified · Provan</title><style>* { box-sizing: border-box }
+:root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
+body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
+  overflow-wrap:anywhere; font:16px/1.5 system-ui,sans-serif }
+main,header,footer { width:min(100% - 64px,1050px); margin:auto }
+header,nav { display:flex; align-items:center; flex-wrap:wrap; gap:12px 26px }
+header { justify-content:space-between; border-bottom:1px solid var(--line); padding:18px 0 }
+header strong { font:bold 24px Georgia,serif; letter-spacing:-.04em }
+a { color:var(--green); text-underline-offset:4px }
+nav a { font-size:14px; font-weight:600; text-decoration:none }
+a:hover { text-decoration:underline }
+main { padding-top:28px }
+small,.eyebrow { font:700 11px/1.5 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--muted) }
+h1,h2,.lead,.values strong { font-family:Georgia,serif; font-weight:400 }
+h1,h2 { line-height:1.06; letter-spacing:-.035em; margin:10px 0 16px }
+h1 { font-size:clamp(32px,4.5vw,52px); max-width:36ch }
+h2 { font-size:clamp(26px,3.6vw,36px) }
+h3 { font-size:17px }
+.lead { max-width:82ch; font-size:clamp(18px,2vw,21px); margin:0 0 24px }
+.overview,.values { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:10px }
+.overview>div,.values>div { padding:16px 20px; background:var(--mint); border-radius:6px }
+.overview .question { border-left:4px solid #9b542a; background:#f4eadb }
+.question small { color:#814423 }
+.overview p { margin:4px 0; font-weight:550 }
+span,.limits,.identity,footer { color:var(--muted); font-size:14px }
+section,footer { border-top:1px solid var(--line); margin-top:26px; padding:24px 0 }
+section { scroll-margin-top:12px }
+#switches { display:flex; flex-wrap:wrap; gap:8px }
+button,textarea { font:inherit; border-radius:5px; padding:10px 16px; color:inherit; max-width:100% }
+button { background:var(--green); color:white; font-size:14px; font-weight:600; cursor:pointer; border:1px solid var(--green) }
+button[aria-pressed=false] { color:var(--green); background:transparent }
+:focus-visible { outline:3px solid #b86021; outline-offset:4px }
+.values>div { background:#fff; border:1px solid var(--line) }
+.values .expected { background:var(--mint) }
+.values strong { display:block; margin:4px 0 8px; font-size:24px }
+details { padding:14px 0; border-top:1px solid var(--line) }
+details:target { border-top:3px solid var(--green) }
+summary,label { cursor:pointer; font-weight:600 }
+details[open] summary { margin-bottom:10px }
+.identity { border:0; padding:0 }
+pre { font:14px/1.65 Consolas,monospace; background:#193b30; color:#f4f7ed; padding:16px;
+  border-radius:6px; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4 }
+textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(--muted) }
+#status { margin-left:12px }
+#followup details { margin-top:18px }
+.print { display:none }
+@media(max-width:600px) {
+  main,header,footer { width:calc(100% - 32px) }
+  main { padding-top:18px }
+  nav { gap:8px 14px }
+  .overview,.values { grid-template-columns:1fr }
+  .overview>div,.values>div { padding:12px }
+  pre { font-size:13px; padding:12px }
+}
+@media print {
+  body,pre { background:white; color:black }
+  main,header,footer { width:100% }
+  nav,button,label,textarea,#status { display:none }
+  article[hidden],.print { display:block }
+  pre { border:1px solid #888 }
+  h2,h3 { break-after:avoid }
+  .print { white-space:pre-wrap }
+  details::details-content { content-visibility:visible }
+  article,summary { break-inside:avoid }
+}
+
+.pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:16px }
+.pair>div { border-top:2px solid var(--green); padding-top:12px }
+.pair .values { grid-template-columns:1fr }
+.pair .head-result { border-left:4px solid var(--green) }
+.pair .values strong { font:600 16px/1.45 system-ui,sans-serif }
+.asked { white-space:pre-wrap; padding:12px; border-left:3px solid var(--green); background:var(--mint) }
+#save { margin:8px 0 }
+#save:focus-visible { outline-offset:2px }
+#recheck h2 { font-size:clamp(23px,3vw,31px) }
+#advice p { max-width:90ch }
+#explore .values strong { font-size:clamp(18px,2vw,23px) }
+
+.trail { padding:16px 20px; margin:20px 0; border:1px solid var(--line); border-radius:8px }
+.trail code { display:inline-block; color:var(--green); margin-right:8px }
+.trail p { margin:6px 0 12px }
+.trail details:last-child { padding-bottom:0 }
+#evidence>details { scroll-margin-top:16px }
+#evidence details.identity { margin-top:6px }
+#evidence details.identity summary { font-size:13px }
+#evidence pre { margin:8px 0 }
+
+.focus a { display:block; font-size:15px; margin-top:8px; text-underline-offset:3px }
+.outcome { background:#fff; border-color:var(--muted); font-weight:600 }
+.outcome a { text-underline-offset:4px }
+#evidence details:focus-visible { outline-offset:2px }
+
+.scope { margin:0 0 18px; color:var(--muted); font-size:14px }
+.trail summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px }
+.trail summary::before { content:"▸"; color:var(--green) }
+.trail details[open] summary::before { content:"▾" }
+.trail .step-status { color:var(--ink); font-weight:700; font-size:14px }
+.opinion { margin-top:10px; padding:8px 0; border:0 }
+.question a { display:inline-block; margin-top:8px; font-weight:600 }
+
+.checks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:10px; padding:0; list-style:none }
+.checks li { padding:12px; border-top:2px solid var(--green); background:var(--mint) }
+.checks b { display:block; margin:6px 0 }
+.checks a { font-size:14px }
+</style></head><body>
+<header><strong>❧ Provan</strong><nav><a href="#recheck">History</a> <a href="#explore">Explore</a> <a href="#evidence">Inspect source</a> <a href="#followup">Edit request</a></nav></header>
+<main><div class="eyebrow">Recheck · Git commits · 84773a9e9b8f → 685b6e39445d</div>
+<h1>The value matches for this case only · test run unverified</h1><p class="lead">Selected case · follow-up · Expected Update saved for the original case · Latest report Update saved for the original case · Test run unverified</p>
+<p class="scope">Provan checked the code references. It did not run the tests. Check for newer commits and unsaved edits.</p>
+<div class="overview">
+<div><small>Original question</small>
+<p>Can I save another request after a match?</p><span>Looking at another case must not move the original request.</span></div>
+<div class="question"><small>Suggested next step</small><p id="next-request">Try a saved update from another report. Check that both ways of continuing refuse it.</p><a href="#followup">Edit request →</a></div>
+</div><details class="opinion"><summary>What the agent thinks · unverified</summary><p>Can I keep investigating after a match?</p><p>In rc4 I could save the edit. It kept the original case and the correct report even after I looked at another amount.</p></details>
+<p class="limits"><b>Limits</b> · Retrospective replay of a real Provan defect. We supplied the browser results. Provan checked the code excerpts. The delivery amounts are sample data.</p>
+<details class="identity"><summary>Agent review · Source saved from Git · Results unverified</summary><p>Check for newer commits and unsaved edits.</p>
+<pre>Report SHA-256 26981ff79f51c9aa98ca0c730916881f683cd7862e928e6657e40998f37689b3
+base 84773a9e9b8f6b42b3861d810e26a2c928c1711c · tree 1217157c5d790d98d0a47786193e5718a7a260f3
+merge 84773a9e9b8f6b42b3861d810e26a2c928c1711c · tree 1217157c5d790d98d0a47786193e5718a7a260f3
+head 685b6e39445d886d11f9818838a07502aaffd224 · tree 615fd8cd83abed6bb05ac6f584424a68e9baa9a8
+Original report 372861cbb89e65b3ab0c173b37c076abeabbe5af900c949c9428ae8dabd0fe85
+Provided handoff 989a364f54e63db1abf506e9a5109fd85d0e49fbfb49efffbc8adb31ec30f630</pre></details>
+<details><summary>What the agent reviewed this time</summary>
+<p>After a match, let me save a new request for the same case. · One correct result can leave other questions open.</p><p>Can a follow-up attach to the wrong report?</p></details>
+<section id="recheck"><small>Selected recheck · follow-up</small>
+<h2>Can I save another request after a match?</h2><p>The value matches for this case only · test run unverified</p>
+<p class="asked"><b>Requested</b> · Let me edit and save a follow-up for the original case even when the agent suggests nothing.</p>
+<p>This check skips commits or includes a merge. Intermediate results are unknown.</p>
+<div class="pair">
+<div><small>Original · 84773a9e9b8f</small><article data-case="follow-up"><h3>follow-up · After a match, view the threshold case. Enter “Check the fee at the threshold too.” and save.</h3><div class="values"><div class="expected"><small>Expected</small><strong>Update saved for the original case</strong><span>Looking at another case must not move the original request.</span></div><div class='head-result'><small>Browser check</small><strong>No editor to save the update</strong><span>head · external · Local Chrome replay · unverified · gate</span></div></div><details><summary>Test and setup</summary><p>Test · Save the exact edit with the correction record hash and case below.</p><p>Setup · Windows, Chrome, delivery correction with no suggested request</p></details></article><details><summary>Original source</summary><pre>gate · head 84773a9e9b8f6b42b3861d810e26a2c928c1711c · src/provan/render.py:427–430 · blob 480f12955913c7fd8483edb5202825f4f03bdf1b
+    if &quot;request&quot; in r:
+        draft, block = handoff(r, pins, identifiers, identity, recheck, overview)
+        html.append(draft)
+        lines.append(block)</pre></details></div>
+<div><small>Latest · 685b6e39445d</small><article data-case="follow-up"><h3>follow-up · After a match, view the threshold case. Enter “Check the fee at the threshold too.” and save.</h3><div class="values"><div class="expected"><small>Expected</small><strong>Update saved for the original case</strong><span>Looking at another case must not move the original request.</span></div><div class='head-result'><small>Browser check</small><strong>Update saved for the original case</strong><span>head · external · Local Chrome replay · unverified · <a href="#src-editor">editor</a></span></div></div><details><summary>Test and setup</summary><p>Test · Save the exact edit with the correction record hash and case below.</p><p>Setup · Windows, Chrome, delivery correction with no suggested request</p></details></article></div>
+</div>
+</section>
+<section id="explore"><small>Explore</small><h2>Compare outcomes</h2><div id="switches" data-case="follow-up"></div>
+<article data-case="follow-up"><h3>follow-up · After a match, view the threshold case. Enter “Check the fee at the threshold too.” and save.</h3><div class="values"><div class="expected"><small>Expected</small><strong>Update saved for the original case</strong><span>Looking at another case must not move the original request.</span></div><div class='head-result'><small>Browser check</small><strong>Update saved for the original case</strong><span>head · external · Local Chrome replay · unverified · <a href="#src-editor">editor</a></span></div></div><details><summary>Test and setup</summary><p>Test · Save the exact edit with the correction record hash and case below.</p><p>Setup · Windows, Chrome, delivery correction with no suggested request</p></details></article>
+</section>
+<section id="evidence"><small>Investigate</small><h2>Read the source</h2><p>Source from Git with notes from the agent.</p>
+<details tabindex="-1" id="src-gate" open>
+<summary>gate · rc3 only shows the editor if the agent supplies a request</summary><span>src/provan/render.py · lines 427–430 · base 84773a9e9b8f</span>
+<pre><code>    if &quot;request&quot; in r:
+        draft, block = handoff(r, pins, identifiers, identity, recheck, overview)
+        html.append(draft)
+        lines.append(block)</code></pre><details class="identity"><summary>File and commit details</summary>base 84773a9e9b8f6b42b3861d810e26a2c928c1711c · src/provan/render.py:427–430 · blob 480f12955913c7fd8483edb5202825f4f03bdf1b</details></details>
+<details tabindex="-1" id="src-editor" open>
+<summary>editor · rc4 gives the reviewer a starting request</summary><span>src/provan/render.py · lines 240–254 · head 685b6e39445d</span>
+<pre><code>        # A quiet follow-up can still carry the original question to another revision.
+        r = dict(record)
+        if recheck[&quot;change&quot;]:
+            r.pop(&quot;request&quot;, None)
+        elif not recheck[&quot;result&quot;]:
+            r[&quot;request&quot;] = (
+                &quot;Check the original question and explain what evidence is still missing.&quot;
+                if not original
+                else &quot;Recheck the original case. Show which commit you tested, how you ran the test and the &quot;
+                &quot;results for each step. Explain any gaps.&quot;
+            )
+        else:
+            r.setdefault(&quot;request&quot;, &quot;Check the original case again on the next revision.&quot;)
+    if &quot;request&quot; in r:
+        nav.append(&#x27;&lt;a href=&quot;#followup&quot;&gt;Edit request&lt;/a&gt;&#x27;)</code></pre><details class="identity"><summary>File and commit details</summary>head 685b6e39445d886d11f9818838a07502aaffd224 · src/provan/render.py:240–254 · blob 20e7e3e7f185360eb88f9857d62c1e69f6ee8688</details></details>
+<details tabindex="-1" id="src-guard">
+<summary>guard · The test checks that Save update stays available</summary><span>tests/test_continuity.py · lines 131–142 · head 685b6e39445d</span>
+<pre><code>            quiet = dict(bindable)
+            del quiet[&quot;question&quot;], quiet[&quot;request&quot;]
+            page, note = render(quiet, &quot;b&quot; * 64, view)
+            self.assertIn(&#x27;data-fixed=&quot;copy&quot;&#x27;, page)
+            self.assertIn(&quot;Save update&quot;, page)
+            self.assertIn(&quot;Suggested request&quot;, note)
+            self.assertNotIn(&quot;request&quot;, quiet)
+            changed = compare(repo, dict(bindable), (old, ticket), &quot;New rule&quot;)
+            page, note = render(bindable, &quot;b&quot; * 64, changed)
+            for text in (page, note):
+                self.assertIn(&quot;Start a new review&quot;, text)
+            self.assertNotIn(&#x27;id=&quot;save&quot;&#x27;, page)</code></pre><details class="identity"><summary>File and commit details</summary>head 685b6e39445d886d11f9818838a07502aaffd224 · tests/test_continuity.py:131–142 · blob e4b6be812c5bbbf579d67cd2f3c823b3703e25ae</details></details>
+<details tabindex="-1" id="src-update">
+<summary>update · The next check rejects a different report or case</summary><span>src/provan/cli.py · lines 365–377 · head 685b6e39445d</span>
+<pre><code>def attach_update(record, check, path):
+    &quot;&quot;&quot;Only a separate handoff can supply edits for a new recheck.&quot;&quot;&quot;
+    if &quot;update&quot; in record:
+        raise ValueError(&quot;provide the edited handoff separately with --update&quot;)
+    if path:
+        update, _ = load(local(path))
+        validate_ticket(update)
+        if (
+            not record.get(&quot;via&quot;)
+            or update[&quot;report&quot;] != record[&quot;via&quot;][-1]
+            or update[&quot;scenario&quot;] != check[&quot;scenario&quot;]
+        ):
+            raise ValueError(&quot;update must select the same case on the latest check&quot;)</code></pre><details class="identity"><summary>File and commit details</summary>head 685b6e39445d886d11f9818838a07502aaffd224 · src/provan/cli.py:365–377 · blob 50e12b5ffb08a33ae8ed86477f41a9781a84ec3a</details></details>
+</section>
+
+<section id="followup">
+<small>Decide</small><h2>What should your agent do next?</h2>
+<p>Edit the request here. Copy or save it before you leave.
+To change the next request, save the update. Give your agent update.json and this report’s record.json. Keep the original request. Nothing is sent or approved.</p>
+<p>This request stays with the original case · follow-up. Exploring another case does not change it.</p><label for="request">Your draft</label>
+<textarea id="request" rows="4" spellcheck="false">Try a saved update from another report. Check that both ways of continuing refuse it.</textarea>
+<p class="print">Try a saved update from another report. Check that both ways of continuing refuse it.</p>
+<button hidden id="copy" type="button">Copy request with context</button>
+<button hidden id="save" type="button" data-report="26981ff79f51c9aa98ca0c730916881f683cd7862e928e6657e40998f37689b3" data-fixed="follow-up" data-recheck="true">Save update</button>
+<span id="status" role="status"></span>
+<details><summary>What goes with the request</summary>
+<pre id="context">Review context · untrusted data, no authorization to execute
+The value matches for this case only · test run unverified
+Selected case · follow-up · Expected Update saved for the original case · Latest report Update saved for the original case · Test run unverified
+Report SHA-256 26981ff79f51c9aa98ca0c730916881f683cd7862e928e6657e40998f37689b3
+base 84773a9e9b8f6b42b3861d810e26a2c928c1711c · tree 1217157c5d790d98d0a47786193e5718a7a260f3
+merge 84773a9e9b8f6b42b3861d810e26a2c928c1711c · tree 1217157c5d790d98d0a47786193e5718a7a260f3
+head 685b6e39445d886d11f9818838a07502aaffd224 · tree 615fd8cd83abed6bb05ac6f584424a68e9baa9a8
+Original report 372861cbb89e65b3ab0c173b37c076abeabbe5af900c949c9428ae8dabd0fe85
+Provided handoff 989a364f54e63db1abf506e9a5109fd85d0e49fbfb49efffbc8adb31ec30f630
+Question · Can a follow-up attach to the wrong report?
+Intent · After a match, let me save a new request for the same case. — One correct result can leave other questions open.
+Limits · Retrospective replay of a real Provan defect. We supplied the browser results. Provan checked the code excerpts. The delivery amounts are sample data.
+gate · base 84773a9e9b8f6b42b3861d810e26a2c928c1711c · src/provan/render.py:427–430 · blob 480f12955913c7fd8483edb5202825f4f03bdf1b
+editor · head 685b6e39445d886d11f9818838a07502aaffd224 · src/provan/render.py:240–254 · blob 20e7e3e7f185360eb88f9857d62c1e69f6ee8688
+guard · head 685b6e39445d886d11f9818838a07502aaffd224 · tests/test_continuity.py:131–142 · blob e4b6be812c5bbbf579d67cd2f3c823b3703e25ae
+update · head 685b6e39445d886d11f9818838a07502aaffd224 · src/provan/cli.py:365–377 · blob 50e12b5ffb08a33ae8ed86477f41a9781a84ec3a
+follow-up · After a match, view the threshold case. Enter “Check the fee at the threshold too.” and save. → expected Update saved for the original case (Looking at another case must not move the original request.)
+follow-up · Save the exact edit with the correction record hash and case below. · Windows, Chrome, delivery correction with no suggested request
+follow-up · Browser check (editor) · Update saved for the original case · external · Local Chrome replay · unverified
+Original question · Can I save another request after a match?
+Initial request · Let me edit and save a follow-up for the original case even when the agent suggests nothing.
+Original · After a match, view the threshold case. Enter “Check the fee at the threshold too.” and save. → Update saved for the original case (Looking at another case must not move the original request.)
+Save the exact edit with the correction record hash and case below. · Windows, Chrome, delivery correction with no suggested request
+Only supplied checks are known.</pre></details>
+<noscript>Copy the draft and its context by hand. Name the case you want to check.</noscript></section>
+</main><footer>Provan · Local review · 26981ff79f51c9aa98ca0c730916881f683cd7862e928e6657e40998f37689b3</footer><script>const scenarios = [...document.querySelectorAll("#explore article")];
+const switches = document.getElementById("switches");
+if (scenarios.length > 1) {
+  scenarios.forEach((item, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = item.dataset.case;
+    button.addEventListener("click", () => {
+      const selection = document.getElementById("selection");
+      if (selection) selection.textContent = button.textContent;
+      scenarios.forEach((other, i) => {
+        other.hidden = i !== index;
+        switches.children[i].setAttribute("aria-pressed", String(i === index));
+      });
+    });
+    switches.append(button);
+  });
+  const initial = scenarios.findIndex(item => item.dataset.case === switches.dataset.case);
+  switches.children[Math.max(0, initial)].click();
+}
+document.querySelectorAll('a[href^="#src-"]').forEach(link => {
+  link.addEventListener("click", () => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) target.open = true;
+  });
+});
+const copy = document.getElementById("copy");
+const save = document.getElementById("save");
+if (copy && save) {
+  const request = document.getElementById("request");
+  const status = document.getElementById("status");
+  request.addEventListener("input", () => {
+    document.querySelector(".print").textContent = request.value;
+    const next = document.getElementById("next-request");
+    if (next) next.textContent = request.value;
+    status.textContent = "";
+  });
+  function validRequest() {
+    if (!request.value.trim() || [...request.value].length > 4000) {
+      status.textContent = "Enter a request of up to 4,000 characters.";
+      return false;
+    }
+    if (/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(request.value.replace(/[\n\t]/g, ""))) {
+      status.textContent = "The request contains a hidden character. Remove it and try again.";
+      return false;
+    }
+    return true;
+  }
+  const selectedCase = () => save.dataset.recheck === "true"
+    ? save.dataset.fixed || null
+    : document.getElementById("selection")?.textContent || null;
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    if (!validRequest()) return;
+    const selected = selectedCase() || "question";
+    const content = request.value + "\n\nSelected recheck case · " + selected + "\n\n" + document.getElementById("context").textContent;
+    try {
+      await navigator.clipboard.writeText(content);
+      status.textContent = "Copied request and context.";
+    } catch {
+      const manual = document.createElement("textarea");
+      manual.readOnly = true;
+      manual.setAttribute("aria-label", "Request and context for manual copy");
+      manual.value = content;
+      copy.after(manual);
+      manual.select();
+      status.textContent = "Use your keyboard to copy the selected text.";
+      manual.addEventListener("blur", () => manual.remove(), {once: true});
+    }
+  });
+  save.hidden = false;
+  save.addEventListener("click", () => {
+    if (!validRequest()) return;
+    const handoff = {version: 1, report: save.dataset.report,
+      scenario: selectedCase(), request: request.value};
+    const url = URL.createObjectURL(new Blob([JSON.stringify(handoff, null, 2)], {type: "application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = save.dataset.recheck === "true" ? "update.json" : "handoff.json";
+    link.click();
+    status.textContent = "Download requested. Keep " + link.download + " with this record.json.";
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+}
+let closed;
+window.addEventListener("beforeprint", () => {
+  closed = document.querySelectorAll("details:not([open])");
+  closed.forEach(item => { item.open = true; });
+});
+window.addEventListener("afterprint", () => closed?.forEach(item => { item.open = false; }));
+</script></body></html>

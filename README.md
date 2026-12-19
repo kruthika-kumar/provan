@@ -2,61 +2,68 @@
 
 **Did the fix hold?**
 
-Give your coding agent a question you want to come back to. Provan keeps the question, the code and the results together. When the code changes, you can check the same case again, even with a different agent.
+Your agent fixed a bug last week. Today the same order gets the wrong delivery fee. Can you find the exact case that passed, the code that changed and the rule the fix was meant to protect?
 
-[**Open the interactive example →**](https://kruthika-kumar.github.io/provan/) · [Read the report](examples/continuity/latest/review.md) · [Install](INSTALL.md) · [Preview limits](RELEASE.md)
+Provan keeps that trail on your computer. Your coding agent investigates. Provan checks the code it cites against the exact Git commits. You choose the case and edit the request. A teammate or a different agent can pick up where you left off, without the chat.
 
-A shop offers free delivery on orders of ₹1,000 or more. A coupon brings an order down to ₹999. The customer should now pay ₹60 for delivery. The shop charges nothing.
+[**Try the delivery example**](https://kruthika-kumar.github.io/provan/) · [**See a real bug in Provan**](examples/recheck/) · [Install the preview](INSTALL.md)
 
-An engineer fixes it. A later change brings the mistake back. Open **History** to see when the fee was right. Follow the link to the code. Then edit the request you would send back. The example uses [saved results](examples/shipping/observations.json). Editing sends nothing.
+## Try it in your browser
 
-[![The report shows the return of the wrong fee and the earlier fix](examples/continuity/preview.png)](https://kruthika-kumar.github.io/provan/)
+A coupon brings a ₹1,100 order down to ₹999. Delivery should cost ₹60. The shop charges nothing.
 
-## Try it
+In the [interactive report](https://kruthika-kumar.github.io/provan/), open **History**. Find the fix that restored the fee. Compare it with the latest result. Follow the link to the code. Then **Edit request** and **Save update**. The file downloads to your computer. Nothing goes to an agent until you share it.
 
-You need Git, Python 3.11 or later and a coding agent that can read local files and run commands. Ask the agent to install the preview.
+[![The original fee, the earlier fix and the return of free delivery](examples/continuity/preview.png)](https://kruthika-kumar.github.io/provan/)
 
-> Install Provan from https://github.com/kruthika-kumar/provan. Follow INSTALL.md and verify the installation.
+The shop uses [saved sample results](examples/shipping/observations.json). For a real example, [open our own recheck](https://kruthika-kumar.github.io/provan/#recheck). An earlier version showed a matching fee but hid the box for the next question. [See how we reproduced it](examples/recheck/).
 
-Start a fresh session in a trusted project.
+## When is it worth using?
+
+For a routine change, an agent, a GitHub issue and a good test may be all you need. Use Provan when a fix takes several tries, a bug returns or someone else has to finish the investigation. It helps you ask a precise question. Did the same case pass, or did someone change the test?
+
+## Start in your project
+
+You need Git, Python 3.11 or later and an agent that can read files and run commands. Ask it to install [the preview](INSTALL.md).
+
+> Install Provan from https://github.com/kruthika-kumar/provan. Follow INSTALL.md, make it available for my projects and verify the installation.
+
+Start a fresh session in a trusted project. Use committed changes and make sure both branches and their history are available locally.
 
 > Review this branch against main using Provan. What matters, and what evidence supports it?
 
-The report covers commits, the versions you saved in Git. It leaves out pending edits. If the agent needs a hint, use `$provan-review` in Codex or `/provan-review` in Claude Code. [Other agents can follow the same steps](INSTALL.md#other-agents).
+1. **Inspect.** Open `review.html`. Pick the case that matters. Read the cited lines. Ask what could prove the explanation wrong.
+2. **Request a fix.** Edit the request and choose **Save handoff**. Give the agent `handoff.json` and the report’s `record.json`. Ask it to save this question in Provan history. Review the fix and commit it.
+3. **Recheck.** In a new session in the same checkout, name the question. For example, ask “Reopen the delivery fee question with Provan. What did we try? Check the latest commit against the original rule.” If you edit the next request, give the agent the new `update.json` too.
 
-## Keep one question open
+If the agent needs a hint, name `$provan-review` in Codex or `/provan-review` in Claude Code. Use `provan-recheck` with the same prefix when you return.
 
-1. **Inspect.** Open `review.html`. Pick the case that matters. Read the exact lines behind the claim. A [routine change](examples/routine.md) may need no further work.
-2. **Challenge.** Ask what would prove the agent wrong. For example, [does the payment agree with the price on screen?](examples/checkout/review.md) Check that both belong to the same order.
-3. **Correct.** Edit the request. Choose **Save handoff**. Give your agent the downloaded `handoff.json` and the report’s `record.json`. Ask it to remember this concern. Review the fix and commit it.
-4. **Return.** Open a new session in the same checkout. Ask the agent to check the fix.
+## What Provan checks
 
-> Reopen the delivery fee question with Provan. What did we try? Check the latest commit against the original rule. What should we do next?
+Two [skills](src/provan/skills) tell your agent how to investigate and write a local record. The agent chooses the evidence and explains it. Provan has no model of its own.
 
-The agent can find questions saved for this checkout. It can show earlier attempts and explain gaps. A report that says the values match covers only the selected case. It cannot prove that a test ran.
+- [Source](src/provan/source.py) reads committed files from Git. [The local command](src/provan/cli.py) checks the revisions, file contents and cited lines. It leaves out pending edits. A true quote can still support a bad argument.
+- Each saved request names the report by a fingerprint of its record. An update must name the last supplied check and the same case. A change to the expected value, input, test or setup can stop a match. Provan compares the supplied values exactly. It cannot tell whether a test ran or who wrote a request.
+- [The renderer](src/provan/render.py) writes an offline report and a [plain text version in Markdown](examples/continuity/latest/review.md). You decide whether the evidence is enough. Even a match covers only that case. Missing attempts can leave gaps.
 
-## Hand it to a teammate
+## Common questions
 
-Ask your agent to find the saved folder for this question. Check it for private code. Copy that whole folder into an empty folder outside your teammate’s project. Keep the files exactly as they are. Git can change line endings, which breaks the link to the original review.
+**Why not just use Markdown?** Do that if a note is enough. Provan adds repeatable checks. For example, it refuses a saved update for a different case even if the words sound right.
 
-Tell the receiving agent where that new parent folder is. Ask it to reopen the concern there. The other checkout needs the same commits. If a file changed in transit, ask for the original. [Sharing and recovery](INSTALL.md#share-one-question)
+**Does it run my app or send code anywhere?** The local review command does neither. Your coding agent may run tools or send context to its provider. Check its permissions before sharing code.
 
-## Turn a fix into a test
+**Which languages work?** The checks read text in Git. They need no language plugin. Your agent needs to understand the project. Provan needs the relevant commits and never fetches them for you.
 
-> What did we learn? Show me one test that would have caught the mistake and one valid case it must accept.
+**What if the rule changes?** Tell the agent. Confirm the new rule and start a new review. Keep the old one for reference.
 
-For delivery, try ₹999 and ₹1,000 after coupons. With your permission, run the test on the old and corrected code in a safe copy. Read the failure. Did it catch the right mistake?
+**Can a teammate continue?** Yes, with the same commits and [a private copy of the question](INSTALL.md#share-one-question). Reports go where you and your agent choose. Saved questions live under `~/.provan/history`. Check for private code before sharing. There is no automatic sync.
 
-If the test tells the whole story, stop there. If a failed approach could waste someone’s time again, explain why in the project guide. Link the change. Say when to reconsider. A suggestion becomes a team rule only after review.
+**Where has it worked?** The rc4 package passed checks on Windows, Linux and macOS. We exercised Codex and Claude Code on Windows during development, with help where needed. Automatic setup and skill selection can vary. [Other agents can follow the steps by hand](INSTALL.md#other-agents). [How to remove Provan](INSTALL.md#update-undo-or-remove)
 
-> Before we drop this reminder, what does it protect? Did the agent use it? Would our tests catch the same mistake?
+## Leave the project safer
 
-Try the same task with and without the optional reminder in separate copies. Keep the rules, tests and safety checks fixed. Include a known failure and a valid change. An installed skill may never run. One good answer without it tells you little.
+Ask your agent for a test that catches the failure and a valid case it must accept. For delivery, check ₹999 and ₹1,000 after coupons. With permission, try the test on both versions in a safe copy. Read the failure. If the test protects the rule, you can stop there.
 
-## How it works
+If a failed approach could waste time again, explain why in the project guide. Before dropping a reminder, check whether the agent used it. Try the task with and without it in separate copies. Keep the tests and safety rules fixed. One good answer proves little.
 
-Two [skills](src/provan/skills) give your agent instructions. Your agent explains the change. A local Python command checks the cited code against Git, links each check to the original request and compares the reported values. You decide what to accept.
-
-The report opens offline. You can also read it as Markdown, a plain text file. Provan needs no account or server. Your agent’s own data policies still apply.
-
-[Install or remove](INSTALL.md) · [Compatibility and contributing](RELEASE.md) · [License](LICENSE) · [Example notices](examples/NOTICES.md)
+[Preview limits and contributing](RELEASE.md) · [License](LICENSE) · [Example notices](examples/NOTICES.md)

@@ -1,0 +1,52 @@
+{
+  "basis": "One correct result can leave other questions open.",
+  "comparison": {
+    "base": "0bba1f332e55f8e3793c51b21b736f35dd855f69",
+    "base_tree": "6bfc83af39d083964174bce1249e6545d94c66c6",
+    "head": "84773a9e9b8f6b42b3861d810e26a2c928c1711c",
+    "head_tree": "1217157c5d790d98d0a47786193e5718a7a260f3",
+    "merge": "0bba1f332e55f8e3793c51b21b736f35dd855f69",
+    "merge_tree": "6bfc83af39d083964174bce1249e6545d94c66c6"
+  },
+  "focus": [
+    "gate"
+  ],
+  "intent": "After a match, let me save a new request for the same case.",
+  "limits": "Retrospective replay of a real Provan defect. We supplied the browser results. Provan checked the code excerpts. The delivery amounts are sample data.",
+  "question": "Can I save another request after a match?",
+  "request": "Let me edit and save a follow-up for the original case even when the agent suggests nothing.",
+  "scenarios": [
+    {
+      "basis": "Looking at another case must not move the original request.",
+      "expected": "Update saved for the original case",
+      "id": "follow-up",
+      "input": "After a match, view the threshold case. Enter “Check the fee at the threshold too.” and save.",
+      "results": [
+        {
+          "label": "Browser check",
+          "producer": "Local Chrome replay",
+          "source": "gate",
+          "status": "external",
+          "value": "No editor to save the update"
+        }
+      ],
+      "setup": "Windows, Chrome, delivery correction with no suggested request",
+      "test": "Save the exact edit with the correction record hash and case below."
+    }
+  ],
+  "sources": [
+    {
+      "blob": "480f12955913c7fd8483edb5202825f4f03bdf1b",
+      "end": 430,
+      "id": "gate",
+      "label": "rc3 only shows the editor if the agent supplies a request",
+      "path": "src/provan/render.py",
+      "side": "head",
+      "start": 427,
+      "text": "    if \"request\" in r:\n        draft, block = handoff(r, pins, identifiers, identity, recheck, overview)\n        html.append(draft)\n        lines.append(block)"
+    }
+  ],
+  "summary": "In rc3 the fee matched. The agent had no next request, so the report left out the editor.",
+  "title": "Can I keep investigating after a match?",
+  "version": 1
+}

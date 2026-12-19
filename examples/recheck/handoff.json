@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "report": "372861cbb89e65b3ab0c173b37c076abeabbe5af900c949c9428ae8dabd0fe85",
+  "scenario": "follow-up",
+  "request": "Let me edit and save a follow-up for the original case even when the agent suggests nothing."
+}
