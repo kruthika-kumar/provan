@@ -359,7 +359,7 @@ def render(record, identity, recheck=None):
                 if "update" in previous_record:
                     update = previous_record["update"]["request"]
                     html.append(f"<p>Updated request · {e(update)}</p>")
-                    lines.append("Updated request\\n\\n" + fence(update))
+                    lines.append("Updated request\n\n" + fence(update))
                 html.append(f"""<p>{e(limits)}</p><pre>{e(evidence)}</pre>
 <p class="identity">Commit {step["head"]}<br>Record {step["report"]}</p></details>""")
                 lines.extend([md(limits), fence(evidence), f"Revision {step['head']} · Report {step['report']}"])

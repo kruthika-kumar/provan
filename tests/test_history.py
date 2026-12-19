@@ -363,7 +363,13 @@ class History(unittest.TestCase):
             elif kind == "setup":
                 scenario["setup"] = "different"
             compare(self.repo, next_check, (a, t), None, [b])
+            next_check["update"] = dict(
+                version=1, report=next_check["via"][-1], scenario="case", request="# Check again"
+            )
             c.write_bytes(encode(next_check))
-            check = compare(self.repo, self.bound(6, "two"), (a, t), None, [b, c])
+            latest = self.bound(6, "two")
+            check = compare(self.repo, latest, (a, t), None, [b, c])
+            _, markdown = render(latest, "a" * 64, check)
+            self.assertIn("Updated request\n\n```text\n# Check again\n```", markdown)
             self.assertEqual("came back" in check["status"], kind != "other")
             self.assertNotIn("matches", check["steps"][1]["status"])
