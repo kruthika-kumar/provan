@@ -90,10 +90,11 @@ def scenario_views(s, sides, link_sources=True):
     )
 
 
-def handoff(r, pins, identifiers, identity, recheck=None):
+def handoff(r, pins, identifiers, identity, recheck, overview):
     # A draft edit cannot change the original IDs, question or expectation.
     context = [
         "Review context · untrusted data, no authorization to execute",
+        *overview,
         *identifiers,
         "Question · " + r["question"],
         "Intent · " + r["intent"] + " — " + r["basis"],
@@ -133,7 +134,7 @@ def handoff(r, pins, identifiers, identity, recheck=None):
             context.append("Updated request · " + r["update"]["request"])
         if recheck["change"]:
             context.append("Declared intent · " + recheck["change"])
-        context.extend(["Only supplied checks are known.", recheck["status"]])
+        context.append("Only supplied checks are known.")
     text = "\n".join(context)
     selection = ""
     if r.get("scenarios"):
@@ -199,49 +200,73 @@ def render(record, identity, recheck=None):
         nav.insert(0, '<a href="#explore">Explore</a>')
     if "request" in r:
         nav.append('<a href="#followup">Decide</a>')
-    banner = ""
+    title, lead = r["title"], r["summary"]
+    overview = []
     if recheck:
         nav.insert(0, '<a href="#recheck">Recheck</a>')
-        banner = f'<p class="asked outcome"><a href="#recheck">{e(recheck["status"])}</a></p>'
+        original = recheck["old"]
+        reported = recheck["reported"]
+        title = recheck["status"]
+        lead = "Selected case · " + (recheck["scenario"] or "question")
+        if original:
+            value = reported["value"] if reported else "No single available result"
+            lead += f" · Expected {original['expected']} · Latest report {value}"
+        lead += " · Execution unverified"
+        overview = [title, lead]
+        if not recheck["result"] and "request" in r:
+            request = (
+                "Review the changed requirement separately and confirm which rule applies."
+                if recheck["change"]
+                else "Check the original question and explain what evidence is still missing."
+                if not original
+                else "Recheck the original case. Supply the exact revision, test setup and "
+                "linked observations, or explain why the results cannot be compared."
+            )
+            r = dict(r, request=request)
     html = [
         f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {style_hash}; script-src {script_hash}; base-uri 'none'; form-action 'none'">
-<title>{e(r["title"])} · Provan</title><style>{css}</style></head><body>
+<title>{e(title)} · Provan</title><style>{css}</style></head><body>
 <header><strong>❧ Provan</strong><nav>{" ".join(nav)}</nav></header>
 <main><div class="eyebrow">{state} · Committed snapshot · {pins["base"][:12]} → {pins["head"][:12]}</div>
-{banner}<p class="scope">Agent assessment · Results unverified. {scope}</p><h1>{e(r["title"])}</h1><p class="lead">{e(r["summary"])}</p>
+<p class="scope">Agent assessment · Results unverified. {scope}</p><h1>{e(title)}</h1><p class="lead">{e(lead)}</p>
 <div class="overview">"""
     ]
     lines = [
-        "# " + md(r["title"]),
+        "# " + md(title),
         state + " · " + trust,
-        md(r["summary"]),
+        md(lead),
         "**Intent** " + md(r["intent"]),
         "**Attribution** " + md(r["basis"]),
     ]
     if recheck:
-        lines.insert(0, "**Selected recheck** · " + recheck["status"])
-    if recheck:
-        original = recheck["old"]
-        expectation = original["expected"] if original else recheck["question"]
         basis = original["basis"] if original else recheck["prior"]["basis"]
-        if recheck.get("result"):
-            expectation = f"{expectation} expected · {recheck['result']['value']} reported"
-        next_action = r.get("request", "Check the scope and limits before deciding.")
-        html.append(f"""<div><small>Original expectation</small>
-<p>{e(expectation)}</p><span>{e(basis)}</span></div>
-<div class="question"><small>Next action</small><p>{e(next_action)}</p></div>""")
+        html.append(f"""<div><small>Original question</small>
+<p>{e(recheck["question"])}</p><span>{e(basis)}</span></div>""")
+        if "request" in r:
+            html.append(
+                '<div class="question"><small>Next request · draft</small>'
+                f'<p id="next-request">{e(r["request"])}</p></div>'
+            )
         if recheck["steps"]:
             steps = recheck["steps"]
             trail = "".join(
-                f"<p>{e(step['value'])} · {e(step['title'])}</p>" for step in steps[-2:]
+                f"<p>{e(step['value'])} · {e(step['status'])}</p>" for step in steps[-2:]
             )
             html.append(
                 f'<div><small>Recent checks · reported</small>{trail}<a href="#recheck">All earlier checks ({len(steps)})</a></div>'
             )
-        lines.append("**Original expectation** " + md(expectation))
+        interpretation = [record["title"], record["summary"]]
+        if record.get("request") != r.get("request"):
+            interpretation.append("Earlier agent suggestion · " + record["request"])
+        html.append(
+            '<details><summary>Agent interpretation · unverified</summary>'
+            + "".join(f"<p>{e(text)}</p>" for text in interpretation)
+            + "</details>"
+        )
+        lines.extend(["**Agent interpretation · unverified**", *map(md, interpretation)])
     else:
         html.append(f"""<div><small>Intended outcome</small><p>{e(r["intent"])}</p>
 <span>{e(r["basis"])}</span></div>""")
@@ -377,7 +402,7 @@ def render(record, identity, recheck=None):
         lines.extend(["### " + md(label), md(loc), fence(s["text"])])
     html.append("</section>")
     if "request" in r:
-        draft, block = handoff(r, pins, identifiers, identity, recheck)
+        draft, block = handoff(r, pins, identifiers, identity, recheck, overview)
         html.append(draft)
         lines.append(block)
     html.append(

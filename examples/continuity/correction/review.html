@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-Tv0eoMu2vLbG5mOFFG6e7OLuYe6lvb/rt8t+M4nV8Vg='; script-src 'sha256-8L8owobghlFkuGfNjisXTRRkXiUhJbOUpmeCLwPyKlQ='; base-uri 'none'; form-action 'none'">
-<title>The fee now follows the discounted total · Provan</title><style>* { box-sizing: border-box }
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-Tv0eoMu2vLbG5mOFFG6e7OLuYe6lvb/rt8t+M4nV8Vg='; script-src 'sha256-97dAd35VZ5+ISXeNfcBHFJvIDA/5ZofvC0PraI/oWHc='; base-uri 'none'; form-action 'none'">
+<title>Reported value matches the original expectation · selected case only, execution unverified · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
   overflow-wrap:anywhere; font:16px/1.5 system-ui,sans-serif }
@@ -106,11 +106,11 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 </style></head><body>
 <header><strong>❧ Provan</strong><nav><a href="#recheck">Recheck</a> <a href="#explore">Explore</a> <a href="#evidence">Inspect source</a></nav></header>
 <main><div class="eyebrow">Recheck · Committed snapshot · 7bae950bea82 → 45351caf9709</div>
-<p class="asked outcome"><a href="#recheck">Reported value matches the original expectation · selected case only, execution unverified</a></p><p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>The fee now follows the discounted total</h1><p class="lead">The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.</p>
+<p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>Reported value matches the original expectation · selected case only, execution unverified</h1><p class="lead">Selected case · below · Expected ₹60 · Latest report ₹60 · Execution unverified</p>
 <div class="overview">
-<div><small>Original expectation</small>
-<p>₹60 expected · ₹60 reported</p><span>Delivery policy, whole rupees</span></div>
-<div class="question"><small>Next action</small><p>Check the scope and limits before deciding.</p></div>
+<div><small>Original question</small>
+<p>Does the fee change when a coupon takes the total below ₹1,000?</p><span>Delivery policy, whole rupees</span></div>
+<details><summary>Agent interpretation · unverified</summary><p>The fee now follows the discounted total</p><p>The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.</p></details>
 </div><p class="limits"><b>Limits</b> · Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.</p>
 <details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Only committed files are shown. Check that the branch still points to this revision.</p>
 <pre>Report SHA-256 5cb08164fca617070a97b1efacdbf07ac0433d9c51d69719dcf9ffd0f0eb6c94
@@ -184,6 +184,8 @@ if (copy) {
   const status = document.getElementById("status");
   request.addEventListener("input", () => {
     document.querySelector(".print").textContent = request.value;
+    const next = document.getElementById("next-request");
+    if (next) next.textContent = request.value;
     status.textContent = "";
   });
   copy.hidden = false;

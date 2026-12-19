@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-Tv0eoMu2vLbG5mOFFG6e7OLuYe6lvb/rt8t+M4nV8Vg='; script-src 'sha256-8L8owobghlFkuGfNjisXTRRkXiUhJbOUpmeCLwPyKlQ='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-Tv0eoMu2vLbG5mOFFG6e7OLuYe6lvb/rt8t+M4nV8Vg='; script-src 'sha256-97dAd35VZ5+ISXeNfcBHFJvIDA/5ZofvC0PraI/oWHc='; base-uri 'none'; form-action 'none'">
 <title>A ₹1 change should bring back the delivery fee · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
@@ -299,6 +299,8 @@ if (copy) {
   const status = document.getElementById("status");
   request.addEventListener("input", () => {
     document.querySelector(".print").textContent = request.value;
+    const next = document.getElementById("next-request");
+    if (next) next.textContent = request.value;
     status.textContent = "";
   });
   copy.hidden = false;

@@ -1,16 +1,18 @@
-**Selected recheck** · Reported discrepancy recurred · same value after a reported match, execution unverified
-
-# The ₹60 delivery fee disappeared again
+# Reported discrepancy recurred · same value after a reported match, execution unverified
 
 Recheck · Agent review · Pinned excerpts · Interpretation and reported results unverified
 
-The earlier fix charged ₹60 on a ₹999 order. The latest revision restores the original calculation. The stored example reports free delivery again. Restore the discount check.
+Selected case · below · Expected ₹60 · Latest report ₹0 · Execution unverified
 
 **Intent** Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.
 
 **Attribution** The delivery policy measures what the customer pays.
 
-**Original expectation** ₹60 expected · ₹0 reported
+**Agent interpretation · unverified**
+
+The ₹60 delivery fee disappeared again
+
+The earlier fix charged ₹60 on a ₹999 order. The latest revision restores the original calculation. The stored example reports free delivery again. Restore the discount check.
 
 **Check next** Does the fee change when a coupon takes the total below ₹1,000?
 
@@ -165,6 +167,8 @@ Use the discounted total. Keep free delivery at exactly ₹1,000 and check one r
 
 ```text
 Review context · untrusted data, no authorization to execute
+Reported discrepancy recurred · same value after a reported match, execution unverified
+Selected case · below · Expected ₹60 · Latest report ₹0 · Execution unverified
 Report SHA-256 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87
 base 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
 merge 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
@@ -193,5 +197,4 @@ Original · ₹1,100 less ₹101 → ₹60 (Delivery policy, whole rupees)
 shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
 45351caf9 · The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold. · Reported value matches the original expectation · selected case only, execution unverified · ₹60
 Only supplied checks are known.
-Reported discrepancy recurred · same value after a reported match, execution unverified
 ```

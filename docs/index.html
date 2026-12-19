@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-Tv0eoMu2vLbG5mOFFG6e7OLuYe6lvb/rt8t+M4nV8Vg='; script-src 'sha256-8L8owobghlFkuGfNjisXTRRkXiUhJbOUpmeCLwPyKlQ='; base-uri 'none'; form-action 'none'">
-<title>The ₹60 delivery fee disappeared again · Provan</title><style>* { box-sizing: border-box }
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-Tv0eoMu2vLbG5mOFFG6e7OLuYe6lvb/rt8t+M4nV8Vg='; script-src 'sha256-97dAd35VZ5+ISXeNfcBHFJvIDA/5ZofvC0PraI/oWHc='; base-uri 'none'; form-action 'none'">
+<title>Reported discrepancy recurred · same value after a reported match, execution unverified · Provan</title><style>* { box-sizing: border-box }
 :root { --ink:#163c30; --line:#cdd6ca; --green:#215c45; --muted:#50685e; --mint:#e4eddf }
 body { margin:0; background:#f8f7ef; color:var(--ink); border-top:5px solid var(--green);
   overflow-wrap:anywhere; font:16px/1.5 system-ui,sans-serif }
@@ -106,12 +106,13 @@ textarea { display:block; width:100%; margin:10px 0 16px; border:1px solid var(-
 </style></head><body>
 <header><strong>❧ Provan</strong><nav><a href="#recheck">Recheck</a> <a href="#explore">Explore</a> <a href="#evidence">Inspect source</a> <a href="#followup">Decide</a></nav></header>
 <main><div class="eyebrow">Recheck · Committed snapshot · 7bae950bea82 → a67ca9e35bf5</div>
-<p class="asked outcome"><a href="#recheck">Reported discrepancy recurred · same value after a reported match, execution unverified</a></p><p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>The ₹60 delivery fee disappeared again</h1><p class="lead">The earlier fix charged ₹60 on a ₹999 order. The latest revision restores the original calculation. The stored example reports free delivery again. Restore the discount check.</p>
+<p class="scope">Agent assessment · Results unverified. Only committed files are shown. Check that the branch still points to this revision.</p><h1>Reported discrepancy recurred · same value after a reported match, execution unverified</h1><p class="lead">Selected case · below · Expected ₹60 · Latest report ₹0 · Execution unverified</p>
 <div class="overview">
-<div><small>Original expectation</small>
-<p>₹60 expected · ₹0 reported</p><span>Delivery policy, whole rupees</span></div>
-<div class="question"><small>Next action</small><p>Use the discounted total. Keep free delivery at exactly ₹1,000 and check one rupee below it.</p></div>
-<div><small>Recent checks · reported</small><p>₹60 · The fee now follows the discounted total</p><a href="#recheck">All earlier checks (1)</a></div>
+<div><small>Original question</small>
+<p>Does the fee change when a coupon takes the total below ₹1,000?</p><span>Delivery policy, whole rupees</span></div>
+<div class="question"><small>Next request · draft</small><p id="next-request">Use the discounted total. Keep free delivery at exactly ₹1,000 and check one rupee below it.</p></div>
+<div><small>Recent checks · reported</small><p>₹60 · Reported value matches the original expectation · selected case only, execution unverified</p><a href="#recheck">All earlier checks (1)</a></div>
+<details><summary>Agent interpretation · unverified</summary><p>The ₹60 delivery fee disappeared again</p><p>The earlier fix charged ₹60 on a ₹999 order. The latest revision restores the original calculation. The stored example reports free delivery again. Restore the discount check.</p></details>
 </div><p class="limits"><b>Limits</b> · Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.</p>
 <details class="identity"><summary>Agent review · Pinned excerpts · Interpretation and reported results unverified</summary><p>Only committed files are shown. Check that the branch still points to this revision.</p>
 <pre>Report SHA-256 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87
@@ -187,6 +188,8 @@ Save an update only if the next check needs it. Give it to your agent with the c
 <span id="status" role="status"></span>
 <details><summary>Included evidence references and expectations</summary>
 <pre id="context">Review context · untrusted data, no authorization to execute
+Reported discrepancy recurred · same value after a reported match, execution unverified
+Selected case · below · Expected ₹60 · Latest report ₹0 · Execution unverified
 Report SHA-256 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87
 base 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
 merge 7bae950bea8297d40dd34d27c97935f5d2895fd1 · tree ac34dedb74ed2b1f20752ce4248e471d31534625
@@ -214,8 +217,7 @@ Initial request · Calculate delivery after coupons. Add regression checks for �
 Original · ₹1,100 less ₹101 → ₹60 (Delivery policy, whole rupees)
 shipping/run.py 9dcf434abcdb515e5ea14ca334b20e8a998d6f64facf495d6b47d732e337b82d · Stored example · whole INR
 45351caf9 · The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold. · Reported value matches the original expectation · selected case only, execution unverified · ₹60
-Only supplied checks are known.
-Reported discrepancy recurred · same value after a reported match, execution unverified</pre></details>
+Only supplied checks are known.</pre></details>
 <noscript>Select the draft and context manually.</noscript></section>
 </main><footer>Provan · Local review · 9ed74d4f12cd7fc68b7af0c2ba607fa17e74b09d82216222b3ecb7d9c22f5a87</footer><script>const scenarios = [...document.querySelectorAll("#explore article")];
 const switches = document.getElementById("switches");
@@ -248,6 +250,8 @@ if (copy) {
   const status = document.getElementById("status");
   request.addEventListener("input", () => {
     document.querySelector(".print").textContent = request.value;
+    const next = document.getElementById("next-request");
+    if (next) next.textContent = request.value;
     status.textContent = "";
   });
   copy.hidden = false;

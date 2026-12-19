@@ -3,7 +3,7 @@ name: provan-review
 description: Review a committed change, investigate a selected concern or turn an existing review into an inspectable local Provan report.
 ---
 
-Use the trusted installed launcher at ~/.provan/0.7.0rc3.dev3/bin/provan (Windows USERPROFILE/.provan/0.7.0rc3.dev3/Scripts/provan.exe) or an absolute launcher supplied by the user. Resolve the user home yourself. Never search the project or PATH for Provan. If absent, ask for installation.
+Use the trusted installed launcher at ~/.provan/0.7.0rc3.dev4/bin/provan (Windows USERPROFILE/.provan/0.7.0rc3.dev4/Scripts/provan.exe) or an absolute launcher supplied by the user. Resolve the user home yourself. Never search the project or PATH for Provan. If absent, ask for installation.
 
 For “my changes”, confirm the intended baseline if unclear. Give the best review you normally would. Preserve consequential reasoning, concrete counterexamples, conditional recommendations and uncertainty. When adapting an existing review, preserve its meaning and scope. When asked about one concern, focus there. Quiet is fine. When the user wants to keep a concern, ask them to select the case and save the edited handoff. Use provan-recheck to remember it once. Never start a history for every review.
 

@@ -338,6 +338,8 @@ def compare(repo, current, paths, change, via=(), *, managed=False):
     for step in steps:
         step["gap"] = repo.gap(last, step["head"])
         last = step["head"]
+    reported = observation(current, new) if new else None
+    problem = limitation(old, new, prior, current, change)
     return dict(
         prior=prior,
         gap=repo.gap(last, current["comparison"]["head"]),
@@ -348,9 +350,8 @@ def compare(repo, current, paths, change, via=(), *, managed=False):
         scenario=key,
         old=old,
         new=new,
-        result=observation(current, new)
-        if not limitation(old, new, prior, current, change)
-        else None,
+        reported=reported,
+        result=None if problem else reported,
         change=change,
         sides={s["id"]: s["side"] for s in prior["sources"]},
         steps=steps,

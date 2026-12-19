@@ -128,8 +128,24 @@ class Recheck(unittest.TestCase):
             bindable = copy.deepcopy(self.current)
             bindable["sources"][0].update(text="x", blob="abc")
             html, md = render(bindable, "a" * 64, view)
+            self.assertIn("<h1>" + view["status"] + "</h1>", html)
+            self.assertIn("Selected case · copy · Expected value · Latest report value", md)
             self.assertNotIn("<script>unexpected()", html)
             self.assertIn("Do this", md)
+            self.new["setup"] = "incompatible"
+            limited = check()
+            bindable.update(title="Everything passed", request="Close it", summary="Resolved")
+            limited_html, limited_md = render(bindable, "b" * 64, limited)
+            self.assertIn("<title>Not comparable", limited_html)
+            self.assertIn("<h1>" + limited["status"] + "</h1>", limited_html)
+            self.assertTrue(limited_md.startswith("# Not comparable"))
+            for text in (limited_html, limited_md):
+                self.assertIn("Latest report value", text)
+                self.assertLess(text.index("Agent interpretation"), text.index("Everything passed"))
+                self.assertIn("Recheck the original case", text)
+            self.assertNotIn(">Close it</textarea>", limited_html)
+            self.assertEqual(bindable["request"], "Close it")
+            self.new["setup"] = "seed 2"
             for key, value in [("scenario", "other"), ("report", "0" * 64), ("request", "edited")]:
                 original = body[key]
                 body[key] = value

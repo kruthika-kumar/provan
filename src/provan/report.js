@@ -29,6 +29,8 @@ if (copy) {
   const status = document.getElementById("status");
   request.addEventListener("input", () => {
     document.querySelector(".print").textContent = request.value;
+    const next = document.getElementById("next-request");
+    if (next) next.textContent = request.value;
     status.textContent = "";
   });
   copy.hidden = false;

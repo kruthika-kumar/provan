@@ -1,16 +1,18 @@
-**Selected recheck** · Reported value matches the original expectation · selected case only, execution unverified
-
-# The fee now follows the discounted total
+# Reported value matches the original expectation · selected case only, execution unverified
 
 Recheck · Agent review · Pinned excerpts · Interpretation and reported results unverified
 
-The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.
+Selected case · below · Expected ₹60 · Latest report ₹60 · Execution unverified
 
 **Intent** Charge ₹60 below ₹1,000 after discounts. At ₹1,000 delivery is free.
 
 **Attribution** The delivery policy measures what the customer pays.
 
-**Original expectation** ₹60 expected · ₹60 reported
+**Agent interpretation · unverified**
+
+The fee now follows the discounted total
+
+The fixture reports ₹60 at ₹999 and free delivery at ₹1,000. The correction subtracts the coupon before checking the threshold.
 
 **Limits** Controlled example. Each reported value comes from the stored fixture for this function. No new run on these demo commits.
 
